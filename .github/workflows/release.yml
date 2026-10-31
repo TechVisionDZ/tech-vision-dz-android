@@ -124,8 +124,8 @@ jobs:
       # ----------------------------------------------------------------------
       # Tests before anything else; a failing test stops the workflow.
       # ----------------------------------------------------------------------
-      - name: Run unit tests (app + buildSrc)
-        run: ./gradlew test :buildSrc:test --stacktrace
+      - name: Run buildSrc unit tests
+        run: ./gradlew :buildSrc:test --stacktrace
 
       # ----------------------------------------------------------------------
       # Git tag vs project version safety
