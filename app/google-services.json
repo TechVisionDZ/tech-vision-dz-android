@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1066302940513",
+    "project_id": "tech-vision-dz-48d6c",
+    "storage_bucket": "tech-vision-dz-48d6c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1066302940513:android:9a7938f928593aff4c1120",
+        "android_client_info": {
+          "package_name": "com.techvisiondz.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZEVB8LmnsHG0AoCZfDmGC6__hq9lxaig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
