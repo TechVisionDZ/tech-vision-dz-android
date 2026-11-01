@@ -194,6 +194,14 @@
     <string name="permission_internet_purpose">Requis pour se connecter au serveur TECH VISION DZ, récupérer les articles d\'actualités technologiques et charger les médias sur le réseau.</string>
     <string name="permission_install_packages_name">Installer des paquets</string>
     <string name="permission_install_packages_purpose">Requis pour le système de mise à jour intégré afin d\'installer les mises à jour d\'application vérifiées directement sur les versions d\'Android prises en charge.</string>
+    <string name="permission_notifications_name">Notifications push</string>
+    <string name="permission_notifications_purpose">Requis pour recevoir des notifications push pour les actualités et mises à jour.</string>
+    <string name="permission_type_normal">Normal</string>
+    <string name="permission_type_runtime">Exécution</string>
+    <string name="permission_type_special">Spécial</string>
+    <string name="permission_explanation_normal">Accordé automatiquement par Android. Aucune action manuelle requise.</string>
+    <string name="permission_explanation_runtime">Nécessite l\'approbation de l\'utilisateur à l\'exécution.</string>
+    <string name="permission_explanation_special">Nécessite l\'accès aux paramètres système dédiés.</string>
     <string name="permissions_open_settings">Ouvrir les paramètres système de l\'application</string>
     <string name="permissions_settings_unavailable">Impossible d\'ouvrir les paramètres système de l\'application.</string>
     <string name="developer_attribution">Développé par Tech Vision DZ</string>

@@ -208,6 +208,14 @@
     <string name="permission_internet_purpose">مطلوب للاتصال بخادم TECH VISION DZ، وجلب مقالات الأخبار التقنية، وتحميل الوسائط عبر الشبكة.</string>
     <string name="permission_install_packages_name">تتبيت الحزم</string>
     <string name="permission_install_packages_purpose">مطلوب لميزة التحديث المضمنة لتثبيت تحديثات التطبيق التي تم التحقق منها مباشرة على إصدارات أندرويد المدعومة.</string>
+    <string name="permission_notifications_name">الإشعارات الفورية</string>
+    <string name="permission_notifications_purpose">مطلوب لتلقي الإشعارات الفورية للأخبار والتحديثات العاجلة.</string>
+    <string name="permission_type_normal">عادي</string>
+    <string name="permission_type_runtime">وقت التشغيل</string>
+    <string name="permission_type_special">خاص</string>
+    <string name="permission_explanation_normal">يتم منحه تلقائياً بواسطة Android. لا يتطلب أي إجراء يدوي.</string>
+    <string name="permission_explanation_runtime">يتطلب موافقة المستخدم أثناء التشغيل.</string>
+    <string name="permission_explanation_special">يتطلب الوصول إلى إعدادات النظام المخصصة.</string>
     <string name="permissions_open_settings">فتح إعدادات تطبيق النظام</string>
     <string name="permissions_settings_unavailable">تعذر فتح إعدادات تطبيق النظام.</string>
 

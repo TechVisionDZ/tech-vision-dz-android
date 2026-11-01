@@ -203,6 +203,14 @@
     <string name="permission_internet_purpose">Required to connect to the TECH VISION DZ backend, fetch tech news articles, and load media over the network.</string>
     <string name="permission_install_packages_name">Install Packages</string>
     <string name="permission_install_packages_purpose">Required for the built-in in-app updater to install verified application updates directly on supported Android versions.</string>
+    <string name="permission_notifications_name">Push Notifications</string>
+    <string name="permission_notifications_purpose">Required to receive push notifications for breaking news and updates.</string>
+    <string name="permission_type_normal">Normal</string>
+    <string name="permission_type_runtime">Runtime</string>
+    <string name="permission_type_special">Special</string>
+    <string name="permission_explanation_normal">Automatically granted by Android. No manual action required.</string>
+    <string name="permission_explanation_runtime">Requires user approval at runtime.</string>
+    <string name="permission_explanation_special">Requires dedicated system settings access.</string>
     <string name="permissions_open_settings">Open System App Settings</string>
     <string name="permissions_settings_unavailable">Could not open system application settings.</string>
 

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,12 +43,15 @@ fun PermissionsDetailsScreen(
     val settingsErrorMessage = stringResource(R.string.permissions_settings_unavailable)
 
     val openAppSettings = {
+        var success = false
         runCatching {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                 data = Uri.parse("package:${context.packageName}")
             }
             context.startActivity(intent)
-        }.onFailure {
+            success = true
+        }
+        if (!success) {
             scope.launch { snackbarHostState.showSnackbar(settingsErrorMessage) }
         }
         Unit
@@ -66,6 +70,7 @@ fun PermissionsDetailsScreen(
                 .padding(horizontal = TechVisionSpacing.Lg)
                 .padding(top = TechVisionSpacing.Xl, bottom = TechVisionSpacing.Xl)
                 .testTag("permissions_content"),
+            verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Lg),
         ) {
             Text(
                 text = stringResource(R.string.permissions_intro),
@@ -73,16 +78,31 @@ fun PermissionsDetailsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
-            Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
-
             PermissionCard(
                 name = stringResource(R.string.permission_internet_name),
                 identifier = "android.permission.INTERNET",
                 purpose = stringResource(R.string.permission_internet_purpose),
-                type = "Normal (Granted by OS)",
+                typeLabel = stringResource(R.string.permission_type_normal),
+                explanation = stringResource(R.string.permission_explanation_normal),
             )
 
-            Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
+            PermissionCard(
+                name = stringResource(R.string.permission_notifications_name),
+                identifier = "android.permission.POST_NOTIFICATIONS",
+                purpose = stringResource(R.string.permission_notifications_purpose),
+                typeLabel = stringResource(R.string.permission_type_runtime),
+                explanation = stringResource(R.string.permission_explanation_runtime),
+            )
+
+            PermissionCard(
+                name = stringResource(R.string.permission_install_packages_name),
+                identifier = "android.permission.REQUEST_INSTALL_PACKAGES",
+                purpose = stringResource(R.string.permission_install_packages_purpose),
+                typeLabel = stringResource(R.string.permission_type_special),
+                explanation = stringResource(R.string.permission_explanation_special),
+            )
+
+            Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
 
             Button(
                 onClick = openAppSettings,
@@ -101,7 +121,8 @@ private fun PermissionCard(
     name: String,
     identifier: String,
     purpose: String,
-    type: String,
+    typeLabel: String,
+    explanation: String,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -130,10 +151,16 @@ private fun PermissionCard(
             )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
             Text(
-                text = "Type: $type",
+                text = "Type: $typeLabel",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(modifier = Modifier.height(TechVisionSpacing.Xs))
+            Text(
+                text = explanation,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }

@@ -195,6 +195,14 @@
     <string name="permission_internet_purpose">Требуется для подключения к серверу TECH VISION DZ, получения новостей технологий и загрузки медиафайлов по сети.</string>
     <string name="permission_install_packages_name">Установка пакетов</string>
     <string name="permission_install_packages_purpose">Требуется для встроенного средства обновления приложения для установки проверенных обновлений непосредственно на поддерживаемых версиях Android.</string>
+    <string name="permission_notifications_name">Push-уведомления</string>
+    <string name="permission_notifications_purpose">Требуется для получения push-уведомлений о срочных новостях и обновлениях.</string>
+    <string name="permission_type_normal">Нормальное</string>
+    <string name="permission_type_runtime">Во время выполнения</string>
+    <string name="permission_type_special">Специальное</string>
+    <string name="permission_explanation_normal">Предоставляется Android автоматически. Ручные действия не требуются.</string>
+    <string name="permission_explanation_runtime">Требуется подтверждение пользователя.</string>
+    <string name="permission_explanation_special">Требует доступа к специальным системным настройкам.</string>
     <string name="permissions_open_settings">Открыть системные настройки приложения</string>
     <string name="permissions_settings_unavailable">Не удалось открыть системные настройки приложения.</string>
     <string name="developer_attribution">Разработано Tech Vision DZ</string>

@@ -3,6 +3,7 @@ package com.techvisiondz.app.feature.settings
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -78,21 +79,36 @@ fun NotificationsSettingsScreen(
         )
     }
 
+    var permissionDenied by remember { mutableStateOf(false) }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { isGranted ->
         hasNotificationPermission = isGranted
+        permissionDenied = !isGranted
         val msg = if (isGranted) "Notification permission granted" else "Notification permission denied"
         scope.launch { snackbarHostState.showSnackbar(msg) }
     }
 
     val openNotificationSettings = {
+        var success = false
         runCatching {
             val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
                 putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             }
             context.startActivity(intent)
-        }.onFailure {
+            success = true
+        }
+        if (!success) {
+            runCatching {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:${context.packageName}")
+                }
+                context.startActivity(intent)
+                success = true
+            }
+        }
+        if (!success) {
             scope.launch { snackbarHostState.showSnackbar(settingsErrorMessage) }
         }
         Unit
@@ -164,7 +180,11 @@ fun NotificationsSettingsScreen(
                         Button(
                             onClick = {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    if (permissionDenied) {
+                                        openNotificationSettings()
+                                    } else {
+                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
                                 } else {
                                     openNotificationSettings()
                                 }
@@ -173,7 +193,13 @@ fun NotificationsSettingsScreen(
                                 .fillMaxWidth()
                                 .testTag("request_notification_permission_button"),
                         ) {
-                            Text(text = stringResource(R.string.notifications_request_permission_button))
+                            Text(
+                                text = if (permissionDenied) {
+                                    stringResource(R.string.notifications_open_system_settings)
+                                } else {
+                                    stringResource(R.string.notifications_request_permission_button)
+                                },
+                            )
                         }
                     }
                 }
