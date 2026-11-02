@@ -65,11 +65,29 @@ class SupabaseArticleRepositoryTest {
     }
 
     @Test
+    fun `russian response with an untranslated category maps the article instead of failing`() {
+        val body = RUSSIAN_RPC_BODY
+        val doc = decode(body) { json.decodeFromString(ArticleRpcDoc.serializer(), body) }
+
+        assertNotNull(doc)
+        val article = doc!!.toArticle("ru") { _, path -> "https://cdn.example/object/$path" }
+
+        assertNotNull(article)
+        assertEquals("article-ru", article!!.id)
+        assertEquals("published-ru-slug", article.slug)
+        assertEquals("Published Russian title", article.title)
+        assertEquals("Published Russian body", article.body)
+        assertEquals("ru", article.languageCode)
+        assertNull(article.category)
+    }
+
+    @Test
     fun `excluded category article detail maps to null in every language`() {
         listOf(
             """{"id":"033779c0-f152-4503-b9b3-0f3994bc52b7","slug":"albramj-walttbyqat","name":"البرامج والتطبيقات"}""",
             """{"id":"033779c0-f152-4503-b9b3-0f3994bc52b7","slug":"programs-and-applications","name":"Programs and Applications"}""",
             """{"id":"033779c0-f152-4503-b9b3-0f3994bc52b7","slug":"programmes-et-applications","name":"Programmes et applications"}""",
+            """{"id":"033779c0-f152-4503-b9b3-0f3994bc52b7","slug":null,"name":null,"description":null}""",
         ).forEach { categoryJson ->
             val body = """
                 {
@@ -198,6 +216,27 @@ class SupabaseArticleRepositoryTest {
                 "video": null,
                 "software": null,
                 "download": null
+            }
+        """
+
+        const val RUSSIAN_RPC_BODY = """
+            {
+                "id": "article-ru",
+                "status": "published",
+                "featured": false,
+                "published_at": "2026-11-01T09:00:00Z",
+                "translation": {
+                    "language_code": "ru",
+                    "title": "Published Russian title",
+                    "slug": "published-ru-slug",
+                    "body": "Published Russian body"
+                },
+                "category": {
+                    "id": "category-without-russian-translation",
+                    "slug": null,
+                    "name": null,
+                    "description": null
+                }
             }
         """
 

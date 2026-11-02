@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.techvisiondz.app.BuildConfig
 import com.techvisiondz.app.R
 import com.techvisiondz.app.core.settings.AppLanguage
@@ -70,7 +71,9 @@ class SettingsScreenTest {
         setScreen()
 
         composeRule.onNodeWithText(context.getString(R.string.settings_appearance)).assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.settings_language)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.settings_language))
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -86,7 +89,7 @@ class SettingsScreenTest {
     fun selectingDarkThemeAppliesImmediatelyAndPersists() {
         setScreen()
 
-        composeRule.onNodeWithTag("settings_theme_dark").performClick()
+        composeRule.onNodeWithTag("settings_theme_dark").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("settings_theme_dark").assertIsSelected()
@@ -100,7 +103,7 @@ class SettingsScreenTest {
     fun selectingLightThemeUpdatesStateAndSelection() {
         setScreen(theme = ThemeMode.SYSTEM)
 
-        composeRule.onNodeWithTag("settings_theme_light").performClick()
+        composeRule.onNodeWithTag("settings_theme_light").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("settings_theme_light").assertIsSelected()
@@ -126,7 +129,7 @@ class SettingsScreenTest {
     fun selectingArabicLanguageAppliesImmediatelyAndPersists() {
         setScreen()
 
-        composeRule.onNodeWithTag("settings_language_arabic").performClick()
+        composeRule.onNodeWithTag("settings_language_arabic").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("settings_language_arabic").assertIsSelected()
@@ -139,6 +142,14 @@ class SettingsScreenTest {
 
     @Test
     fun websiteLinkHiddenWhenUrlIsNotSafe() {
+        setScreen(websiteUrl = "ftp://techvisiondz.com")
+
+        composeRule.onNodeWithTag("settings_about_website").assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.settings_website)).assertDoesNotExist()
+    }
+
+    @Test
+    fun websiteLinkHiddenWhenUrlIsMissing() {
         setScreen(websiteUrl = null)
 
         composeRule.onNodeWithTag("settings_about_website").assertDoesNotExist()
@@ -146,14 +157,10 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun websiteLinkShownOnlyForSafeHttpUrl() {
-        setScreen(websiteUrl = "ftp://techvisiondz.com")
-
-        composeRule.onNodeWithTag("settings_about_website").assertDoesNotExist()
-
+    fun websiteLinkShownForSafeHttpUrl() {
         setScreen(websiteUrl = "https://techvisiondz.com")
 
-        composeRule.onNodeWithTag("settings_about_website").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_about_website").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -161,7 +168,7 @@ class SettingsScreenTest {
         var opens = 0
         setScreen(onOpenWebsite = { opens++ })
 
-        composeRule.onNodeWithTag("settings_about_website").performClick()
+        composeRule.onNodeWithTag("settings_about_website").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         assertEquals(1, opens)

@@ -39,6 +39,9 @@ class FakeArticleRepository(
     var lastArticleSlug: String? = null
         private set
 
+    var lastDetailArticleSlug: String? = null
+        private set
+
     /** Article returned by [getArticle]; null means "not found". */
     var detailArticle: Article? = null
 
@@ -90,6 +93,7 @@ class FakeArticleRepository(
 
     override suspend fun getArticle(slug: String, languageCode: String): Article? {
         lastArticleSlug = slug
+        lastDetailArticleSlug = slug
         lastLanguageCode = languageCode
         error?.let { throw it }
         return articlesBySlug[slug] ?: detailArticle

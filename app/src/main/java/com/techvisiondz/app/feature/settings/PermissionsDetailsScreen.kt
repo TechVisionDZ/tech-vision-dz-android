@@ -1,8 +1,10 @@
 package com.techvisiondz.app.feature.settings
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,8 @@ import com.techvisiondz.app.core.ui.components.BackTopBarScreen
 import com.techvisiondz.app.ui.theme.TechVisionSpacing
 import kotlinx.coroutines.launch
 
+private const val TAG = "PermissionsDetails"
+
 @Composable
 fun PermissionsDetailsScreen(
     onBack: () -> Unit,
@@ -43,15 +47,21 @@ fun PermissionsDetailsScreen(
     val settingsErrorMessage = stringResource(R.string.permissions_settings_unavailable)
 
     val openAppSettings = {
-        var success = false
-        runCatching {
-            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.parse("package:${context.packageName}")
+        val settingsIntents = applicationSettingsIntents(context.packageName)
+        var opened = false
+        for (intent in settingsIntents) {
+            try {
+                context.startActivity(intent)
+                opened = true
+                break
+            } catch (exception: ActivityNotFoundException) {
+                Log.w(TAG, "Settings activity unavailable for ${intent.action}", exception)
+            } catch (exception: SecurityException) {
+                Log.w(TAG, "Unable to open settings activity ${intent.action}", exception)
             }
-            context.startActivity(intent)
-            success = true
         }
-        if (!success) {
+
+        if (!opened) {
             scope.launch { snackbarHostState.showSnackbar(settingsErrorMessage) }
         }
         Unit
@@ -115,6 +125,17 @@ fun PermissionsDetailsScreen(
         }
     }
 }
+
+internal fun applicationSettingsIntents(packageName: String): List<Intent> = listOf(
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        data = Uri.parse("package:$packageName")
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    },
+    Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS).apply {
+        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    },
+)
 
 @Composable
 private fun PermissionCard(

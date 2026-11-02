@@ -8,10 +8,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.google.firebase.messaging.FirebaseMessaging
 import com.techvisiondz.app.core.navigation.DeepLinkResolver
 import com.techvisiondz.app.core.navigation.DeepLinkTarget
 import com.techvisiondz.app.core.notification.NotificationHelper
-import com.google.firebase.messaging.FirebaseMessaging
+
 class MainActivity : ComponentActivity() {
 
     /**
@@ -21,21 +22,23 @@ class MainActivity : ComponentActivity() {
     private var deepLinkTarget: DeepLinkTarget? by mutableStateOf(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
+        super.onCreate(savedInstanceState)
 
-    FirebaseMessaging.getInstance()
-        .subscribeToTopic("news")
-        .addOnCompleteListener { task ->
-            if (!task.isSuccessful) {
-                android.util.Log.w(
-                    "MainActivity",
-                    "News topic subscription failed",
-                    task.exception,
-                )
+        NotificationHelper.createNotificationChannels(this)
+
+        FirebaseMessaging.getInstance()
+            .subscribeToTopic("news")
+            .addOnCompleteListener { task ->
+                if (!task.isSuccessful) {
+                    android.util.Log.w(
+                        "MainActivity",
+                        "News topic subscription failed",
+                        task.exception,
+                    )
+                }
             }
-        }
 
-    enableEdgeToEdge()
+        enableEdgeToEdge()
         if (savedInstanceState == null) {
             deepLinkTarget = resolveTarget(intent)
         }

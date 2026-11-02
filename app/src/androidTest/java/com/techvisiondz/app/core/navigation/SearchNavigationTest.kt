@@ -50,7 +50,7 @@ class SearchNavigationTest {
         composeRule.onNodeWithTag("article_card_sample-s1").performClick()
         composeRule.waitForIdle()
         composeRule.onAllNodesWithText("تفاصيل البحث")[0].assertIsDisplayed()
-        assertEquals("sample-s1", repository.lastArticleSlug)
+        assertEquals("sample-s1", repository.lastDetailArticleSlug)
 
         composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.back)).performClick()
         composeRule.waitForIdle()

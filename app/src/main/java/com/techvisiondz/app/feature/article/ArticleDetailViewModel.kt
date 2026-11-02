@@ -36,6 +36,11 @@ data class ArticleSaveUiState(
     val error: AuthError? = null,
 )
 
+enum class ArticleLanguageSwitchError {
+    VERSION_UNAVAILABLE,
+    REQUEST_FAILED,
+}
+
 /**
  * Article details screen state holder.
  *
@@ -73,6 +78,7 @@ class ArticleDetailViewModel(
     val relatedArticles: StateFlow<UiState<List<ArticleCard>>> = _relatedArticles.asStateFlow()
 
     private val _isSwitchingLanguage = MutableStateFlow(false)
+    private val _languageSwitchError = MutableStateFlow<ArticleLanguageSwitchError?>(null)
 
     /**
      * True while a language switch is in flight. The current article stays
@@ -80,6 +86,7 @@ class ArticleDetailViewModel(
      * or failing switch never blanks the screen.
      */
     val isSwitchingLanguage: StateFlow<Boolean> = _isSwitchingLanguage.asStateFlow()
+    val languageSwitchError: StateFlow<ArticleLanguageSwitchError?> = _languageSwitchError.asStateFlow()
 
     private var currentArticleId: String? = null
 
@@ -172,10 +179,10 @@ class ArticleDetailViewModel(
      * keep the reader on a valid article:
      *
      *  - an unknown/already-active locale is ignored (no request, no flicker);
-     *  - a null result or any failure leaves the current article on screen with
-     *    no error and no empty state;
-     *  - a response whose `id` differs from the open article is discarded,
-     *    so a stale or mismatched slug can never swap in unrelated content.
+     *  - a null result or failed request leaves the current article on screen
+     *    and exposes a switch error for the UI to report;
+     *  - a response whose identity, locale or slug differs from the request is
+     *    discarded, so unrelated or mismatched content is never shown.
      *
      * Media, bookmark state and navigation are unaffected: `cover`, `video` and
      * `software` are article-level, and the save state already tracks
@@ -189,25 +196,38 @@ class ArticleDetailViewModel(
         val targetSlug = translationSlugs[language] ?: return
         val expectedId = currentArticleId ?: return
 
+        _languageSwitchError.value = null
         _isSwitchingLanguage.value = true
         viewModelScope.launch {
             try {
                 val translated = repository.getArticle(targetSlug, language)
-                if (translated != null && translated.id == expectedId) {
-                    currentArticleId = translated.id
-                    loadRelatedArticles(translated)
-                    _uiState.value = UiState.Success(translated.withAvailableLanguages())
+                when {
+                    translated == null -> {
+                        _languageSwitchError.value = ArticleLanguageSwitchError.VERSION_UNAVAILABLE
+                    }
+                    translated.id != expectedId ||
+                        translated.languageCode != language ||
+                        translated.slug != targetSlug -> {
+                        _languageSwitchError.value = ArticleLanguageSwitchError.REQUEST_FAILED
+                    }
+                    else -> {
+                        currentArticleId = translated.id
+                        loadRelatedArticles(translated)
+                        _uiState.value = UiState.Success(translated.withAvailableLanguages())
+                    }
                 }
-                // A null result or an id mismatch is intentionally silent: the
-                // previously loaded article stays exactly as it was.
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // Same reasoning — a failed switch is not a failed read.
+                _languageSwitchError.value = ArticleLanguageSwitchError.REQUEST_FAILED
             } finally {
                 _isSwitchingLanguage.value = false
             }
         }
+    }
+
+    fun clearLanguageSwitchError() {
+        _languageSwitchError.value = null
     }
 
     private fun loadRelatedArticles(article: Article) {

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.techvisiondz.app.R
 import com.techvisiondz.app.core.data.repository.FakeAuthRepository
 import com.techvisiondz.app.core.settings.AppLanguage
@@ -49,7 +50,7 @@ class AppNavHostTest {
         composeRule.waitForIdle()
 
         composeRule.onAllNodesWithText("عنوان المقال الكامل")[0].assertIsDisplayed()
-        assertEquals("sample-a1", repository.lastArticleSlug)
+        assertEquals("sample-a1", repository.lastDetailArticleSlug)
 
         composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.back)).performClick()
         composeRule.waitForIdle()
@@ -87,5 +88,38 @@ class AppNavHostTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("home_settings").assertIsDisplayed()
+    }
+
+    @Test
+    @SuppressLint("ViewModelConstructorInComposable")
+    fun settingsNotificationsEntryOpensAndReturnsFromNotificationsScreen() {
+        composeRule.setContent {
+            TechVisionDzTheme {
+                AppNavHost(
+                    repository = FakeArticleRepository(articles = emptyList()),
+                    authRepository = FakeAuthRepository.authenticated(),
+                    settingsViewModel = SettingsViewModel(
+                        FakeSettingsPreferences(),
+                    ) { AppLanguage.ENGLISH },
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("home_settings").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_nav_notifications").performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("notifications_content").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            composeRule.activity.getString(R.string.notifications_master_toggle),
+        ).assertIsDisplayed()
+
+        composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.back))
+            .performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("settings_nav_notifications").performScrollTo().assertIsDisplayed()
     }
 }

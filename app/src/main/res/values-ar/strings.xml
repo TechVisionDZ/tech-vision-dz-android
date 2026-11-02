@@ -29,6 +29,8 @@
     <string name="article_language_french">🇫🇷 Français</string>
     <string name="article_language_english">🇬🇧 English</string>
     <string name="article_language_russian">🇷🇺 Русский</string>
+    <string name="article_language_unavailable">هذه المقالة غير متوفرة بهذه اللغة</string>
+    <string name="article_language_switch_error">تعذر تحميل نسخة المقال بهذه اللغة. حاول مرة أخرى</string>
     <string name="share_article">مشاركة المقال</string>
     <plurals name="reading_time_minutes">
         <item quantity="zero">٠ دقائق للقراءة</item>

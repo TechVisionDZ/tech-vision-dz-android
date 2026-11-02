@@ -15,6 +15,7 @@ import com.techvisiondz.app.core.data.model.Article
 import com.techvisiondz.app.core.data.model.ArticleTranslationRef
 import com.techvisiondz.app.core.data.model.SoftwareSummary
 import com.techvisiondz.app.core.data.model.VideoRef
+import com.techvisiondz.app.core.ui.UiState
 import com.techvisiondz.app.core.ui.formatViewsCount
 import com.techvisiondz.app.feature.home.FakeArticleRepository
 import com.techvisiondz.app.feature.home.sampleArticle
@@ -62,7 +63,7 @@ class ArticleDetailScreenTest {
         // The title is rendered twice (top bar + content), the top bar one is enough below.
         composeRule.onAllNodesWithText("عنوان المقال الكامل")[0].assertIsDisplayed()
         composeRule.onNodeWithText("محتوى المقال التفصيلي").assertIsDisplayed()
-        composeRule.onNodeWithText("محرر TECH VISION DZ · تقنية").assertIsDisplayed()
+        composeRule.onNodeWithText("محرر TECH VISION DZ · تقنية", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("ذكاء اصطناعي").assertIsDisplayed()
     }
 
@@ -151,7 +152,14 @@ class ArticleDetailScreenTest {
         composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.share_article))
             .assertIsDisplayed()
             .performClick()
-        assertEquals(article, sharedArticle)
+        assertEquals(
+            article.copy(
+                availableLanguages = listOf(
+                    ArticleTranslationRef(languageCode = article.languageCode, slug = article.slug),
+                ),
+            ),
+            sharedArticle,
+        )
     }
 
     @Test
@@ -592,7 +600,7 @@ class ArticleDetailScreenTest {
 
         setContent(viewModel)
 
-        composeRule.onNodeWithText("مقال بالدارجة فقط").assertIsDisplayed()
+        composeRule.onAllNodesWithText("مقال بالدارجة فقط")[0].assertIsDisplayed()
         composeRule.onNodeWithTag("article_language_selector").assertDoesNotExist()
         composeRule.onNodeWithTag("article_language_arq").assertDoesNotExist()
     }
@@ -609,7 +617,7 @@ class ArticleDetailScreenTest {
 
         setContent(viewModel)
 
-        composeRule.onNodeWithText("مقال قديم").assertIsDisplayed()
+        composeRule.onAllNodesWithText("مقال قديم")[0].assertIsDisplayed()
         composeRule.onNodeWithTag("article_language_selector").assertDoesNotExist()
     }
 
@@ -620,36 +628,89 @@ class ArticleDetailScreenTest {
             slug = SLUG_ARQ,
         )
         setContent(viewModel)
-        composeRule.onNodeWithText("MediaTek تكشف عن المعالج").assertExists()
+        composeRule.onAllNodesWithText("MediaTek تكشف عن المعالج")[0].assertIsDisplayed()
 
         composeRule.onNodeWithTag("article_language_fr").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText("MediaTek dévoile le processeur").assertExists()
+        composeRule.onAllNodesWithText("MediaTek dévoile le processeur")[0].assertIsDisplayed()
         composeRule.onNodeWithText("MediaHex unveils the processor").assertDoesNotExist()
     }
 
     @Test
+    fun russianVersionIsEnabledAndLoadsWhenSelected() {
+        val repository = FakeArticleRepository().apply {
+            detailArticle = versionIn("arq", SLUG_ARQ, "عنوان بالدارجة")
+            articleTranslations = listOf(
+                ArticleTranslationRef("arq", SLUG_ARQ),
+                ArticleTranslationRef("ru", SLUG_RU),
+            )
+            articlesBySlug = mapOf(
+                SLUG_ARQ to versionIn("arq", SLUG_ARQ, "عنوان بالدارجة"),
+                SLUG_RU to versionIn("ru", SLUG_RU, "Заголовок на русском"),
+            )
+        }
+        val viewModel = ArticleDetailViewModel(repository = repository, slug = SLUG_ARQ)
+        setContent(viewModel)
+
+        composeRule.onNodeWithTag("article_language_ru").assertExists()
+        composeRule.onAllNodesWithText("عنوان بالدارجة")[0].assertIsDisplayed()
+
+        composeRule.onNodeWithTag("article_language_ru").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodesWithText("Заголовок на русском")[0].assertIsDisplayed()
+        assertEquals("ru", (viewModel.uiState.value as UiState.Success).data.languageCode)
+    }
+
+    @Test
+    fun failedLanguageSwitchShowsErrorAndKeepsCurrentArticleVisible() {
+        val english = versionIn("en", SLUG_EN, "Fixture English title")
+        val repository = FakeArticleRepository().apply {
+            detailArticle = english
+            articleTranslations = listOf(
+                ArticleTranslationRef("en", SLUG_EN),
+                ArticleTranslationRef("ru", SLUG_RU),
+            )
+            articlesBySlug = mapOf(
+                SLUG_EN to english,
+                SLUG_RU to versionIn("ru", SLUG_RU, "Fixture Russian title"),
+            )
+        }
+        val viewModel = ArticleDetailViewModel(repository = repository, slug = SLUG_EN)
+        setContent(viewModel)
+        repository.error = DataException.Network("offline")
+
+        composeRule.onNodeWithTag("article_language_ru").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(activity.getString(R.string.article_language_switch_error)).assertIsDisplayed()
+        composeRule.onAllNodesWithText("Fixture English title")[0].assertIsDisplayed()
+        assertEquals("en", (viewModel.uiState.value as UiState.Success).data.languageCode)
+    }
+
+    @Test
     fun anUnavailableVersionLeavesTheArticleOnScreen() {
+        val repository = FakeArticleRepository().apply {
+            detailArticle = versionIn("arq", SLUG_ARQ, "مقال بالدارجة")
+            articleTranslations = listOf(
+                ArticleTranslationRef("arq", SLUG_ARQ),
+                ArticleTranslationRef("fr", SLUG_FR),
+            )
+        }
         val viewModel = ArticleDetailViewModel(
-            repository = FakeArticleRepository().apply {
-                detailArticle = versionIn("arq", SLUG_ARQ, "مقال بالدارجة")
-                articleTranslations = listOf(
-                    ArticleTranslationRef("arq", SLUG_ARQ),
-                    ArticleTranslationRef("fr", SLUG_FR),
-                )
-            },
+            repository = repository,
             slug = SLUG_ARQ,
         )
         setContent(viewModel)
+        repository.detailArticle = null
 
         composeRule.onNodeWithTag("article_language_fr").performClick()
         composeRule.waitForIdle()
 
-        // The fake falls back to the Darija article, so nothing blanked out and
-        // no "not found" state replaced the content.
-        composeRule.onNodeWithText("مقال بالدارجة").assertIsDisplayed()
+        composeRule.onAllNodesWithText("مقال بالدارجة")[0].assertIsDisplayed()
         composeRule.onNodeWithText(activity.getString(R.string.article_not_found)).assertDoesNotExist()
+        composeRule.onNodeWithText(activity.getString(R.string.article_language_unavailable)).assertIsDisplayed()
     }
 
     @Test
@@ -666,11 +727,11 @@ class ArticleDetailScreenTest {
         // the control remains interactive, letting the reader switch back.
         composeRule.onNodeWithTag("article_language_en").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("MediaHex unveils the processor").assertExists()
+        composeRule.onAllNodesWithText("MediaHex unveils the processor")[0].assertIsDisplayed()
 
         composeRule.onNodeWithTag("article_language_arq").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("MediaTek تكشف عن المعالج").assertExists()
+        composeRule.onAllNodesWithText("MediaTek تكشف عن المعالج")[0].assertIsDisplayed()
     }
 
     private fun setContent(viewModel: ArticleDetailViewModel) {
@@ -708,5 +769,6 @@ class ArticleDetailScreenTest {
         const val SLUG_AR = "mediatek-fusha-slug"
         const val SLUG_FR = "mediatek-french-slug"
         const val SLUG_EN = "mediatek-english-slug"
+        const val SLUG_RU = "mediatek-russian-slug"
     }
 }

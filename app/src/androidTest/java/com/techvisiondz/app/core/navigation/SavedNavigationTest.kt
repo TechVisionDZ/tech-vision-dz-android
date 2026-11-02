@@ -82,7 +82,7 @@ class SavedNavigationTest {
         composeRule.waitForIdle()
 
         composeRule.onAllNodesWithText("Kitchen sink deep dive")[0].assertIsDisplayed()
-        assertEquals("sample-a1", articleRepository.lastArticleSlug)
+        assertEquals("sample-a1", articleRepository.lastDetailArticleSlug)
     }
 
     @Test

@@ -119,8 +119,8 @@ data class AuthorDoc(
 
 @Serializable
 data class CategoryDoc(
-    val slug: String,
-    val name: String,
+    val slug: String? = null,
+    val name: String? = null,
     val description: String? = null,
     val id: String? = null,
 )
@@ -185,7 +185,19 @@ fun ArticleRpcDoc.toArticle(
         publishedAt = publishedAt ?: "",
         readingTimeMinutes = readingTimeMinutes,
         viewsCount = viewsCount ?: 0L,
-        category = category?.let { CategorySummary(slug = it.slug, name = it.name, description = it.description) },
+        category = category?.let { categoryDoc ->
+            val categorySlug = categoryDoc.slug?.takeIf(String::isNotBlank)
+            val categoryName = categoryDoc.name?.takeIf(String::isNotBlank)
+            if (categorySlug == null || categoryName == null) {
+                null
+            } else {
+                CategorySummary(
+                    slug = categorySlug,
+                    name = categoryName,
+                    description = categoryDoc.description,
+                )
+            }
+        },
         author = author?.let { a ->
             AuthorSummary(
                 name = a.name.orEmpty(),

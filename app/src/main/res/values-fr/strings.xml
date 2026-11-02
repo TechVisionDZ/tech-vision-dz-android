@@ -26,6 +26,8 @@
     <string name="article_language_french">🇫🇷 Français</string>
     <string name="article_language_english">🇬🇧 English</string>
     <string name="article_language_russian">🇷🇺 Русский</string>
+    <string name="article_language_unavailable">Cet article n’est pas disponible dans cette langue</string>
+    <string name="article_language_switch_error">Impossible de charger cette version de l’article. Veuillez réessayer</string>
     <string name="share_article">Partager l\'article</string>
     <plurals name="reading_time_minutes">
         <item quantity="one">%d minute de lecture</item>

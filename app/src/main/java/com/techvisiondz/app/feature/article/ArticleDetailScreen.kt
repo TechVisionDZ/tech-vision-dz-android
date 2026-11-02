@@ -37,6 +37,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -142,13 +143,27 @@ fun ArticleDetailScreen(
     val saveState by viewModel.saveState.collectAsState()
     val relatedState by viewModel.relatedArticles.collectAsState()
     val isSwitchingLanguage by viewModel.isSwitchingLanguage.collectAsState()
+    val languageSwitchError by viewModel.languageSwitchError.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val downloadFailureMessage = stringResource(R.string.software_download_error)
     val videoFailureMessage = stringResource(R.string.article_video_error)
+    val unavailableLanguageMessage = stringResource(R.string.article_language_unavailable)
+    val languageSwitchFailureMessage = stringResource(R.string.article_language_switch_error)
     val openDownload = onDownloadClick
         ?: rememberExternalUrlLauncher(snackbarHostState = snackbarHostState, failureMessage = downloadFailureMessage)
     val openVideo = onOpenVideo
         ?: rememberExternalUrlLauncher(snackbarHostState = snackbarHostState, failureMessage = videoFailureMessage)
+
+    LaunchedEffect(languageSwitchError) {
+        val error = languageSwitchError ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(
+            when (error) {
+                ArticleLanguageSwitchError.VERSION_UNAVAILABLE -> unavailableLanguageMessage
+                ArticleLanguageSwitchError.REQUEST_FAILED -> languageSwitchFailureMessage
+            },
+        )
+        viewModel.clearLanguageSwitchError()
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),

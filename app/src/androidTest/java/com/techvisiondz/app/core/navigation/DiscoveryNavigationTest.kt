@@ -53,7 +53,7 @@ class DiscoveryNavigationTest {
         composeRule.onNodeWithTag("article_card_sample-a1").performClick()
         composeRule.waitForIdle()
         composeRule.onAllNodesWithText("تفاصيل الفئة")[0].assertIsDisplayed()
-        assertEquals("sample-a1", repository.lastArticleSlug)
+        assertEquals("sample-a1", repository.lastDetailArticleSlug)
 
         composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.back)).performClick()
         composeRule.waitForIdle()

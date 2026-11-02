@@ -461,6 +461,97 @@ class ArticleDetailViewModelTest {
     }
 
     @Test
+    fun `selecting russian loads its published slug with the ru api language`() = runTest(dispatcher) {
+        val repository = FakeArticleRepository().apply {
+            detailArticle = articleIn("arq", SLUG_ARQ, TITLE_ARQ)
+            articleTranslations = listOf(
+                ArticleTranslationRef("arq", SLUG_ARQ),
+                ArticleTranslationRef("ru", SLUG_RU),
+            )
+            articlesBySlug = mapOf(
+                SLUG_ARQ to articleIn("arq", SLUG_ARQ, TITLE_ARQ),
+                SLUG_RU to articleIn("ru", SLUG_RU, TITLE_RU),
+            )
+        }
+        val viewModel = ArticleDetailViewModel(repository = repository, slug = SLUG_ARQ)
+        advanceUntilIdle()
+
+        viewModel.selectLanguage("ru")
+        advanceUntilIdle()
+
+        val article = (viewModel.uiState.value as UiState.Success).data
+        assertEquals(SLUG_RU, repository.lastArticleDetailSlug)
+        assertEquals("ru", repository.lastDetailLanguageCode)
+        assertEquals(SLUG_RU, article.slug)
+        assertEquals(TITLE_RU, article.title)
+        assertEquals("ru", article.languageCode)
+        assertEquals(listOf("arq", "ru"), article.availableLanguages.map { it.languageCode })
+    }
+
+    @Test
+    fun `switching between english french and russian updates the same article repeatedly`() =
+        runTest(dispatcher) {
+            val repository = fiveLanguageRepository(initialLanguage = "en")
+            val viewModel = ArticleDetailViewModel(repository = repository, slug = SLUG_EN)
+            advanceUntilIdle()
+
+            listOf(
+                Triple("ru", SLUG_RU, TITLE_RU),
+                Triple("fr", SLUG_FR, TITLE_FR),
+                Triple("ru", SLUG_RU, TITLE_RU),
+                Triple("en", SLUG_EN, TITLE_EN),
+            ).forEach { (language, targetSlug, title) ->
+                viewModel.selectLanguage(language)
+                advanceUntilIdle()
+
+                val article = (viewModel.uiState.value as UiState.Success).data
+                assertEquals("article-mediatek", article.id)
+                assertEquals(language, article.languageCode)
+                assertEquals(targetSlug, article.slug)
+                assertEquals(title, article.title)
+                assertEquals("fixture body for $language", article.body)
+                assertEquals(listOf("arq", "ar", "fr", "en", "ru"), article.availableLanguages.map { it.languageCode })
+                assertNull(viewModel.languageSwitchError.value)
+            }
+        }
+
+    @Test
+    fun `null translation keeps current article and reports unavailable version`() = runTest(dispatcher) {
+        val repository = fiveLanguageRepository(initialLanguage = "en").apply {
+            articlesBySlug = articlesBySlug - SLUG_RU
+            detailArticle = null
+        }
+        val viewModel = ArticleDetailViewModel(repository = repository, slug = SLUG_EN)
+        advanceUntilIdle()
+
+        viewModel.selectLanguage("ru")
+        advanceUntilIdle()
+
+        val article = (viewModel.uiState.value as UiState.Success).data
+        assertEquals("en", article.languageCode)
+        assertEquals(SLUG_EN, article.slug)
+        assertEquals(ArticleLanguageSwitchError.VERSION_UNAVAILABLE, viewModel.languageSwitchError.value)
+        assertFalse(viewModel.isSwitchingLanguage.value)
+    }
+
+    @Test
+    fun `repository error keeps current article and reports switch failure`() = runTest(dispatcher) {
+        val repository = fiveLanguageRepository(initialLanguage = "en")
+        val viewModel = ArticleDetailViewModel(repository = repository, slug = SLUG_EN)
+        advanceUntilIdle()
+        repository.error = DataException.Network("offline")
+
+        viewModel.selectLanguage("ru")
+        advanceUntilIdle()
+
+        val article = (viewModel.uiState.value as UiState.Success).data
+        assertEquals("en", article.languageCode)
+        assertEquals(SLUG_EN, article.slug)
+        assertEquals(ArticleLanguageSwitchError.REQUEST_FAILED, viewModel.languageSwitchError.value)
+        assertFalse(viewModel.isSwitchingLanguage.value)
+    }
+
+    @Test
     fun `switching keeps the article available in every language after the change`() = runTest(dispatcher) {
         val repository = multilingualRepository()
         val viewModel = ArticleDetailViewModel(repository = repository, slug = SLUG_ARQ)
@@ -703,6 +794,27 @@ class ArticleDetailViewModelTest {
         detailArticle = articleIn("arq", SLUG_ARQ, TITLE_ARQ)
     }
 
+    private fun fiveLanguageRepository(initialLanguage: String): FakeArticleRepository {
+        val slugsAndTitles = listOf(
+            Triple("arq", SLUG_ARQ, TITLE_ARQ),
+            Triple("ar", SLUG_AR, TITLE_AR),
+            Triple("fr", SLUG_FR, TITLE_FR),
+            Triple("en", SLUG_EN, TITLE_EN),
+            Triple("ru", SLUG_RU, TITLE_RU),
+        )
+        return FakeArticleRepository().apply {
+            articleTranslations = slugsAndTitles.map { (language, articleSlug, _) ->
+                ArticleTranslationRef(language, articleSlug)
+            }
+            articlesBySlug = slugsAndTitles.associate { (language, articleSlug, title) ->
+                articleSlug to articleIn(language, articleSlug, title).copy(body = "fixture body for $language")
+            }
+            detailArticle = articlesBySlug.getValue(
+                slugsAndTitles.first { it.first == initialLanguage }.second,
+            )
+        }
+    }
+
     /**
      * One locale of the shared multilingual article. Every version keeps the
      * same id and cover, exactly as the backend does.
@@ -719,10 +831,12 @@ class ArticleDetailViewModelTest {
         const val SLUG_AR = "mediatek-fusha-slug"
         const val SLUG_FR = "mediatek-french-slug"
         const val SLUG_EN = "mediatek-english-slug"
+        const val SLUG_RU = "mediatek-russian-slug"
         const val TITLE_ARQ = "MediaTek تكشف معالج Dimensity"
         const val TITLE_AR = "MediaTek تكشف معالج Dimensity formally"
         const val TITLE_FR = "MediaTek dévoile le processeur Dimensity"
         const val TITLE_EN = "MediaTek unveils the Dimensity processor"
+        const val TITLE_RU = "MediaTek представляет процессор Dimensity"
         const val COVER = "https://cdn.example/media/cover.jpg"
     }
 }

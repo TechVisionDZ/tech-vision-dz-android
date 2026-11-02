@@ -1,6 +1,7 @@
 package com.techvisiondz.app.feature.settings
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -35,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +51,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.techvisiondz.app.R
 import com.techvisiondz.app.core.ui.components.BackTopBarScreen
 import com.techvisiondz.app.core.ui.components.SectionHeader
@@ -65,27 +70,36 @@ fun NotificationsSettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val settingsErrorMessage = stringResource(R.string.notifications_settings_unavailable)
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    var hasNotificationPermission by remember {
+    var notificationPermission by remember {
         mutableStateOf(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
-            } else {
-                true
-            },
+            NotificationPermissionState(
+                isGranted = context.hasNotificationPermission(),
+            ),
         )
     }
 
-    var permissionDenied by remember { mutableStateOf(false) }
+    fun refreshNotificationPermission() {
+        notificationPermission = notificationPermission.onResume(
+            isGranted = context.hasNotificationPermission(),
+        )
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                refreshNotificationPermission()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { isGranted ->
-        hasNotificationPermission = isGranted
-        permissionDenied = !isGranted
+        notificationPermission = notificationPermission.onPermissionResult(isGranted)
         val msg = if (isGranted) "Notification permission granted" else "Notification permission denied"
         scope.launch { snackbarHostState.showSnackbar(msg) }
     }
@@ -139,26 +153,26 @@ fun NotificationsSettingsScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
-                color = if (hasNotificationPermission) {
+                color = if (notificationPermission.isGranted) {
                     MaterialTheme.colorScheme.surfaceContainerLow
                 } else {
                     MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
                 },
                 border = BorderStroke(
                     1.dp,
-                    if (hasNotificationPermission) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.error,
+                    if (notificationPermission.isGranted) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.error,
                 ),
             ) {
                 Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = if (hasNotificationPermission) Icons.Filled.CheckCircle else Icons.Filled.Info,
+                            imageVector = if (notificationPermission.isGranted) Icons.Filled.CheckCircle else Icons.Filled.Info,
                             contentDescription = null,
-                            tint = if (hasNotificationPermission) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            tint = if (notificationPermission.isGranted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                         )
                         Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
                         Text(
-                            text = if (hasNotificationPermission) {
+                            text = if (notificationPermission.isGranted) {
                                 stringResource(R.string.notifications_permission_granted)
                             } else {
                                 stringResource(R.string.notifications_permission_denied)
@@ -169,7 +183,7 @@ fun NotificationsSettingsScreen(
                         )
                     }
 
-                    if (!hasNotificationPermission) {
+                    if (!notificationPermission.isGranted) {
                         Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
                         Text(
                             text = stringResource(R.string.notifications_permission_rationale),
@@ -180,7 +194,7 @@ fun NotificationsSettingsScreen(
                         Button(
                             onClick = {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    if (permissionDenied) {
+                                    if (notificationPermission.deniedAfterRequest) {
                                         openNotificationSettings()
                                     } else {
                                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -194,7 +208,7 @@ fun NotificationsSettingsScreen(
                                 .testTag("request_notification_permission_button"),
                         ) {
                             Text(
-                                text = if (permissionDenied) {
+                                text = if (notificationPermission.deniedAfterRequest) {
                                     stringResource(R.string.notifications_open_system_settings)
                                 } else {
                                     stringResource(R.string.notifications_request_permission_button)
@@ -322,6 +336,28 @@ fun NotificationsSettingsScreen(
         }
     }
 }
+
+internal data class NotificationPermissionState(
+    val isGranted: Boolean,
+    val deniedAfterRequest: Boolean = false,
+) {
+    fun onPermissionResult(isGranted: Boolean) = copy(
+        isGranted = isGranted,
+        deniedAfterRequest = !isGranted,
+    )
+
+    fun onResume(isGranted: Boolean) = copy(
+        isGranted = isGranted,
+        deniedAfterRequest = if (isGranted) false else deniedAfterRequest,
+    )
+}
+
+private fun Context.hasNotificationPermission(): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
 
 @Composable
 private fun NotificationChannelRow(
