@@ -59,6 +59,13 @@ class SettingsViewModelTest {
         override fun setFcmToken(token: String?) {
             this.token = token
         }
+
+        override fun hasRequestedNotificationPermission(): Boolean = notificationPermissionRequested
+        override fun setNotificationPermissionRequested(requested: Boolean) {
+            notificationPermissionRequested = requested
+        }
+
+        private var notificationPermissionRequested = false
     }
 
     @Test

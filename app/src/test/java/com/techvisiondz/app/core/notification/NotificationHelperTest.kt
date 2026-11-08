@@ -13,4 +13,27 @@ class NotificationHelperTest {
         assertEquals("article_slug", NotificationHelper.EXTRA_ARTICLE_SLUG)
         assertEquals("target_route", NotificationHelper.EXTRA_TARGET_ROUTE)
     }
+
+    @Test
+    fun knownChannelIdsArePreserved() {
+        NotificationHelper.knownChannelIds.forEach { channelId ->
+            assertEquals(channelId, NotificationHelper.normalizeChannelId(channelId))
+        }
+    }
+
+    @Test
+    fun unknownChannelIdFallsBackToNews() {
+        assertEquals(
+            NotificationHelper.CHANNEL_NEWS_ID,
+            NotificationHelper.normalizeChannelId("techvision_unknown_channel"),
+        )
+    }
+
+    @Test
+    fun missingChannelIdFallsBackToNews() {
+        assertEquals(
+            NotificationHelper.CHANNEL_NEWS_ID,
+            NotificationHelper.normalizeChannelId(null),
+        )
+    }
 }

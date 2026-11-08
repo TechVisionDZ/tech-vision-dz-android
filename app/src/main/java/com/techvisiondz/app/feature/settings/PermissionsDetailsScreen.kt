@@ -1,41 +1,56 @@
 package com.techvisiondz.app.feature.settings
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-import android.util.Log
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.techvisiondz.app.R
+import com.techvisiondz.app.core.notification.NotificationHelper
 import com.techvisiondz.app.core.ui.components.BackTopBarScreen
+import com.techvisiondz.app.core.util.applicationSettingsIntents
+import com.techvisiondz.app.core.util.notificationSettingsIntents
+import com.techvisiondz.app.core.util.startFirstAvailableSettings
 import com.techvisiondz.app.ui.theme.TechVisionSpacing
 import kotlinx.coroutines.launch
-
-private const val TAG = "PermissionsDetails"
 
 @Composable
 fun PermissionsDetailsScreen(
@@ -45,22 +60,42 @@ fun PermissionsDetailsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val settingsErrorMessage = stringResource(R.string.permissions_settings_unavailable)
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    val openAppSettings = {
-        val settingsIntents = applicationSettingsIntents(context.packageName)
-        var opened = false
-        for (intent in settingsIntents) {
-            try {
-                context.startActivity(intent)
-                opened = true
-                break
-            } catch (exception: ActivityNotFoundException) {
-                Log.w(TAG, "Settings activity unavailable for ${intent.action}", exception)
-            } catch (exception: SecurityException) {
-                Log.w(TAG, "Unable to open settings activity ${intent.action}", exception)
+    var internetAllowed by remember {
+        mutableStateOf(context.hasInternetPermission())
+    }
+    var notificationsAllowed by remember {
+        mutableStateOf(NotificationHelper.areNotificationsAllowed(context))
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                internetAllowed = context.hasInternetPermission()
+                notificationsAllowed = NotificationHelper.areNotificationsAllowed(context)
             }
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
+    val openAppSettings = {
+        val opened = startFirstAvailableSettings(
+            context = context,
+            intents = applicationSettingsIntents(context.packageName),
+        )
+        if (!opened) {
+            scope.launch { snackbarHostState.showSnackbar(settingsErrorMessage) }
+        }
+        Unit
+    }
+
+    val openNotificationSettings = {
+        val opened = startFirstAvailableSettings(
+            context = context,
+            intents = notificationSettingsIntents(context.packageName),
+        )
         if (!opened) {
             scope.launch { snackbarHostState.showSnackbar(settingsErrorMessage) }
         }
@@ -90,26 +125,20 @@ fun PermissionsDetailsScreen(
 
             PermissionCard(
                 name = stringResource(R.string.permission_internet_name),
-                identifier = "android.permission.INTERNET",
-                purpose = stringResource(R.string.permission_internet_purpose),
-                typeLabel = stringResource(R.string.permission_type_normal),
-                explanation = stringResource(R.string.permission_explanation_normal),
+                description = stringResource(R.string.permission_internet_purpose),
+                isAllowed = internetAllowed,
+                actionLabel = stringResource(R.string.permissions_app_settings),
+                actionTestTag = "permission_internet_settings_button",
+                onAction = openAppSettings,
             )
 
             PermissionCard(
                 name = stringResource(R.string.permission_notifications_name),
-                identifier = "android.permission.POST_NOTIFICATIONS",
-                purpose = stringResource(R.string.permission_notifications_purpose),
-                typeLabel = stringResource(R.string.permission_type_runtime),
-                explanation = stringResource(R.string.permission_explanation_runtime),
-            )
-
-            PermissionCard(
-                name = stringResource(R.string.permission_install_packages_name),
-                identifier = "android.permission.REQUEST_INSTALL_PACKAGES",
-                purpose = stringResource(R.string.permission_install_packages_purpose),
-                typeLabel = stringResource(R.string.permission_type_special),
-                explanation = stringResource(R.string.permission_explanation_special),
+                description = stringResource(R.string.permission_notifications_purpose),
+                isAllowed = notificationsAllowed,
+                actionLabel = stringResource(R.string.permissions_notification_settings),
+                actionTestTag = "permission_notifications_settings_button",
+                onAction = openNotificationSettings,
             )
 
             Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
@@ -126,24 +155,20 @@ fun PermissionsDetailsScreen(
     }
 }
 
-internal fun applicationSettingsIntents(packageName: String): List<Intent> = listOf(
-    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-        data = Uri.parse("package:$packageName")
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    },
-    Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS).apply {
-        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    },
-)
+private fun android.content.Context.hasInternetPermission(): Boolean =
+    ContextCompat.checkSelfPermission(
+        this,
+        Manifest.permission.INTERNET,
+    ) == PackageManager.PERMISSION_GRANTED
 
 @Composable
 private fun PermissionCard(
     name: String,
-    identifier: String,
-    purpose: String,
-    typeLabel: String,
-    explanation: String,
+    description: String,
+    isAllowed: Boolean,
+    actionLabel: String,
+    actionTestTag: String,
+    onAction: () -> Unit,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -158,31 +183,48 @@ private fun PermissionCard(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
-            Spacer(modifier = Modifier.height(TechVisionSpacing.Xs))
-            Text(
-                text = identifier,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
-            )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
             Text(
-                text = purpose,
+                text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
-            Text(
-                text = "Type: $typeLabel",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(modifier = Modifier.height(TechVisionSpacing.Xs))
-            Text(
-                text = explanation,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = if (isAllowed) Icons.Filled.CheckCircle else Icons.Filled.Close,
+                    contentDescription = null,
+                    tint = if (isAllowed) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                )
+                Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
+                Text(
+                    text = if (isAllowed) {
+                        stringResource(R.string.permissions_status_allowed)
+                    } else {
+                        stringResource(R.string.permissions_status_not_allowed)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isAllowed) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                )
+            }
+            Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
+            OutlinedButton(
+                onClick = onAction,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(actionTestTag),
+            ) {
+                Text(text = actionLabel)
+            }
         }
     }
 }

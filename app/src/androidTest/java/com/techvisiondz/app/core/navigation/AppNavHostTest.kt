@@ -14,6 +14,7 @@ import com.techvisiondz.app.R
 import com.techvisiondz.app.core.data.repository.FakeAuthRepository
 import com.techvisiondz.app.core.settings.AppLanguage
 import com.techvisiondz.app.core.settings.FakeSettingsPreferences
+import com.techvisiondz.app.core.ui.ProvideAppLanguage
 import com.techvisiondz.app.feature.home.FakeArticleRepository
 import com.techvisiondz.app.feature.home.sampleArticle
 import com.techvisiondz.app.feature.home.sampleArticleCard
@@ -41,7 +42,7 @@ class AppNavHostTest {
         )
         repository.detailArticle = sampleArticle(slug = "sample-a1", title = "عنوان المقال الكامل")
 
-        composeRule.setContent { TechVisionDzTheme { AppNavHost(repository = repository, authRepository = FakeAuthRepository.authenticated()) } }
+        composeRule.setContent { ProvideAppLanguage(AppLanguage.ENGLISH) { TechVisionDzTheme { AppNavHost(repository = repository, authRepository = FakeAuthRepository.authenticated()) } } }
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText("عنوان في القائمة").assertIsDisplayed()
@@ -62,14 +63,16 @@ class AppNavHostTest {
     @SuppressLint("ViewModelConstructorInComposable")
     fun homeSettingsIconNavigatesToSettingsAndBackReturnsHome() {
         composeRule.setContent {
-            TechVisionDzTheme {
-                AppNavHost(
-                    repository = FakeArticleRepository(articles = emptyList()),
-                    authRepository = FakeAuthRepository.authenticated(),
-                    settingsViewModel = SettingsViewModel(
-                        FakeSettingsPreferences(),
-                    ) { AppLanguage.ENGLISH },
-                )
+            ProvideAppLanguage(AppLanguage.ENGLISH) {
+                TechVisionDzTheme {
+                    AppNavHost(
+                        repository = FakeArticleRepository(articles = emptyList()),
+                        authRepository = FakeAuthRepository.authenticated(),
+                        settingsViewModel = SettingsViewModel(
+                            FakeSettingsPreferences(),
+                        ) { AppLanguage.ENGLISH },
+                    )
+                }
             }
         }
         composeRule.waitForIdle()
@@ -94,14 +97,16 @@ class AppNavHostTest {
     @SuppressLint("ViewModelConstructorInComposable")
     fun settingsNotificationsEntryOpensAndReturnsFromNotificationsScreen() {
         composeRule.setContent {
-            TechVisionDzTheme {
-                AppNavHost(
-                    repository = FakeArticleRepository(articles = emptyList()),
-                    authRepository = FakeAuthRepository.authenticated(),
-                    settingsViewModel = SettingsViewModel(
-                        FakeSettingsPreferences(),
-                    ) { AppLanguage.ENGLISH },
-                )
+            ProvideAppLanguage(AppLanguage.ENGLISH) {
+                TechVisionDzTheme {
+                    AppNavHost(
+                        repository = FakeArticleRepository(articles = emptyList()),
+                        authRepository = FakeAuthRepository.authenticated(),
+                        settingsViewModel = SettingsViewModel(
+                            FakeSettingsPreferences(),
+                        ) { AppLanguage.ENGLISH },
+                    )
+                }
             }
         }
         composeRule.waitForIdle()

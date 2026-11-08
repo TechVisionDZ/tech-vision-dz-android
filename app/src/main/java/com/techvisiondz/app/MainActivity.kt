@@ -12,6 +12,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.techvisiondz.app.core.navigation.DeepLinkResolver
 import com.techvisiondz.app.core.navigation.DeepLinkTarget
 import com.techvisiondz.app.core.notification.NotificationHelper
+import com.techvisiondz.app.core.settings.SharedPrefsSettingsPreferences
 
 class MainActivity : ComponentActivity() {
 
@@ -36,6 +37,17 @@ class MainActivity : ComponentActivity() {
                         task.exception,
                     )
                 }
+            }
+
+        FirebaseMessaging.getInstance().token
+            .addOnSuccessListener { token ->
+                if (!token.isNullOrBlank()) {
+                    SharedPrefsSettingsPreferences(applicationContext).setFcmToken(token)
+                    android.util.Log.i("MainActivity", "FCM token retrieved successfully on startup")
+                }
+            }
+            .addOnFailureListener { exception ->
+                android.util.Log.w("MainActivity", "Failed to retrieve FCM token on startup", exception)
             }
 
         enableEdgeToEdge()

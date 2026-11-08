@@ -33,4 +33,10 @@ class FakeSettingsPreferences(
     override fun fcmToken(): String? = null
     override fun setFcmToken(token: String?) {}
 
+    override fun hasRequestedNotificationPermission(): Boolean = hasRequestedPermission
+    override fun setNotificationPermissionRequested(requested: Boolean) {
+        hasRequestedPermission = requested
+    }
+
+    private var hasRequestedPermission = false
 }

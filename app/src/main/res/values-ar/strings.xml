@@ -205,19 +205,15 @@
 
     <!-- Permissions Details Screen -->
     <string name="permissions_title">تفاصيل الأذونات</string>
-    <string name="permissions_intro">يطلب التطبيق فقط الأذونات اللازمة لتقديم ميزاته الأساسية بأمان وموثوقية.</string>
+    <string name="permissions_intro">يطلب التطبيق فقط الأذونات اللازمة لتقديم ميزاته الأساسية بأمان.</string>
     <string name="permission_internet_name">الوصول إلى الإنترنت</string>
     <string name="permission_internet_purpose">مطلوب للاتصال بخادم TECH VISION DZ، وجلب مقالات الأخبار التقنية، وتحميل الوسائط عبر الشبكة.</string>
-    <string name="permission_install_packages_name">تتبيت الحزم</string>
-    <string name="permission_install_packages_purpose">مطلوب لميزة التحديث المضمنة لتثبيت تحديثات التطبيق التي تم التحقق منها مباشرة على إصدارات أندرويد المدعومة.</string>
     <string name="permission_notifications_name">الإشعارات الفورية</string>
-    <string name="permission_notifications_purpose">مطلوب لتلقي الإشعارات الفورية للأخبار والتحديثات العاجلة.</string>
-    <string name="permission_type_normal">عادي</string>
-    <string name="permission_type_runtime">وقت التشغيل</string>
-    <string name="permission_type_special">خاص</string>
-    <string name="permission_explanation_normal">يتم منحه تلقائياً بواسطة Android. لا يتطلب أي إجراء يدوي.</string>
-    <string name="permission_explanation_runtime">يتطلب موافقة المستخدم أثناء التشغيل.</string>
-    <string name="permission_explanation_special">يتطلب الوصول إلى إعدادات النظام المخصصة.</string>
+    <string name="permission_notifications_purpose">يُستخدم لإرسال تنبيهات الأخبار العاجلة وإشعارات المقالات الجديدة وإعلانات التطبيق المهمة.</string>
+    <string name="permissions_status_allowed">مسموح</string>
+    <string name="permissions_status_not_allowed">غير مسموح</string>
+    <string name="permissions_app_settings">فتح إعدادات التطبيق</string>
+    <string name="permissions_notification_settings">فتح إعدادات الإشعارات</string>
     <string name="permissions_open_settings">فتح إعدادات تطبيق النظام</string>
     <string name="permissions_settings_unavailable">تعذر فتح إعدادات تطبيق النظام.</string>
 
@@ -243,8 +239,12 @@
     <string name="notifications_permission_title">إذن الإشعارات</string>
     <string name="notifications_permission_granted">الإذن ممنوح</string>
     <string name="notifications_permission_denied">الإذن غير ممنوح</string>
-    <string name="notifications_permission_rationale">ابقَ على اطلاع بأحدث الأخبار التقنية الجزائرية والعالمية والتنبيهات العاجلة وتحديثات التطبيق.</string>
+    <string name="notifications_permission_rationale">احصل على الأخبار العاجلة وتنبيهات المقالات الجديدة والإعلانات المهمة. يمكنك تغيير ذلك في أي وقت من الإعدادات.</string>
+    <string name="notifications_permission_rationale_title">تفعيل الإشعارات؟</string>
+    <string name="notifications_permission_not_now">ليس الآن</string>
     <string name="notifications_request_permission_button">السماح بالإشعارات</string>
+    <string name="notifications_permission_granted_snackbar">تم منح إذن الإشعارات</string>
+    <string name="notifications_permission_denied_snackbar">تم رفض إذن الإشعارات. يمكنك تفعيله لاحقاً من الإعدادات.</string>
     <string name="notifications_fcm_token_title">حالة رمز FCM</string>
     <string name="notifications_fcm_token_registered">الجهاز مسجل لإشعارات الدفع FCM</string>
     <string name="notifications_fcm_token_pending">رمز FCM قيد التهيئة أو غير متصل</string>

@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.techvisiondz.app.core.navigation.AppNavHost
 import com.techvisiondz.app.core.navigation.DeepLinkTarget
+import com.techvisiondz.app.core.notification.NotificationPermissionPrompt
 import com.techvisiondz.app.core.ui.ProvideAppLanguage
 import com.techvisiondz.app.core.settings.ThemeMode
 import com.techvisiondz.app.feature.settings.SettingsViewModel
@@ -49,6 +50,7 @@ fun TechVisionDzApp(
                 settingsViewModel = effectiveSettingsViewModel,
                 deepLinkTarget = deepLinkTarget,
             )
+            NotificationPermissionPrompt()
         }
     }
 }

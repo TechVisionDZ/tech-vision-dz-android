@@ -69,6 +69,14 @@ interface SettingsPreferences {
     /** Registered Firebase Cloud Messaging (FCM) registration token. */
     fun fcmToken(): String?
     fun setFcmToken(token: String?)
+
+    /**
+     * Whether the one-time Android 13+ notification-permission explanation has
+     * already been shown. Once true the app never auto-prompts again; the user
+     * can still enable notifications from the Notifications settings screen.
+     */
+    fun hasRequestedNotificationPermission(): Boolean
+    fun setNotificationPermissionRequested(requested: Boolean)
 }
 
 class SharedPrefsSettingsPreferences(context: Context) : SettingsPreferences {
@@ -127,6 +135,13 @@ class SharedPrefsSettingsPreferences(context: Context) : SettingsPreferences {
         prefs.edit().putString(KEY_FCM_TOKEN, token).apply()
     }
 
+    override fun hasRequestedNotificationPermission(): Boolean =
+        prefs.getBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, false)
+
+    override fun setNotificationPermissionRequested(requested: Boolean) {
+        prefs.edit().putBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, requested).apply()
+    }
+
     companion object {
         const val PREFS_FILE = "techvision_settings_prefs"
         private const val KEY_THEME_MODE = "theme_mode"
@@ -136,5 +151,7 @@ class SharedPrefsSettingsPreferences(context: Context) : SettingsPreferences {
         private const val KEY_NOTIF_ANNOUNCEMENTS_ENABLED = "notif_announcements_enabled"
         private const val KEY_NOTIF_ALERTS_ENABLED = "notif_alerts_enabled"
         private const val KEY_FCM_TOKEN = "fcm_token"
+        private const val KEY_NOTIFICATION_PERMISSION_REQUESTED =
+            "notification_permission_requested"
     }
 }

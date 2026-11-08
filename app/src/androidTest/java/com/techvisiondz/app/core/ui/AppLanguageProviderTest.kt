@@ -1,7 +1,10 @@
 package com.techvisiondz.app.core.ui
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -9,6 +12,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.techvisiondz.app.R
 import com.techvisiondz.app.core.settings.AppLanguage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -77,5 +81,27 @@ class AppLanguageProviderTest {
 
         assertEquals("الإعدادات", label)
         assertEquals(LayoutDirection.Rtl, direction)
+    }
+
+    @Test
+    fun providerKeepsActivityContextAndActivityResultLaunchersWork() {
+        var activityContextPreserved = false
+        var launcherCreated = false
+
+        composeRule.setContent {
+            ProvideAppLanguage(AppLanguage.ENGLISH) {
+                activityContextPreserved = LocalContext.current === composeRule.activity
+                rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.RequestPermission(),
+                ) {
+                    // Result is irrelevant to this composition regression.
+                }
+                launcherCreated = true
+            }
+        }
+        composeRule.waitForIdle()
+
+        assertTrue(activityContextPreserved)
+        assertTrue(launcherCreated)
     }
 }

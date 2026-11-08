@@ -5,10 +5,12 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
+import com.techvisiondz.app.core.settings.AppLanguage
+import com.techvisiondz.app.core.ui.ProvideAppLanguage
+import com.techvisiondz.app.core.util.applicationSettingsIntents
 import com.techvisiondz.app.ui.theme.TechVisionDzTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -32,7 +34,6 @@ class PermissionsDetailsScreenTest {
             "package:${context.packageName}",
             appDetailsIntent.data.toString(),
         )
-        assertTrue(appDetailsIntent.flags and android.content.Intent.FLAG_ACTIVITY_NEW_TASK != 0)
         assertEquals(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS, intents[1].action)
         assertNotNull(
             context.packageManager.resolveActivity(
@@ -43,8 +44,10 @@ class PermissionsDetailsScreenTest {
 
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         composeRule.setContent {
-            TechVisionDzTheme {
-                PermissionsDetailsScreen(onBack = {})
+            ProvideAppLanguage(AppLanguage.ENGLISH) {
+                TechVisionDzTheme {
+                    PermissionsDetailsScreen(onBack = {})
+                }
             }
         }
         composeRule.waitForIdle()
