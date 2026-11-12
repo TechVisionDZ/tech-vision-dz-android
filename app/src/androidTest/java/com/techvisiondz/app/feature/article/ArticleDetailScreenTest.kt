@@ -16,7 +16,7 @@ import com.techvisiondz.app.core.data.model.ArticleTranslationRef
 import com.techvisiondz.app.core.data.model.SoftwareSummary
 import com.techvisiondz.app.core.data.model.VideoRef
 import com.techvisiondz.app.core.ui.UiState
-import com.techvisiondz.app.core.ui.formatViewsCount
+import com.techvisiondz.app.core.ui.formatPublishedAt
 import com.techvisiondz.app.feature.home.FakeArticleRepository
 import com.techvisiondz.app.feature.home.sampleArticle
 import com.techvisiondz.app.ui.theme.TechVisionDzTheme
@@ -95,7 +95,7 @@ class ArticleDetailScreenTest {
     }
 
     @Test
-    fun successShowsReadingTimeAndViews() {
+    fun successShowsReadingTimeWithoutDateOrViews() {
         val article = sampleArticle()
         val viewModel = ArticleDetailViewModel(
             repository = FakeArticleRepository().apply { detailArticle = article },
@@ -108,12 +108,17 @@ class ArticleDetailScreenTest {
         composeRule.waitForIdle()
 
         val minutesText = composeRule.activity.resources.getQuantityString(R.plurals.reading_time_minutes, 5, 5)
-        val viewsText = composeRule.activity.getString(R.string.article_views, formatViewsCount(42L))
-        composeRule.onNodeWithText("$minutesText · $viewsText").assertIsDisplayed()
+        composeRule.onNodeWithText(minutesText).assertIsDisplayed()
+
+        val dateText = formatPublishedAt(article.publishedAt)
+        if (dateText.isNotBlank()) {
+            composeRule.onNodeWithText(dateText).assertDoesNotExist()
+        }
+        composeRule.onNodeWithText("42", substring = true).assertDoesNotExist()
     }
 
     @Test
-    fun viewsStillShownWhenReadingTimeUnknown() {
+    fun readingTimeIsHiddenWhenUnknown() {
         val article = sampleArticle().copy(readingTimeMinutes = null)
         val viewModel = ArticleDetailViewModel(
             repository = FakeArticleRepository().apply { detailArticle = article },
@@ -125,8 +130,8 @@ class ArticleDetailScreenTest {
         }
         composeRule.waitForIdle()
 
-        val viewsText = composeRule.activity.getString(R.string.article_views, formatViewsCount(42L))
-        composeRule.onNodeWithText(viewsText).assertIsDisplayed()
+        val minutesText = composeRule.activity.resources.getQuantityString(R.plurals.reading_time_minutes, 5, 5)
+        composeRule.onNodeWithText(minutesText).assertDoesNotExist()
     }
 
     @Test

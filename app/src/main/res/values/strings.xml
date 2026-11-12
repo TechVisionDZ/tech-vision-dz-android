@@ -13,7 +13,6 @@
     <string name="software_opens_external">The download opens in your browser</string>
     <string name="software_unavailable">Download unavailable</string>
     <string name="software_download_error">Could not open the download. Check your browser and try again</string>
-    <string name="article_views">%1$s views</string>
     <string name="article_video">Video</string>
     <string name="article_video_watch">Watch video</string>
     <string name="article_video_error">Could not open the video. Check your browser and try again</string>

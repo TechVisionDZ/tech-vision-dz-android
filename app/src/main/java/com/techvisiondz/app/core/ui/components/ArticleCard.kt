@@ -23,15 +23,12 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.techvisiondz.app.R
 import com.techvisiondz.app.core.data.model.ArticleCard as ArticleCardData
-import com.techvisiondz.app.core.ui.formatPublishedAt
-import com.techvisiondz.app.core.ui.formatViewsCount
 import com.techvisiondz.app.ui.theme.TechVisionElevation
 import com.techvisiondz.app.ui.theme.TechVisionRadii
 import com.techvisiondz.app.ui.theme.TechVisionSpacing
@@ -43,7 +40,8 @@ enum class ArticleCardVariant { Hero, Standard }
  * Single reusable article card used by every list in the app (home feed, search
  * results, category/author/tag article lists). Both variants share the same
  * bordered editorial surface, category chip, title/excerpt hierarchy and the
- * standalone metadata row — following the website's card design.
+ * standalone metadata row (author · category · reading time) — following the
+ * website's card design.
  */
 @Composable
 fun ArticleCard(
@@ -108,7 +106,7 @@ private fun HeroArticleCard(
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
-                val meta = buildCardMeta(article = article, includeViews = true)
+                val meta = buildCardMeta(article = article)
                 if (meta.isNotEmpty()) {
                     DottedMetaRow(parts = meta)
                 }
@@ -169,7 +167,7 @@ private fun StandardArticleCard(
                     )
                 }
                 Spacer(modifier = Modifier.height(2.dp))
-                val meta = buildCardMeta(article = article, includeViews = true)
+                val meta = buildCardMeta(article = article)
                 if (meta.isNotEmpty()) {
                     DottedMetaRow(parts = meta)
                 }
@@ -178,22 +176,14 @@ private fun StandardArticleCard(
     }
 }
 
-/** Author (standalone semantics element) · category · date · reading time · views. */
+/** Author (standalone semantics element) · category · reading time. */
 @Composable
-private fun buildCardMeta(article: ArticleCardData, includeViews: Boolean): List<String> {
-    val date = formatPublishedAt(article.publishedAt).takeIf { it.isNotBlank() }
+private fun buildCardMeta(article: ArticleCardData): List<String> {
     val reading = article.readingTimeMinutes?.takeIf { it > 0 }
         ?.let { pluralStringResource(R.plurals.reading_time_minutes, it, it) }
-    val views = if (includeViews) {
-        stringResource(R.string.article_views, formatViewsCount(article.viewsCount))
-    } else {
-        null
-    }
     return buildList {
         article.authorName?.takeIf { it.isNotBlank() }?.let(::add)
         article.categoryName?.takeIf { it.isNotBlank() }?.let(::add)
-        date?.let(::add)
         reading?.let(::add)
-        views?.let(::add)
     }
 }

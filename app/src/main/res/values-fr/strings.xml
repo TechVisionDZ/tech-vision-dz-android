@@ -14,7 +14,6 @@
     <string name="software_opens_external">Le téléchargement s\'ouvre dans votre navigateur</string>
     <string name="software_unavailable">Téléchargement indisponible</string>
     <string name="software_download_error">Impossible d\'ouvrir le téléchargement. Vérifiez votre navigateur et réessayez</string>
-    <string name="article_views">%1$s vues</string>
     <string name="article_video">Vidéo</string>
     <string name="article_video_watch">Regarder la vidéo</string>
     <string name="article_video_error">Impossible d\'ouvrir la vidéo. Vérifiez votre navigateur et réessayez</string>

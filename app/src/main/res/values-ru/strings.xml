@@ -14,7 +14,6 @@
     <string name="software_opens_external">Загрузка откроется в вашем браузере</string>
     <string name="software_unavailable">Загрузка недоступна</string>
     <string name="software_download_error">Не удалось открыть загрузку. Проверьте браузер и попробуйте снова</string>
-    <string name="article_views">%1$s просмотров</string>
     <string name="article_video">Видео</string>
     <string name="article_video_watch">Смотреть видео</string>
     <string name="article_video_error">Не удалось открыть видео. Проверьте браузер и попробуйте снова</string>

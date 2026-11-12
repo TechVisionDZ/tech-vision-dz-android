@@ -78,8 +78,6 @@ import com.techvisiondz.app.core.ui.components.ErrorState
 import com.techvisiondz.app.core.ui.components.LoadingState
 import com.techvisiondz.app.core.ui.components.TechGradientButton
 import com.techvisiondz.app.core.ui.TechVisionIcons
-import com.techvisiondz.app.core.ui.formatPublishedAt
-import com.techvisiondz.app.core.ui.formatViewsCount
 import com.techvisiondz.app.core.util.DownloadUrlPolicy
 import com.techvisiondz.app.core.util.htmlBodySpanned
 import com.techvisiondz.app.core.util.VideoUrlPolicy
@@ -94,7 +92,7 @@ import kotlinx.coroutines.launch
  * Article details screen — the app's premium editorial surface.
  *
  * Hierarchy mirrors the website: hero image → category chip → large title →
- * bordered metadata pill → reading time + views → excerpt → comfortable body →
+ * bordered metadata pill → reading time → excerpt → comfortable body →
  * tag pills → software callout. The top bar keeps back navigation and the
  * native share action (Phase 5). Missing content and failures show dedicated
  * empty/error states with retry.
@@ -621,8 +619,6 @@ private fun ArticleDetailContent(
             val meta = buildList {
                 article.author?.name?.takeIf { it.isNotBlank() }?.let(::add)
                 visibleCategory?.name?.takeIf { it.isNotBlank() }?.let(::add)
-                val date = formatPublishedAt(article.publishedAt)
-                if (date.isNotBlank()) add(date)
             }.joinToString(" · ")
             if (meta.isNotBlank()) {
                 Surface(
@@ -643,7 +639,6 @@ private fun ArticleDetailContent(
                 article.readingTimeMinutes?.takeIf { it > 0 }?.let { minutes ->
                     add(pluralStringResource(R.plurals.reading_time_minutes, minutes, minutes))
                 }
-                add(stringResource(R.string.article_views, formatViewsCount(article.viewsCount)))
             }.joinToString(" · ")
             if (details.isNotBlank()) {
                 Text(
