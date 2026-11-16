@@ -13,12 +13,12 @@ The official Android application for **TECH VISION DZ**, an Algerian technology 
 
 | Metric | Details |
 |---|---|
-| **Latest Stable Version** | `v1.2.10` |
-| **Version Code** | `21` |
+| **Latest Stable Version** | `v1.2.11` |
+| **Version Code** | `22` |
 | **Minimum Android Version** | Android 8.0 Oreo (API 26) |
 | **Target Android Version** | Android 14+ (API 37) |
 | **Package Name** | `com.techvisiondz.app` |
-| **GitHub Release** | [View v1.2.10 Release](https://github.com/nnou64396/tech-vision-dz-android/releases/tag/v1.2.10) |
+| **GitHub Release** | [View v1.2.11 Release](https://github.com/nnou64396/tech-vision-dz-android/releases/tag/v1.2.11) |
 
 ---
 
