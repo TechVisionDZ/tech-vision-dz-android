@@ -50,7 +50,6 @@ import com.techvisiondz.app.core.ui.components.ArticleList
 import com.techvisiondz.app.core.ui.components.BrandMark
 import com.techvisiondz.app.core.ui.components.EmptyState
 import com.techvisiondz.app.core.ui.components.ErrorState
-import com.techvisiondz.app.core.ui.components.FennecMascot
 import com.techvisiondz.app.core.ui.components.LoadingState
 import com.techvisiondz.app.core.ui.components.SectionHeader
 import com.techvisiondz.app.ui.theme.TechVisionRadii
@@ -188,8 +187,6 @@ private fun HomeHeader(
                 .padding(bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FennecMascot()
-            Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
             BrandMark(size = 36.dp)
             Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
             Column(modifier = Modifier.weight(1f)) {
