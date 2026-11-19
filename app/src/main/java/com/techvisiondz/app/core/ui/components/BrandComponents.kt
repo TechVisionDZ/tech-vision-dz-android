@@ -2,7 +2,6 @@ package com.techvisiondz.app.core.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,12 +40,12 @@ import com.techvisiondz.app.ui.theme.brandGradient
 private val BrandOnGradient = Color(0xFF06121F)
 
 /**
- * Official TECH VISION DZ logo — the exact asset the website brand (header and
- * footer) uses, kept verbatim. The website swaps the artwork by theme
- * (`logo.png` for light, `logo-dark.png` for the default dark); the app mirrors
- * that here. `size` is the rendered height; the width follows the logo's native
- * ~2:1 ratio so it is never stretched or cropped. The logo carries no
- * background of its own and none is added.
+ * Official TECH VISION DZ logo — the exact asset the website brand uses,
+ * kept verbatim. The website swaps the artwork by theme (`logo-new.png` for
+ * light, `logo-new-dark.png` for dark); the app mirrors that here. `size` is
+ * the rendered height; the width follows the logo's native ratio so it is
+ * never stretched or cropped. The logo carries no background of its own and
+ * none is added.
  *
  * @param contentDescription null by default (decorative) so the logo does not
  *   re-announce the brand next to surrounding brand text; pass a label where it
@@ -57,7 +57,8 @@ fun BrandMark(
     size: Dp = 36.dp,
     contentDescription: String? = null,
 ) {
-    val logo = if (isSystemInDarkTheme()) {
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val logo = if (isDarkTheme) {
         painterResource(R.drawable.brand_logo_dark)
     } else {
         painterResource(R.drawable.brand_logo_light)
