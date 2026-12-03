@@ -13,12 +13,14 @@ The official Android application for **TECH VISION DZ**, an Algerian technology 
 
 | Metric | Details |
 |---|---|
-| **Latest Stable Version** | `v1.2.13` |
-| **Version Code** | `24` |
+| **Latest Stable Version** | `v1.2.14` |
+| **Version Code** | `25` |
 | **Minimum Android Version** | Android 8.0 Oreo (API 26) |
-| **Target Android Version** | Android 14+ (API 37) |
+| **Compile SDK** | 37 |
+| **Target SDK** | 37 |
 | **Package Name** | `com.techvisiondz.app` |
-| **GitHub Release** | [View v1.2.13 Release](https://github.com/nnou64396/tech-vision-dz-android/releases/tag/v1.2.13) |
+| **GitHub Release** | [View v1.2.14 Release](https://github.com/nnou64396/tech-vision-dz-android/releases/tag/v1.2.14) |
+| **Official Website Download** | [techvisiondz.com/app](https://techvisiondz.com/app) |
 
 ---
 
@@ -41,12 +43,36 @@ Visit the official website at **[techvisiondz.com](https://techvisiondz.com)**.
 - **Tech News & Articles** — Stay up to date with real-time tech stories, deep dives, and expert analysis.
 - **Multilingual Support** — Fully localized interface and content in **English**, **French**, **Arabic** (with RTL layout support), and **Russian**.
 - **Search & Discovery** — Quickly find articles by keywords, topics, or trends.
-- **Categories & Tags** — Browse content organized by precise topics and categories.
+- **Categories, Tags & Sources** — Browse content organized by precise topics, categories, and curated sources.
 - **Author Profiles** — Explore articles written by your favorite tech authors and contributors.
 - **Account Management** — Secure sign in, registration, and password recovery.
 - **Saved Articles / Bookmarks** — Save articles to your library for offline reading or quick reference.
 - **Deep Linking** — Direct article navigation via shared HTTPS links (`https://techvisiondz.com/article/{slug}`).
 - **Theme Customization** — System, Light, and Dark mode support with instant switching.
+
+---
+
+## Design System
+
+The interface is built on **Jetpack Compose** with a **custom, Fluent 2-inspired design system** maintained inside the app itself. The application UI does not use Material 3.
+
+- **Kotlin** and **Jetpack Compose**, using Compose UI and Foundation APIs directly.
+- A **Fluent 2-inspired design system** implemented in `core/ui/fluent2` (custom color schemes, type ramp, shapes, spacing, elevation, and surface primitives).
+- **Custom Fluent components** shared across screens instead of Material components, so every surface, control, and dialog follows the same visual language.
+- **Light and Dark theme support**, driven by a Fluent token bundle rather than dynamic Material color. Dynamic color is intentionally disabled so the TECH VISION DZ identity is consistent on every device.
+
+---
+
+## Branding
+
+The current release ships a unified brand identity throughout the app:
+
+- **Official TECH VISION DZ logo** used as the in-app brand mark.
+- **Unified in-app branding** — headers, loading states, empty states, and the About screen share the same logo and brand treatment.
+- **Updated Android launcher icon** with **adaptive** and **monochrome** (themed icon) variants.
+- **Updated light and dark splash-screen branding**, so launch matches the theme the app opens in.
+
+The website and the Android application share the same **brand identity**; they are separate implementations, each built with its own stack.
 
 ---
 
@@ -60,13 +86,17 @@ Visit the official website at **[techvisiondz.com](https://techvisiondz.com)**.
 
 ## Technical Stack
 
-- **Language**: [Kotlin](https://kotlinlang.org/)
-- **UI Toolkit**: [Jetpack Compose](https://developer.android.com/jetpack/compose) with Material 3 design
-- **Architecture**: Modern Android architecture with unidirectional data flow and ViewModels
-- **Backend & Database**: [Supabase](https://supabase.com/) (Auth, Database, Realtime)
-- **Networking**: [Ktor Client](https://ktor.io/) & Kotlin Serialization
-- **Image Loading**: [Coil](https://coil-kt.github.io/coil/)
-- **Notifications**: Firebase Cloud Messaging (FCM)
+- **Language**: [Kotlin](https://kotlinlang.org/) `2.2.10`
+- **UI Toolkit**: [Jetpack Compose](https://developer.android.com/jetpack/compose) (Compose BOM `2026.08.00`) with Compose UI and Foundation APIs
+- **Design System**: Custom Fluent 2-inspired design system and components (light & dark themes)
+- **Architecture**: MVVM with a repository layer, unidirectional data flow, and Kotlin coroutines/Flow
+- **Navigation**: [Jetpack Navigation Compose](https://developer.android.com/jetpack/compose/navigation)
+- **Backend & Database**: [Supabase](https://supabase.com/) (Auth, PostgREST, Storage) — Supabase Kotlin SDK `3.2.0`
+- **Networking**: [Ktor Client](https://ktor.io/) (OkHttp engine, `3.2.3`) with Kotlin Serialization (`1.8.1`)
+- **Image Loading**: [Coil](https://coil-kt.github.io/coil/) `3.3.0`
+- **Notifications**: Firebase Cloud Messaging (Firebase BOM `33.10.0`)
+- **Build System**: Gradle Kotlin DSL with a version catalog (`gradle/libs.versions.toml`), Android Gradle Plugin `9.5.3`
+- **CI/CD**: GitHub Actions automated release workflow (build, sign, verify, publish)
 
 ---
 
@@ -75,15 +105,50 @@ Visit the official website at **[techvisiondz.com](https://techvisiondz.com)**.
 ```text
 app/
 ├── src/main/java/com/techvisiondz/app/
-│   ├── core/                  # Core config, navigation, data repositories, notifications, settings
-│   ├── feature/               # Feature modules (home, article, search, category, author, tag, account, auth, saved, settings)
-│   └── ui/theme/              # Material 3 theme definitions & color schemes
-└── src/main/res/
-    ├── values/                # Default (English) strings & values
-    ├── values-ar/             # Arabic localization
-    ├── values-fr/             # French localization
-    └── values-ru/             # Russian localization
+│   ├── core/                  # Shared infrastructure
+│   │   ├── config/            # App configuration and build-time constants
+│   │   ├── data/              # Models, repositories (Supabase-backed), auth/data state
+│   │   ├── navigation/        # Navigation graph, routes, deep-link resolution
+│   │   ├── network/           # Supabase client provider
+│   │   ├── notification/      # FCM service, notification payloads and permissions
+│   │   ├── settings/          # Persisted theme, language and notification preferences
+│   │   ├── ui/                # Shared state, formatters, icons, shared components
+│   │   │   └── fluent2/       # Fluent 2-inspired design system (tokens, theme, components)
+│   │   └── util/              # Article text/URL/share, download & video URL policies
+│   ├── feature/               # Feature modules: home, article, search, category, tag,
+│   │                          # author, account, auth, saved, settings, sources
+│   └── ui/theme/              # Root theme wrapper that selects the Fluent color scheme
+├── src/main/res/
+│   ├── drawable/, drawable-nodpi/   # Brand logo, launcher foreground/monochrome, splash art
+│   ├── mipmap-anydpi-v26/           # Adaptive launcher icons (with monochrome layer)
+│   ├── font/                        # IBM Plex Sans Arabic font family
+│   ├── values/                      # Default (English) strings, colors, themes
+│   ├── values-night/, values-night-v31/  # Dark colors and dark splash theme
+│   ├── values-v31/                  # Android 12+ branded splash theme
+│   ├── values-ar/                   # Arabic localization
+│   ├── values-fr/                   # French localization
+│   └── values-ru/                   # Russian localization
+└── src/test/java/com/techvisiondz/app/   # Unit tests (repositories, ViewModels, utilities, theme)
 ```
+
+`buildSrc` contains the JVM-side release APK verifier (`ReleaseApkVerifier`) used by the `verifyReleaseApk` Gradle task and covered by its own unit tests.
+
+---
+
+## Installation & Distribution
+
+There are two official download channels for the TECH VISION DZ Android app:
+
+1. **Official website** — [techvisiondz.com/app](https://techvisiondz.com/app)
+2. **GitHub Releases** — [github.com/nnou64396/tech-vision-dz-android/releases](https://github.com/nnou64396/tech-vision-dz-android/releases)
+
+### Direct APK (v1.2.14)
+
+- [Download `app-release.apk` for v1.2.14 (Version Code 25)](https://github.com/nnou64396/tech-vision-dz-android/releases/download/v1.2.14/app-release.apk)
+
+Production APKs are signed with the project's production signing key and verified through the existing GitHub Actions release workflow before publication. The workflow also publishes an `update-manifest.json` asset that the in-app updater uses to validate version, download URL, and APK SHA-256.
+
+**Minimum supported version:** Android 8.0 Oreo (API 26).
 
 ---
 
@@ -91,7 +156,7 @@ app/
 
 ### Requirements
 - Android Studio (Koala / Ladybug or newer recommended)
-- JDK 17 or higher
+- JDK 17 or higher (the release workflow uses JDK 21)
 - Android SDK (Compile SDK 37, Min SDK 26)
 
 ### Building the Project
@@ -108,12 +173,18 @@ app/
 
 ---
 
-## Updates & Distribution
+## Automated Release Process
 
-- **Official App Stores**: TECH VISION DZ should be downloaded exclusively from official app stores authorized to distribute the application.
-- **Application Updates**: All future application updates must be obtained through the official app store where the application was installed.
-- **Role of GitHub**: This repository is used solely for source code management, project documentation, issue tracking, and open development collaboration. GitHub is not used as an application download channel or APK distribution mechanism.
-- **Manual APK Warnings**: Users should never be instructed to download or install APK files manually from third-party sites or direct file links.
+Releases are produced by the GitHub Actions workflow in `.github/workflows/release.yml`:
+
+- **Version tags** follow `vMAJOR.MINOR.PATCH` (for example `v1.2.14`). Pushing such a tag is the only path that publishes a production release; ordinary pushes to `main` do not.
+- **Version validation** — the workflow checks that the tag/release version is a semantic `X.Y.Z` version and matches `versionName` in `app/build.gradle.kts`, then reads `versionCode`/`versionName` back from the built APK.
+- **Build and sign** — the APK is built and signed using keystore credentials supplied through protected repository secrets. Secrets are injected only at step scope, the keystore is materialized in the runner's temporary directory, and signing material is deleted afterwards. No secret or signing credential is stored in the repository.
+- **Verification** — the `verifyReleaseApk` task inspects the freshly built APK: application ID, version code/name, install permission, FileProvider configuration, structure, SHA-256, and the **production signing certificate** against a pinned public digest. A different certificate fails the release.
+- **Monotonic versioning** — the new `versionCode` must be greater than the previous published release's `versionCode`.
+- **Publish** — on a successful tag build, the GitHub Release is created with two assets: `app-release.apk` and `update-manifest.json`.
+
+Manual `workflow_dispatch` runs execute the same validation pipeline as a dry run and never create a tag or publish a release.
 
 ---
 
