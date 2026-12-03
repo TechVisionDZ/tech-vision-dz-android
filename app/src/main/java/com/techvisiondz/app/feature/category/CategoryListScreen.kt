@@ -1,4 +1,7 @@
 package com.techvisiondz.app.feature.category
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -17,9 +20,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,7 +37,6 @@ import com.techvisiondz.app.core.ui.components.DiscoveryContent
 import com.techvisiondz.app.ui.theme.TechVisionElevation
 import com.techvisiondz.app.ui.theme.TechVisionRadii
 import com.techvisiondz.app.ui.theme.TechVisionSpacing
-import com.techvisiondz.app.ui.theme.brandGradient
 
 /**
  * Categories discovery screen. Renders the localized categories as a two-column
@@ -83,15 +82,15 @@ private fun CategoryGrid(categories: List<Category>, onCategoryClick: (String) -
 
 @Composable
 private fun CategoryCard(category: Category, onClick: () -> Unit) {
-    Surface(
+    FluentSurface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxSize()
             .testTag("category_item_${category.slug}"),
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = TechVisionElevation.Flat,
+        color = FluentTheme.colors.surface,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        elevation = TechVisionElevation.Flat,
     ) {
         Row(
             modifier = Modifier.padding(TechVisionSpacing.Lg),
@@ -101,26 +100,26 @@ private fun CategoryCard(category: Category, onClick: () -> Unit) {
                 modifier = Modifier
                     .size(width = 4.dp, height = 48.dp)
                     .background(
-                        brush = MaterialTheme.colorScheme.brandGradient(),
+                        brush = FluentTheme.colors.brandGradient(),
                         shape = RoundedCornerShape(TechVisionRadii.Sm),
                     ),
             )
             Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
             Column {
-                Text(
+                FluentText(
                     text = category.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = FluentTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = FluentTheme.colors.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 category.description?.takeIf { it.isNotBlank() }?.let { description ->
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
+                    FluentText(
                         text = description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.bodySmall,
+                        color = FluentTheme.colors.onSurfaceVariant,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )

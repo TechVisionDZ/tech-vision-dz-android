@@ -1,4 +1,13 @@
 package com.techvisiondz.app.feature.article
+import com.techvisiondz.app.core.ui.fluent2.FluentDivider
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentIconButton
+import com.techvisiondz.app.core.ui.fluent2.FluentProgressIndicator
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -22,19 +31,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Color
+import com.techvisiondz.app.core.ui.fluent2.FluentTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -85,7 +88,6 @@ import com.techvisiondz.app.core.util.spannedToAnnotatedString
 import com.techvisiondz.app.feature.auth.AuthError
 import com.techvisiondz.app.ui.theme.TechVisionRadii
 import com.techvisiondz.app.ui.theme.TechVisionSpacing
-import com.techvisiondz.app.ui.theme.brandGradient
 import kotlinx.coroutines.launch
 
 /**
@@ -124,7 +126,6 @@ import kotlinx.coroutines.launch
  * active content language, so Darija and Fusha lay out RTL while French and
  * English lay out LTR regardless of the app's own UI language.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArticleDetailScreen(
     viewModel: ArticleDetailViewModel,
@@ -142,7 +143,7 @@ fun ArticleDetailScreen(
     val relatedState by viewModel.relatedArticles.collectAsState()
     val isSwitchingLanguage by viewModel.isSwitchingLanguage.collectAsState()
     val languageSwitchError by viewModel.languageSwitchError.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { FluentSnackbarHostState() }
     val downloadFailureMessage = stringResource(R.string.software_download_error)
     val videoFailureMessage = stringResource(R.string.article_video_error)
     val unavailableLanguageMessage = stringResource(R.string.article_language_unavailable)
@@ -163,27 +164,35 @@ fun ArticleDetailScreen(
         viewModel.clearLanguageSwitchError()
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
+    val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FluentTheme.colors.background),
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Spacer(modifier = Modifier.height(statusBarPadding))
             Column {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = (uiState as? UiState.Success)?.data?.title
-                                ?: stringResource(R.string.app_name),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+                FluentTopBar(
+                    title = (uiState as? UiState.Success)?.data?.title
+                        ?: stringResource(R.string.app_name),
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                            )
+                        FluentSurface(
+                            onClick = onBack,
+                            shape = FluentTheme.shapes.full,
+                            color = Color.Transparent,
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                FluentIcon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.back),
+                                    tint = FluentTheme.colors.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                         }
                     },
                     actions = {
@@ -202,55 +211,64 @@ fun ArticleDetailScreen(
                                 )
                             }
                             if (onShareArticle != null) {
-                                IconButton(onClick = { onShareArticle(state.data) }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Share,
-                                        contentDescription = stringResource(R.string.share_article),
-                                    )
+                                FluentSurface(
+                                    onClick = { onShareArticle(state.data) },
+                                    shape = FluentTheme.shapes.full,
+                                    color = Color.Transparent,
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        FluentIcon(
+                                            imageVector = Icons.Filled.Share,
+                                            contentDescription = stringResource(R.string.share_article),
+                                            tint = FluentTheme.colors.primary,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        scrolledContainerColor = MaterialTheme.colorScheme.background,
-                        titleContentColor = MaterialTheme.colorScheme.onBackground,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                        actionIconContentColor = MaterialTheme.colorScheme.onBackground,
-                    ),
                 )
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
+                FluentDivider()
             }
-        },
-    ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            when (val state = uiState) {
-                is UiState.Loading -> LoadingState()
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(bottom = navBarPadding),
+            ) {
+                when (val state = uiState) {
+                    is UiState.Loading -> LoadingState()
 
-                is UiState.Error -> ErrorState(
-                    message = state.message.ifBlank { stringResource(R.string.article_error) },
-                    onRetry = viewModel::loadArticle,
-                )
+                    is UiState.Error -> ErrorState(
+                        message = state.message.ifBlank { stringResource(R.string.article_error) },
+                        onRetry = viewModel::loadArticle,
+                    )
 
-                is UiState.Empty -> EmptyState(
-                    message = stringResource(R.string.article_not_found),
-                )
+                    is UiState.Empty -> EmptyState(
+                        message = stringResource(R.string.article_not_found),
+                    )
 
-                is UiState.Success -> ArticleDetailContent(
-                    article = state.data,
-                    saveError = saveState.error,
-                    relatedState = relatedState,
-                    isSwitchingLanguage = isSwitchingLanguage,
-                    onSelectLanguage = viewModel::selectLanguage,
-                    onRelatedArticleClick = onRelatedArticleClick ?: {},
-                    onTagClick = onTagClick,
-                    onOpenDownload = openDownload,
-                    onOpenVideo = openVideo,
-                )
+                    is UiState.Success -> ArticleDetailContent(
+                        article = state.data,
+                        saveError = saveState.error,
+                        relatedState = relatedState,
+                        isSwitchingLanguage = isSwitchingLanguage,
+                        onSelectLanguage = viewModel::selectLanguage,
+                        onRelatedArticleClick = onRelatedArticleClick ?: {},
+                        onTagClick = onTagClick,
+                        onOpenDownload = openDownload,
+                        onOpenVideo = openVideo,
+                    )
+                }
             }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = navBarPadding),
+        ) {
+            FluentSnackbarHost(snackbarHostState)
         }
     }
 }
@@ -263,25 +281,25 @@ private fun VideoPreviewCard(
     val url = video.url?.trim().orEmpty()
     if (!VideoUrlPolicy.isSafe(url)) return
 
-    Surface(
+    FluentSurface(
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = FluentTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(TechVisionSpacing.Lg),
             verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Sm),
         ) {
-            Text(
+            FluentText(
                 text = stringResource(R.string.article_video),
-                style = MaterialTheme.typography.titleMedium,
+                style = FluentTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = FluentTheme.colors.onSurface,
             )
-            Text(
+            FluentText(
                 text = url,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -306,20 +324,20 @@ private fun RelatedArticlesSection(
         }
         is UiState.Error -> {
             Spacer(modifier = Modifier.size(TechVisionSpacing.Md))
-            Text(
+            FluentText(
                 text = state.message.ifBlank { stringResource(R.string.related_articles_error) },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
         is UiState.Success -> {
             if (state.data.isEmpty()) return
             Spacer(modifier = Modifier.size(TechVisionSpacing.Md))
-            Text(
+            FluentText(
                 text = stringResource(R.string.related_articles_title),
-                style = MaterialTheme.typography.titleMedium,
+                style = FluentTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = FluentTheme.colors.onSurface,
             )
             Spacer(modifier = Modifier.size(TechVisionSpacing.Sm))
             state.data.forEach { related ->
@@ -347,7 +365,7 @@ private fun RelatedArticlesSection(
  */
 @Composable
 private fun rememberExternalUrlLauncher(
-    snackbarHostState: SnackbarHostState,
+    snackbarHostState: FluentSnackbarHostState,
     failureMessage: String,
 ): (String) -> Unit {
     val uriHandler = LocalUriHandler.current
@@ -367,25 +385,25 @@ private fun BookmarkAction(
     saveState: ArticleSaveUiState,
     onToggleSave: () -> Unit,
 ) {
-    IconButton(
+    FluentIconButton(
         onClick = onToggleSave,
         enabled = !saveState.isSaving,
         modifier = Modifier.testTag("article_bookmark"),
     ) {
         if (saveState.isSaving) {
-            CircularProgressIndicator(
+            FluentProgressIndicator(
                 modifier = Modifier.size(22.dp),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.primary,
+                color = FluentTheme.colors.primary,
             )
         } else {
-            Icon(
+            FluentIcon(
                 imageVector = if (saveState.saved) TechVisionIcons.Bookmark else TechVisionIcons.BookmarkBorder,
                 contentDescription = stringResource(
                     if (saveState.saved) R.string.saved_article_remove else R.string.saved_article_save,
                 ),
-                tint = if (saveState.saved) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onBackground,
+                tint = if (saveState.saved) FluentTheme.colors.primary
+                else FluentTheme.colors.onBackground,
             )
         }
     }
@@ -409,10 +427,10 @@ private fun SoftwareDownloadCard(
         DownloadUrlPolicy.normalize(software.fileUrl),
     ).distinct()
 
-    Surface(
+    FluentSurface(
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = FluentTheme.colors.surface,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(TechVisionSpacing.Lg),
@@ -423,20 +441,20 @@ private fun SoftwareDownloadCard(
                     modifier = Modifier
                         .size(width = 4.dp, height = 40.dp)
                         .clip(RoundedCornerShape(TechVisionRadii.Sm))
-                        .background(brush = MaterialTheme.colorScheme.brandGradient()),
+                        .background(brush = FluentTheme.colors.brandGradient()),
                 )
                 Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.article_software, name),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = FluentTheme.typography.titleMedium,
+                        color = FluentTheme.colors.onSurface,
                     )
                     software.version?.takeIf { it.isNotBlank() }?.let { version ->
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.software_version, version.trim()),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = FluentTheme.typography.bodyMedium,
+                            color = FluentTheme.colors.onSurfaceVariant,
                         )
                     }
                 }
@@ -448,10 +466,10 @@ private fun SoftwareDownloadCard(
             // authentication, so the card never presents an auth prompt — the
             // download behaves exactly like reading the article (public).
             if (targets.isEmpty()) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.software_unavailable),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             } else {
                 targets.forEachIndexed { index, url ->
@@ -463,10 +481,10 @@ private fun SoftwareDownloadCard(
                                 .fillMaxWidth()
                                 .testTag("software_download"),
                         )
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.software_opens_external),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = FluentTheme.typography.bodySmall,
+                            color = FluentTheme.colors.onSurfaceVariant,
                         )
                     } else {
                         // A direct/storage download target alongside the external
@@ -499,7 +517,7 @@ private fun ArticleDetailContent(
     onOpenDownload: (String) -> Unit,
     onOpenVideo: (String) -> Unit,
 ) {
-    val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val placeholderColor = FluentTheme.colors.surfaceContainerHighest
 
     // Text direction follows the article's own content language, not the app's
     // UI language: an English article read by an Arabic-locale user must still
@@ -528,15 +546,15 @@ private fun ArticleDetailContent(
             verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Sm),
         ) {
             if (saveError != null) {
-                Surface(
+                FluentSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = FluentTheme.shapes.medium,
+                    color = FluentTheme.colors.errorContainer,
                 ) {
-                    Text(
+                    FluentText(
                         text = stringResource(saveError.messageRes),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
+                        color = FluentTheme.colors.onErrorContainer,
+                        style = FluentTheme.typography.bodyMedium,
                         modifier = Modifier.padding(TechVisionSpacing.Md),
                     )
                 }
@@ -558,11 +576,11 @@ private fun ArticleDetailContent(
 
             visibleCategory?.name?.takeIf { it.isNotBlank() }?.let { CategoryChip(label = it) }
 
-            Text(
+            FluentText(
                 text = article.title,
-                style = MaterialTheme.typography.displaySmall,
+                style = FluentTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = FluentTheme.colors.onBackground,
             )
 
             // Only rendered when a second version actually exists, so the common
@@ -597,17 +615,17 @@ private fun ArticleDetailContent(
                             Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
+                            FluentText(
                                 text = author.name,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = FluentTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onBackground,
+                                color = FluentTheme.colors.onBackground,
                             )
                             bio?.let { text ->
-                                Text(
+                                FluentText(
                                     text = text,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = FluentTheme.typography.bodyMedium,
+                                    color = FluentTheme.colors.onSurfaceVariant,
                                 )
                             }
                         }
@@ -621,15 +639,15 @@ private fun ArticleDetailContent(
                 visibleCategory?.name?.takeIf { it.isNotBlank() }?.let(::add)
             }.joinToString(" · ")
             if (meta.isNotBlank()) {
-                Surface(
+                FluentSurface(
                     shape = RoundedCornerShape(TechVisionRadii.Md),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    color = FluentTheme.colors.surfaceContainerLow,
+                    border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
                 ) {
-                    Text(
+                    FluentText(
                         text = meta,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.bodyMedium,
+                        color = FluentTheme.colors.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg, vertical = TechVisionSpacing.Md),
                     )
                 }
@@ -641,35 +659,35 @@ private fun ArticleDetailContent(
                 }
             }.joinToString(" · ")
             if (details.isNotBlank()) {
-                Text(
+                FluentText(
                     text = details,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
 
             article.excerpt?.takeIf { it.isNotBlank() }?.let { excerpt ->
                 Spacer(modifier = Modifier.size(TechVisionSpacing.Sm))
-                Text(
+                FluentText(
                     text = excerpt,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyLarge,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
 
             val bodySpanned = htmlBodySpanned(article.body)
             if (bodySpanned != null && bodySpanned.isNotBlank()) {
                 Spacer(modifier = Modifier.size(TechVisionSpacing.Sm))
-                Text(
+                FluentText(
                     text = spannedToAnnotatedString(
                         spanned = bodySpanned,
-                        linkColor = MaterialTheme.colorScheme.primary,
+                        linkColor = FluentTheme.colors.primary,
                     ),
-                    style = MaterialTheme.typography.bodyLarge.copy(
+                    style = FluentTheme.typography.bodyLarge.copy(
                         fontSize = 17.sp,
                         lineHeight = 32.sp,
                     ),
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = FluentTheme.colors.onBackground,
                 )
             }
 
@@ -685,17 +703,16 @@ private fun ArticleDetailContent(
                     verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Sm),
                 ) {
                     article.tags.forEach { tag ->
-                        Surface(
-                            onClick = { onTagClick?.invoke(tag.slug) },
-                            enabled = onTagClick != null,
+                        FluentSurface(
+                            onClick = if (onTagClick != null) { { onTagClick.invoke(tag.slug) } } else null,
                             shape = TechVisionRadii.Full,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            color = FluentTheme.colors.surfaceContainerLow,
+                            border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
                         ) {
-                            Text(
+                            FluentText(
                                 text = tag.label,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = FluentTheme.typography.labelMedium,
+                                color = FluentTheme.colors.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = TechVisionSpacing.Md, vertical = 6.dp),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -754,28 +771,27 @@ private fun ArticleLanguageSelector(
         versions.forEach { version ->
             val selected = version.languageCode == article.languageCode
             val label = stringResource(version.labelRes())
-            Surface(
-                onClick = { onSelect(version.languageCode) },
-                enabled = !selected && !isSwitching,
+            FluentSurface(
+                onClick = if (!selected && !isSwitching) { { onSelect(version.languageCode) } } else null,
                 shape = TechVisionRadii.Full,
                 color = if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer
+                    FluentTheme.colors.primaryContainer
                 } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
+                    FluentTheme.colors.surfaceContainerLow
                 },
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
                 modifier = Modifier
                     .alpha(if (isSwitching && !selected) 0.5f else 1f)
                     .testTag(version.testTag()),
             ) {
-                Text(
+                FluentText(
                     text = label,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = FluentTheme.typography.labelMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                     color = if (selected) {
-                        MaterialTheme.colorScheme.primary
+                        FluentTheme.colors.primary
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        FluentTheme.colors.onSurfaceVariant
                     },
                     modifier = Modifier.padding(horizontal = TechVisionSpacing.Md, vertical = 6.dp),
                     maxLines = 1,

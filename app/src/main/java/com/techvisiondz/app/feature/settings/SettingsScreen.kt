@@ -1,4 +1,11 @@
 package com.techvisiondz.app.feature.settings
+import com.techvisiondz.app.core.ui.fluent2.FluentDivider
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -14,14 +21,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.techvisiondz.app.core.ui.fluent2.FluentRadioButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,7 +62,7 @@ fun SettingsScreen(
     onOpenWebsite: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { FluentSnackbarHostState() }
     val websiteFailureMessage = stringResource(R.string.settings_website_error)
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
@@ -82,7 +82,7 @@ fun SettingsScreen(
     BackTopBarScreen(
         title = stringResource(R.string.settings),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -175,15 +175,15 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
 
             // Developer Credit
-            Surface(
+            FluentSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = FluentTheme.shapes.medium,
+                color = FluentTheme.colors.surfaceContainerLow,
             ) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.developer_attribution),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.labelMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(TechVisionSpacing.Lg),
                 )
@@ -212,14 +212,14 @@ private fun SettingsNavigationItem(
     testTag: String,
     onClick: () -> Unit,
 ) {
-    Surface(
+    FluentSurface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .testTag(testTag),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(
@@ -229,26 +229,26 @@ private fun SettingsNavigationItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FluentText(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = FluentTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = FluentTheme.colors.onSurface,
                 )
                 if (subtitle != null) {
                     Spacer(modifier = Modifier.height(TechVisionSpacing.Xs))
-                    Text(
+                    FluentText(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.bodySmall,
+                        color = FluentTheme.colors.onSurfaceVariant,
                         maxLines = 2,
                     )
                 }
             }
-            Icon(
+            FluentIcon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -328,18 +328,18 @@ private data class SelectionOption(
 /** A single settings card containing radio-style options split by dividers. */
 @Composable
 private fun SelectionGroup(options: List<SelectionOption>) {
-    Surface(
+    FluentSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         Column {
             options.forEachIndexed { index, option ->
                 if (index > 0) {
-                    HorizontalDivider(
+                    FluentDivider(
                         thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant,
+                        color = FluentTheme.colors.outlineVariant,
                     )
                 }
                 SelectionRow(option)
@@ -363,16 +363,16 @@ private fun SelectionRow(option: SelectionOption) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
+        FluentText(
             text = option.label,
-            style = MaterialTheme.typography.bodyLarge,
+            style = FluentTheme.typography.bodyLarge,
             color = if (option.selected) {
-                MaterialTheme.colorScheme.primary
+                FluentTheme.colors.primary
             } else {
-                MaterialTheme.colorScheme.onSurface
+                FluentTheme.colors.onSurface
             },
         )
-        RadioButton(
+        FluentRadioButton(
             selected = option.selected,
             onClick = option.onClick,
         )

@@ -1,12 +1,11 @@
 package com.techvisiondz.app.core.notification
+import com.techvisiondz.app.core.ui.fluent2.FluentAlertDialog
+import com.techvisiondz.app.core.ui.fluent2.FluentText
 
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,38 +48,20 @@ fun NotificationPermissionPrompt() {
     }
 
     if (showRationale) {
-        AlertDialog(
-            onDismissRequest = {
+        FluentAlertDialog(
+            title = stringResource(R.string.notifications_permission_rationale_title),
+            message = stringResource(R.string.notifications_permission_rationale),
+            onDismiss = {
                 preferences.setNotificationPermissionRequested(true)
                 showRationale = false
             },
-            title = {
-                Text(text = stringResource(R.string.notifications_permission_rationale_title))
+            confirmLabel = stringResource(R.string.notifications_request_permission_button),
+            onConfirm = {
+                preferences.setNotificationPermissionRequested(true)
+                showRationale = false
+                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
             },
-            text = {
-                Text(text = stringResource(R.string.notifications_permission_rationale))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        preferences.setNotificationPermissionRequested(true)
-                        showRationale = false
-                        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    },
-                ) {
-                    Text(text = stringResource(R.string.notifications_request_permission_button))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        preferences.setNotificationPermissionRequested(true)
-                        showRationale = false
-                    },
-                ) {
-                    Text(text = stringResource(R.string.notifications_permission_not_now))
-                }
-            },
+            dismissLabel = stringResource(R.string.notifications_permission_not_now),
         )
     }
 }

@@ -11,13 +11,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -30,10 +26,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.app.R
+import com.techvisiondz.app.core.ui.fluent2.FluentButton
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentProgressIndicator
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.fluent2.FluentTokens
 import com.techvisiondz.app.ui.theme.TechVisionDzTheme
-import com.techvisiondz.app.ui.theme.TechVisionSpacing
 
-/** Branded loading state: the site's spinner tone + a loading label. */
+/** Branded loading state: animated spinner + loading label. */
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
     Column(
@@ -41,16 +42,14 @@ fun LoadingState(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CircularProgressIndicator(
+        FluentProgressIndicator(
             modifier = Modifier.size(40.dp),
-            color = MaterialTheme.colorScheme.primary,
-            strokeWidth = 3.dp,
+            color = FluentTheme.colors.primary,
         )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
+        Spacer(modifier = Modifier.height(FluentTokens.Spacing.LG))
+        BasicText(
             text = stringResource(R.string.loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onSurfaceVariant),
         )
     }
 }
@@ -63,25 +62,26 @@ fun ErrorState(
     onRetry: (() -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
+        modifier = modifier.fillMaxSize().padding(FluentTokens.Spacing.XL),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         StateGlyph(
             icon = Icons.Filled.Warning,
-            tint = MaterialTheme.colorScheme.error,
-            containerColor = MaterialTheme.colorScheme.errorContainer,
+            tint = FluentTheme.colors.error,
+            containerColor = FluentTheme.colors.errorContainer,
         )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
+        Spacer(modifier = Modifier.height(FluentTokens.Spacing.LG))
+        BasicText(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.bodyMedium.copy(
+                color = FluentTheme.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            ),
         )
         onRetry?.let { retry ->
             Spacer(modifier = Modifier.height(20.dp))
-            TechGradientButton(text = stringResource(R.string.retry), onClick = retry)
+            FluentButton(text = stringResource(R.string.retry), onClick = retry)
         }
     }
 }
@@ -100,7 +100,7 @@ fun EmptyState(
             message = message,
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
-                .padding(24.dp),
+                .padding(FluentTokens.Spacing.XL),
         )
     }
 }
@@ -131,17 +131,18 @@ fun LoadMoreFooter(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(vertical = TechVisionSpacing.Lg),
+                .padding(vertical = FluentTokens.Spacing.LG),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
+            BasicText(
                 text = error.ifBlank { stringResource(R.string.load_more_error) },
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium.copy(
+                    color = FluentTheme.colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                ),
             )
-            Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
-            TechGradientButton(
+            Spacer(modifier = Modifier.height(FluentTokens.Spacing.MD))
+            FluentButton(
                 text = stringResource(R.string.retry),
                 onClick = onRetry,
                 modifier = Modifier.testTag("load_more_retry"),
@@ -151,20 +152,19 @@ fun LoadMoreFooter(
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(vertical = TechVisionSpacing.Lg),
+                .padding(vertical = FluentTokens.Spacing.LG),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircularProgressIndicator(
+            FluentProgressIndicator(
                 modifier = Modifier.size(20.dp),
+                color = FluentTheme.colors.primary,
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.primary,
             )
-            Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
-            Text(
+            Spacer(modifier = Modifier.width(FluentTokens.Spacing.MD))
+            BasicText(
                 text = stringResource(R.string.load_more),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onSurfaceVariant),
             )
         }
     }
@@ -172,13 +172,13 @@ fun LoadMoreFooter(
 
 @Composable
 private fun StateGlyph(icon: ImageVector, tint: Color, containerColor: Color) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
+    FluentSurface(
+        shape = FluentTheme.shapes.large,
         color = containerColor,
         modifier = Modifier.size(64.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(
+            FluentIcon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = tint,

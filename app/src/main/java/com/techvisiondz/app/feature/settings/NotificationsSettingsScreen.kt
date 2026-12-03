@@ -1,4 +1,13 @@
 package com.techvisiondz.app.feature.settings
+import com.techvisiondz.app.core.ui.fluent2.FluentButton
+import com.techvisiondz.app.core.ui.fluent2.FluentDivider
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedButton
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import android.Manifest
 import android.os.Build
@@ -13,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,16 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import com.techvisiondz.app.core.ui.fluent2.FluentSwitch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -65,7 +66,7 @@ fun NotificationsSettingsScreen(
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { FluentSnackbarHostState() }
     val scope = rememberCoroutineScope()
     val settingsErrorMessage = stringResource(R.string.notifications_settings_unavailable)
     val permissionGrantedMessage = stringResource(R.string.notifications_permission_granted_snackbar)
@@ -124,7 +125,7 @@ fun NotificationsSettingsScreen(
     BackTopBarScreen(
         title = stringResource(R.string.notifications_title),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -136,55 +137,60 @@ fun NotificationsSettingsScreen(
                 .testTag("notifications_content"),
             verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Lg),
         ) {
-            Text(
+            FluentText(
                 text = stringResource(R.string.notifications_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurface,
             )
 
             // Permission status card
-            Surface(
+            FluentSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
+                shape = FluentTheme.shapes.medium,
                 color = if (notificationsAllowed) {
-                    MaterialTheme.colorScheme.surfaceContainerLow
+                    FluentTheme.colors.surfaceContainerLow
                 } else {
-                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
+                    FluentTheme.colors.errorContainer.copy(alpha = 0.3f)
                 },
                 border = BorderStroke(
                     1.dp,
-                    if (notificationsAllowed) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.error,
+                    if (notificationsAllowed) FluentTheme.colors.outlineVariant else FluentTheme.colors.error,
                 ),
             ) {
                 Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
+                        FluentIcon(
                             imageVector = if (notificationsAllowed) Icons.Filled.CheckCircle else Icons.Filled.Info,
                             contentDescription = null,
-                            tint = if (notificationsAllowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            tint = if (notificationsAllowed) FluentTheme.colors.primary else FluentTheme.colors.error,
                         )
                         Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
-                        Text(
+                        FluentText(
                             text = if (notificationsAllowed) {
                                 stringResource(R.string.notifications_permission_granted)
                             } else {
                                 stringResource(R.string.notifications_permission_denied)
                             },
-                            style = MaterialTheme.typography.titleSmall,
+                            style = FluentTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = FluentTheme.colors.onSurface,
                         )
                     }
 
                     if (!notificationsAllowed) {
                         Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.notifications_permission_rationale),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = FluentTheme.typography.bodyMedium,
+                            color = FluentTheme.colors.onSurfaceVariant,
                         )
                         Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
-                        Button(
+                        FluentButton(
+                            text = if (canRequestPermission) {
+                                stringResource(R.string.notifications_request_permission_button)
+                            } else {
+                                stringResource(R.string.notifications_open_system_settings)
+                            },
                             onClick = {
                                 if (canRequestPermission) {
                                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -195,25 +201,17 @@ fun NotificationsSettingsScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("request_notification_permission_button"),
-                        ) {
-                            Text(
-                                text = if (canRequestPermission) {
-                                    stringResource(R.string.notifications_request_permission_button)
-                                } else {
-                                    stringResource(R.string.notifications_open_system_settings)
-                                },
-                            )
-                        }
+                        )
                     }
                 }
             }
 
             // Master notification toggle
-            Surface(
+            FluentSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = FluentTheme.shapes.medium,
+                color = FluentTheme.colors.surfaceContainerLow,
+                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
             ) {
                 Row(
                     modifier = Modifier
@@ -223,20 +221,20 @@ fun NotificationsSettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.notifications_master_toggle),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = FluentTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = FluentTheme.colors.onSurface,
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.notifications_master_toggle_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = FluentTheme.typography.bodySmall,
+                            color = FluentTheme.colors.onSurfaceVariant,
                         )
                     }
-                    Switch(
+                    FluentSwitch(
                         checked = state.notificationsEnabled,
                         onCheckedChange = viewModel::setNotificationsEnabled,
                         modifier = Modifier.testTag("notifications_master_switch"),
@@ -248,11 +246,11 @@ fun NotificationsSettingsScreen(
             if (state.notificationsEnabled) {
                 SectionHeader(title = stringResource(R.string.notifications_categories_header))
 
-                Surface(
+                FluentSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = FluentTheme.shapes.medium,
+                    color = FluentTheme.colors.surfaceContainerLow,
+                    border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
                 ) {
                     Column {
                         NotificationChannelRow(
@@ -262,7 +260,7 @@ fun NotificationsSettingsScreen(
                             onCheckedChange = viewModel::setNewsNotificationsEnabled,
                             testTag = "channel_news_switch",
                         )
-                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                        FluentDivider(thickness = 1.dp, color = FluentTheme.colors.outlineVariant)
                         NotificationChannelRow(
                             title = stringResource(R.string.notif_channel_announcements_name),
                             description = stringResource(R.string.notif_channel_announcements_desc),
@@ -270,7 +268,7 @@ fun NotificationsSettingsScreen(
                             onCheckedChange = viewModel::setAnnouncementsNotificationsEnabled,
                             testTag = "channel_announcements_switch",
                         )
-                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                        FluentDivider(thickness = 1.dp, color = FluentTheme.colors.outlineVariant)
                         NotificationChannelRow(
                             title = stringResource(R.string.notif_channel_alerts_name),
                             description = stringResource(R.string.notif_channel_alerts_desc),
@@ -283,45 +281,47 @@ fun NotificationsSettingsScreen(
             }
 
             // FCM Token Status Card
-            Surface(
+            FluentSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = FluentTheme.shapes.medium,
+                color = FluentTheme.colors.surfaceContainerLow,
+                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
             ) {
                 Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.notifications_fcm_token_title),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = FluentTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = FluentTheme.colors.primary,
                     )
                     Spacer(modifier = Modifier.height(TechVisionSpacing.Xs))
-                    Text(
+                    FluentText(
                         text = if (!state.fcmToken.isNullOrBlank()) {
                             stringResource(R.string.notifications_fcm_token_registered)
                         } else {
                             stringResource(R.string.notifications_fcm_token_pending)
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.bodySmall,
+                        color = FluentTheme.colors.onSurfaceVariant,
                     )
                 }
             }
 
-            OutlinedButton(
+            FluentOutlinedButton(
+                text = stringResource(R.string.notifications_open_system_settings),
                 onClick = openNotificationSettings,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("open_notification_settings_button"),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Notifications,
-                    contentDescription = null,
-                )
-                Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
-                Text(text = stringResource(R.string.notifications_open_system_settings))
-            }
+                leadingIcon = {
+                    FluentIcon(
+                        imageVector = Icons.Filled.Notifications,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = FluentTheme.colors.primary,
+                    )
+                },
+            )
         }
     }
 }
@@ -342,20 +342,20 @@ private fun NotificationChannelRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            FluentText(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = FluentTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = FluentTheme.colors.onSurface,
             )
             Spacer(modifier = Modifier.height(2.dp))
-            Text(
+            FluentText(
                 text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodySmall,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
-        Switch(
+        FluentSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             modifier = Modifier.testTag(testTag),

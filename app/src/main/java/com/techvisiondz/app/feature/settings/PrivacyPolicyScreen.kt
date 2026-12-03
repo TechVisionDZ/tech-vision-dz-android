@@ -1,4 +1,7 @@
 package com.techvisiondz.app.feature.settings
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -9,9 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -39,10 +39,10 @@ fun PrivacyPolicyScreen(
                 .padding(top = TechVisionSpacing.Xl, bottom = TechVisionSpacing.Xl)
                 .testTag("privacy_policy_content"),
         ) {
-            Text(
+            FluentText(
                 text = stringResource(R.string.privacy_policy_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurface,
             )
 
             Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
@@ -85,24 +85,24 @@ fun PrivacyPolicyScreen(
 
 @Composable
 private fun PrivacySection(title: String, body: String) {
-    Surface(
+    FluentSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
-            Text(
+            FluentText(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = FluentTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = FluentTheme.colors.primary,
             )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
-            Text(
+            FluentText(
                 text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }

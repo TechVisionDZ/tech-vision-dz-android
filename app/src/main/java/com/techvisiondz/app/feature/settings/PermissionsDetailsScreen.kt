@@ -1,4 +1,10 @@
 package com.techvisiondz.app.feature.settings
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -17,14 +23,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.techvisiondz.app.core.ui.fluent2.FluentButton
+import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -57,7 +57,7 @@ fun PermissionsDetailsScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { FluentSnackbarHostState() }
     val scope = rememberCoroutineScope()
     val settingsErrorMessage = stringResource(R.string.permissions_settings_unavailable)
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -105,7 +105,7 @@ fun PermissionsDetailsScreen(
     BackTopBarScreen(
         title = stringResource(R.string.permissions_title),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -117,10 +117,10 @@ fun PermissionsDetailsScreen(
                 .testTag("permissions_content"),
             verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Lg),
         ) {
-            Text(
+            FluentText(
                 text = stringResource(R.string.permissions_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurface,
             )
 
             PermissionCard(
@@ -143,14 +143,13 @@ fun PermissionsDetailsScreen(
 
             Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
 
-            Button(
+            FluentButton(
+                text = stringResource(R.string.permissions_open_settings),
                 onClick = openAppSettings,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("open_app_settings_button"),
-            ) {
-                Text(text = stringResource(R.string.permissions_open_settings))
-            }
+            )
         }
     }
 }
@@ -170,61 +169,60 @@ private fun PermissionCard(
     actionTestTag: String,
     onAction: () -> Unit,
 ) {
-    Surface(
+    FluentSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
-            Text(
+            FluentText(
                 text = name,
-                style = MaterialTheme.typography.titleSmall,
+                style = FluentTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = FluentTheme.colors.primary,
             )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
-            Text(
+            FluentText(
                 text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
+                FluentIcon(
                     imageVector = if (isAllowed) Icons.Filled.CheckCircle else Icons.Filled.Close,
                     contentDescription = null,
                     tint = if (isAllowed) {
-                        MaterialTheme.colorScheme.primary
+                        FluentTheme.colors.primary
                     } else {
-                        MaterialTheme.colorScheme.error
+                        FluentTheme.colors.error
                     },
                 )
                 Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
-                Text(
+                FluentText(
                     text = if (isAllowed) {
                         stringResource(R.string.permissions_status_allowed)
                     } else {
                         stringResource(R.string.permissions_status_not_allowed)
                     },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = FluentTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (isAllowed) {
-                        MaterialTheme.colorScheme.primary
+                        FluentTheme.colors.primary
                     } else {
-                        MaterialTheme.colorScheme.error
+                        FluentTheme.colors.error
                     },
                 )
             }
             Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
-            OutlinedButton(
+            FluentOutlinedButton(
+                text = actionLabel,
                 onClick = onAction,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(actionTestTag),
-            ) {
-                Text(text = actionLabel)
-            }
+            )
         }
     }
 }

@@ -1,4 +1,9 @@
 package com.techvisiondz.app.feature.account
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentProgressIndicator
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -17,11 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -110,11 +110,11 @@ private fun AccountContent(
         )
         Spacer(modifier = Modifier.height(TechVisionSpacing.Lg))
 
-        Text(
+        FluentText(
             text = displayName,
-            style = MaterialTheme.typography.headlineSmall,
+            style = FluentTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = FluentTheme.colors.onBackground,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -122,23 +122,23 @@ private fun AccountContent(
         Spacer(modifier = Modifier.height(4.dp))
 
         profile.email?.takeIf { it.isNotBlank() }?.let { email ->
-            Text(
+            FluentText(
                 text = email,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
         }
 
-        Text(
+        FluentText(
             text = stringResource(
                 R.string.account_member_since,
                 formatPublishedAt(profile.createdAt.orEmpty()),
             ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.bodySmall,
+            color = FluentTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
 
@@ -153,15 +153,15 @@ private fun AccountContent(
         Spacer(modifier = Modifier.weight(1f))
 
         if (signOutError != null) {
-            Surface(
+            FluentSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.errorContainer,
+                shape = FluentTheme.shapes.medium,
+                color = FluentTheme.colors.errorContainer,
             ) {
-                Text(
+                FluentText(
                     text = stringResource(signOutError.messageRes),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    style = MaterialTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onErrorContainer,
+                    style = FluentTheme.typography.bodyMedium,
                     modifier = Modifier.padding(TechVisionSpacing.Md),
                 )
             }
@@ -179,14 +179,14 @@ private fun AccountContent(
 /** Navigation row opening the Saved Articles screen. */
 @Composable
 private fun SavedArticlesRow(onClick: () -> Unit) {
-    Surface(
+    FluentSurface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("account_saved_articles"),
         onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         Row(
             modifier = Modifier
@@ -198,22 +198,22 @@ private fun SavedArticlesRow(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TechVisionSpacing.Md),
         ) {
-            Icon(
+            FluentIcon(
                 imageVector = TechVisionIcons.Bookmark,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = FluentTheme.colors.primary,
             )
-            Text(
+            FluentText(
                 text = stringResource(R.string.saved_articles_menu),
-                style = MaterialTheme.typography.bodyLarge,
+                style = FluentTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = FluentTheme.colors.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            Icon(
+            FluentIcon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -222,14 +222,14 @@ private fun SavedArticlesRow(onClick: () -> Unit) {
 /** Navigation row opening the Settings screen. */
 @Composable
 private fun SettingsRow(onClick: () -> Unit) {
-    Surface(
+    FluentSurface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("account_settings"),
         onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         Row(
             modifier = Modifier
@@ -241,22 +241,22 @@ private fun SettingsRow(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TechVisionSpacing.Md),
         ) {
-            Icon(
+            FluentIcon(
                 imageVector = Icons.Filled.Settings,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = FluentTheme.colors.primary,
             )
-            Text(
+            FluentText(
                 text = stringResource(R.string.settings),
-                style = MaterialTheme.typography.bodyLarge,
+                style = FluentTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = FluentTheme.colors.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            Icon(
+            FluentIcon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -270,11 +270,11 @@ private fun Avatar(
     avatarUrl: String?,
     contentDescription: String,
 ) {
-    Surface(
+    FluentSurface(
         modifier = Modifier.size(84.dp),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = FluentTheme.colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         val url = avatarUrl?.takeIf { it.startsWith("http") }
         Box(
@@ -289,10 +289,10 @@ private fun Avatar(
                     contentScale = ContentScale.Crop,
                 )
             } else {
-                Icon(
+                FluentIcon(
                     imageVector = Icons.Filled.Person,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = FluentTheme.colors.primary,
                     modifier = Modifier.size(40.dp),
                 )
             }
@@ -305,14 +305,13 @@ private fun SignOutButton(
     isLoading: Boolean,
     onSignOut: () -> Unit,
 ) {
-    Surface(
-        onClick = onSignOut,
-        enabled = !isLoading,
+    FluentSurface(
+        onClick = if (!isLoading) onSignOut else null,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("account_sign_out"),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.errorContainer,
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.errorContainer,
     ) {
         Row(
             modifier = Modifier.padding(vertical = TechVisionSpacing.Md),
@@ -320,19 +319,19 @@ private fun SignOutButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isLoading) {
-                CircularProgressIndicator(
+                FluentProgressIndicator(
                     modifier = Modifier.size(18.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = FluentTheme.colors.onErrorContainer,
                 )
                 Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
             }
-            Text(
+            FluentText(
                 text = stringResource(
                     if (isLoading) R.string.account_sign_out_loading else R.string.account_sign_out,
                 ),
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                style = MaterialTheme.typography.labelLarge,
+                color = FluentTheme.colors.onErrorContainer,
+                style = FluentTheme.typography.labelLarge,
             )
         }
     }

@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,20 +22,14 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.app.R
-import com.techvisiondz.app.ui.theme.TechVisionRadii
-import com.techvisiondz.app.ui.theme.TechVisionSpacing
-import com.techvisiondz.app.ui.theme.brandGradient
-
-// The site's gradient stops (#0090FF → #00D4AA in dark, #0066CC → #009688 in
-// light) are bright enough that a deep navy label keeps WCAG contrast while
-// keeping the electric "wave" identity.
-private val BrandOnGradient = Color(0xFF06121F)
+import com.techvisiondz.app.core.ui.fluent2.FluentButton
+import com.techvisiondz.app.core.ui.fluent2.FluentChip
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.fluent2.FluentTokens
 
 /**
  * Official TECH VISION DZ logo — the exact asset the website brand uses,
@@ -57,7 +49,7 @@ fun BrandMark(
     size: Dp = 36.dp,
     contentDescription: String? = null,
 ) {
-    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val isDarkTheme = FluentTheme.colors.background.luminance() < 0.5f
     val logo = if (isDarkTheme) {
         painterResource(R.drawable.brand_logo_dark)
     } else {
@@ -78,24 +70,12 @@ fun TechGradientButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    FluentButton(
+        text = text,
         onClick = onClick,
-        shape = RoundedCornerShape(TechVisionRadii.Md),
-        color = Color.Transparent,
         modifier = modifier,
-    ) {
-        Box(
-            modifier = Modifier
-                .background(
-                    brush = MaterialTheme.colorScheme.brandGradient(),
-                    shape = RoundedCornerShape(TechVisionRadii.Md),
-                )
-                .padding(horizontal = TechVisionSpacing.Xl, vertical = TechVisionSpacing.Md),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = text, color = BrandOnGradient, style = MaterialTheme.typography.labelLarge)
-        }
-    }
+        isGradient = true,
+    )
 }
 
 /** Editorial section heading: a short gradient accent bar + bold title. */
@@ -107,15 +87,14 @@ fun SectionHeader(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .size(width = 4.dp, height = TechVisionSpacing.Lg)
-                .clip(RoundedCornerShape(TechVisionRadii.Sm))
-                .background(MaterialTheme.colorScheme.brandGradient()),
+                .size(width = 4.dp, height = FluentTokens.Spacing.LG)
+                .clip(RoundedCornerShape(FluentTokens.Radii.Sm))
+                .background(FluentTheme.colors.brandGradient()),
         )
-        Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
-        Text(
+        Spacer(modifier = Modifier.width(FluentTokens.Spacing.SM))
+        BasicText(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
+            style = FluentTheme.typography.titleLarge.copy(color = FluentTheme.colors.onSurface),
         )
     }
 }
@@ -126,21 +105,12 @@ fun CategoryChip(
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    FluentChip(
+        label = label,
+        selected = true,
+        onClick = {},
         modifier = modifier,
-        shape = TechVisionRadii.Full,
-        color = MaterialTheme.colorScheme.primaryContainer,
-    ) {
-        Text(
-            text = label,
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = TechVisionSpacing.Md, vertical = 4.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    )
 }
 
 /**
@@ -154,7 +124,7 @@ fun DottedMetaRow(
     modifier: Modifier = Modifier,
 ) {
     if (parts.isEmpty()) return
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = FluentTheme.colors.onSurfaceVariant
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -162,14 +132,15 @@ fun DottedMetaRow(
     ) {
         parts.forEachIndexed { index, part ->
             if (index > 0) {
-                Text(text = "·", style = MaterialTheme.typography.labelMedium, color = color)
+                BasicText(
+                    text = "·",
+                    style = FluentTheme.typography.labelMedium.copy(color = color),
+                )
             }
-            Text(
+            BasicText(
                 text = part,
-                style = MaterialTheme.typography.labelMedium,
-                color = color,
+                style = FluentTheme.typography.labelMedium.copy(color = color),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -183,12 +154,13 @@ fun CenterBrandMark(
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         BrandMark(size = 52.dp, contentDescription = stringResource(R.string.app_name))
-        Spacer(modifier = Modifier.size(TechVisionSpacing.Lg))
-        Text(
+        Spacer(modifier = Modifier.size(FluentTokens.Spacing.LG))
+        BasicText(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+            style = FluentTheme.typography.bodyMedium.copy(
+                color = FluentTheme.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            ),
         )
     }
 }

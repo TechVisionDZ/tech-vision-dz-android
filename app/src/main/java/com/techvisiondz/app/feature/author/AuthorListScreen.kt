@@ -1,4 +1,7 @@
 package com.techvisiondz.app.feature.author
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
@@ -16,9 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -81,16 +81,16 @@ private fun AuthorList(authors: List<Author>, onAuthorClick: (String) -> Unit) {
 
 @Composable
 private fun AuthorCard(author: Author, onClick: () -> Unit) {
-    Surface(
+    FluentSurface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = TechVisionSpacing.Lg, vertical = 5.dp)
             .testTag("author_item_${author.slug}"),
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = TechVisionElevation.Flat,
+        color = FluentTheme.colors.surface,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        elevation = TechVisionElevation.Flat,
     ) {
         Row(modifier = Modifier.padding(TechVisionSpacing.Md)) {
             author.avatarUrl?.let { avatarUrl ->
@@ -103,26 +103,26 @@ private fun AuthorCard(author: Author, onClick: () -> Unit) {
                         .padding(2.dp)
                         .clip(CircleShape),
                     contentScale = ContentScale.Crop,
-                    placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceContainerHighest),
-                    error = ColorPainter(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    placeholder = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
+                    error = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
                 )
                 Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FluentText(
                     text = author.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = FluentTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = FluentTheme.colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 author.bio?.takeIf { it.isNotBlank() }?.let { bio ->
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
+                    FluentText(
                         text = bio,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.bodyMedium,
+                        color = FluentTheme.colors.onSurfaceVariant,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )

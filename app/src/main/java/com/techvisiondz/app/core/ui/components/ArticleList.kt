@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.app.core.data.model.ArticleCard
-import com.techvisiondz.app.ui.theme.TechVisionSpacing
+import com.techvisiondz.app.core.ui.fluent2.FluentTokens
 
 /**
  * Scrollable list of [ArticleCard] items used by the home feed and every
@@ -42,12 +42,12 @@ fun ArticleList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = TechVisionSpacing.Sm),
+        contentPadding = PaddingValues(vertical = FluentTokens.Spacing.SM),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         header?.let {
             item(key = "feed_header") {
-                Box(modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg)) { it() }
+                Box(modifier = Modifier.padding(horizontal = FluentTokens.Spacing.LG)) { it() }
             }
         }
         itemsIndexed(items = articles, key = { _, article -> article.id }) { index, article ->
@@ -55,7 +55,7 @@ fun ArticleList(
                 article = article,
                 variant = if (featuredFirst && index == 0) ArticleCardVariant.Hero else ArticleCardVariant.Standard,
                 onClick = { onArticleClick(article.slug) },
-                modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg),
+                modifier = Modifier.padding(horizontal = FluentTokens.Spacing.LG),
             )
         }
         if (hasMore || isLoadingMore || loadMoreError != null) {
@@ -66,7 +66,7 @@ fun ArticleList(
                     error = loadMoreError,
                     onLoadMore = onLoadMore,
                     onRetry = onRetryLoadMore,
-                    modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg),
+                    modifier = Modifier.padding(horizontal = FluentTokens.Spacing.LG),
                 )
             }
         }

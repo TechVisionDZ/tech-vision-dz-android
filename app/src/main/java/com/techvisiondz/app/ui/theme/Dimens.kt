@@ -1,28 +1,26 @@
 package com.techvisiondz.app.ui.theme
 
-import androidx.compose.ui.unit.dp
+import com.techvisiondz.app.core.ui.fluent2.FluentTokens
 
 /**
- * TECH VISION DZ spacing + elevation tokens.
+ * TECH VISION DZ spacing + elevation aliases.
  *
- * Spacing follows the website scale (4/8/12/16/24/32/44/56/80/112 px) trimmed to
- * the Android-appropriate subset. Elevation is deliberately restrained
- * (border-first editorial surfaces) — the site's depth comes from borders and
- * subtle color, not heavy shadows.
+ * Both scales resolve to the Fluent 2 tokens (4 px spacing grid, shadow ramp),
+ * so screens that still read the brand names draw exactly the Fluent values.
  */
 object TechVisionSpacing {
-    val Xs = 4.dp
-    val Sm = 8.dp
-    val Md = 12.dp
-    val Lg = 16.dp
-    val Xl = 24.dp
-    val Xxl = 32.dp
-    val Section = 44.dp
+    val Xs = FluentTokens.Spacing.XS
+    val Sm = FluentTokens.Spacing.SM
+    val Md = FluentTokens.Spacing.MD
+    val Lg = FluentTokens.Spacing.LG
+    val Xl = FluentTokens.Spacing.XL
+    val Xxl = FluentTokens.Spacing.XXL
+    val Section = FluentTokens.Spacing.XXXL
 }
 
 object TechVisionElevation {
-    val None = 0.dp
-    val Flat = 1.dp
-    val Card = 2.dp
-    val Floating = 8.dp
+    val None = FluentTokens.Elevation.None
+    val Flat = FluentTokens.Elevation.Subtle
+    val Card = FluentTokens.Elevation.Card
+    val Floating = FluentTokens.Elevation.Popover
 }

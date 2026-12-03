@@ -1,4 +1,12 @@
 package com.techvisiondz.app.feature.sources
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedTextField
+import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedTextFieldDefaults
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -20,15 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,6 +51,7 @@ import com.techvisiondz.app.core.data.model.Source
 import com.techvisiondz.app.core.data.model.SourceCategory
 import com.techvisiondz.app.core.ui.components.BackTopBarScreen
 import com.techvisiondz.app.core.ui.components.CategoryChip
+import com.techvisiondz.app.core.ui.fluent2.FluentChip
 import com.techvisiondz.app.core.ui.components.EmptyState
 import com.techvisiondz.app.core.util.DownloadUrlPolicy
 import com.techvisiondz.app.ui.theme.TechVisionSpacing
@@ -64,7 +64,7 @@ fun SourcesScreen(
     viewModel: SourcesViewModel = viewModel(factory = SourcesViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { FluentSnackbarHostState() }
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val websiteErrorMessage = stringResource(R.string.settings_website_error)
@@ -86,7 +86,7 @@ fun SourcesScreen(
     BackTopBarScreen(
         title = stringResource(R.string.sources_title),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -98,37 +98,37 @@ fun SourcesScreen(
         ) {
             item {
                 Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
-                Text(
+                FluentText(
                     text = stringResource(R.string.sources_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
 
-                OutlinedTextField(
+                FluentOutlinedTextField(
                     value = state.searchQuery,
                     onValueChange = viewModel::onSearchQueryChanged,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("sources_search_field"),
                     placeholder = {
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.sources_search_placeholder),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = FluentTheme.typography.bodyMedium,
                         )
                     },
                     leadingIcon = {
-                        Icon(
+                        FluentIcon(
                             imageVector = Icons.Filled.Search,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = FluentTheme.colors.primary,
                         )
                     },
                     singleLine = true,
-                    shape = MaterialTheme.shapes.medium,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    shape = FluentTheme.shapes.medium,
+                    colors = FluentOutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = FluentTheme.colors.primary,
+                        unfocusedBorderColor = FluentTheme.colors.outlineVariant,
                     ),
                 )
 
@@ -148,10 +148,10 @@ fun SourcesScreen(
                         } else {
                             category.titleEn
                         }
-                        FilterChip(
+                        FluentChip(
+                            label = label,
                             selected = isSelected,
                             onClick = { viewModel.onCategorySelected(category) },
-                            label = { Text(text = label, style = MaterialTheme.typography.labelSmall) },
                             modifier = Modifier.testTag("source_category_chip_${category.name}"),
                         )
                     }
@@ -177,15 +177,15 @@ fun SourcesScreen(
 
             item {
                 Spacer(modifier = Modifier.height(TechVisionSpacing.Lg))
-                Surface(
+                FluentSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    shape = FluentTheme.shapes.medium,
+                    color = FluentTheme.colors.surfaceContainerLow,
                 ) {
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.developer_attribution),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.labelMedium,
+                        color = FluentTheme.colors.onSurfaceVariant,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(TechVisionSpacing.Lg),
                     )
@@ -204,13 +204,13 @@ private fun SourceCard(
 ) {
     val description = if (isArabic) source.descriptionAr else source.descriptionEn
 
-    Surface(
+    FluentSurface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("source_card_${source.id}"),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
             Row(
@@ -225,25 +225,25 @@ private fun SourceCard(
                             .size(28.dp)
                             .clip(RoundedCornerShape(4.dp)),
                         contentScale = ContentScale.Fit,
-                        placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceContainerHighest),
-                        error = ColorPainter(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        placeholder = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
+                        error = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
                     )
                     Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                 } else {
-                    Icon(
+                    FluentIcon(
                         imageVector = Icons.Filled.Info,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = FluentTheme.colors.primary,
                         modifier = Modifier.size(24.dp),
                     )
                     Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                 }
 
-                Text(
+                FluentText(
                     text = source.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = FluentTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = FluentTheme.colors.onSurface,
                     modifier = Modifier.weight(1f),
                 )
 
@@ -254,35 +254,35 @@ private fun SourceCard(
 
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
 
-            Text(
+            FluentText(
                 text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
 
             Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
 
-            Surface(
+            FluentSurface(
                 onClick = onVisitWebsite,
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = FluentTheme.shapes.small,
+                color = FluentTheme.colors.primaryContainer,
                 modifier = Modifier.testTag("source_visit_button_${source.id}"),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg, vertical = TechVisionSpacing.Sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.sources_visit_website),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = FluentTheme.typography.labelLarge,
+                        color = FluentTheme.colors.onPrimaryContainer,
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(modifier = Modifier.width(TechVisionSpacing.Xs))
-                    Icon(
+                    FluentIcon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = FluentTheme.colors.onPrimaryContainer,
                     )
                 }
             }

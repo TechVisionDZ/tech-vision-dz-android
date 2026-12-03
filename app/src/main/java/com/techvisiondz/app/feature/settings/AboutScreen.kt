@@ -1,4 +1,10 @@
 package com.techvisiondz.app.feature.settings
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -13,12 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -43,7 +43,7 @@ private const val OFFICIAL_WEBSITE_URL = "https://techvisiondz.com"
 fun AboutScreen(
     onBack: () -> Unit,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { FluentSnackbarHostState() }
     val websiteFailureMessage = stringResource(R.string.settings_website_error)
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
@@ -64,7 +64,7 @@ fun AboutScreen(
     BackTopBarScreen(
         title = stringResource(R.string.about_title),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -74,42 +74,42 @@ fun AboutScreen(
                 .padding(horizontal = TechVisionSpacing.Lg)
                 .padding(top = TechVisionSpacing.Xl, bottom = TechVisionSpacing.Xl),
         ) {
-            Surface(
+            FluentSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("about_card"),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = FluentTheme.shapes.medium,
+                color = FluentTheme.colors.surfaceContainerHigh,
+                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
             ) {
                 Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         BrandMark(size = 56.dp)
                         Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                         Column {
-                            Text(
+                            FluentText(
                                 text = stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = FluentTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Text(
+                            FluentText(
                                 text = stringResource(R.string.home_tagline),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = FluentTheme.typography.bodySmall,
+                                color = FluentTheme.colors.onSurfaceVariant,
                             )
                         }
                     }
                     Spacer(modifier = Modifier.height(TechVisionSpacing.Lg))
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.about_description),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = FluentTheme.typography.bodyMedium,
+                        color = FluentTheme.colors.onSurface,
                     )
                     Spacer(modifier = Modifier.height(TechVisionSpacing.Lg))
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.bodySmall,
+                        color = FluentTheme.colors.onSurfaceVariant,
                     )
                 }
             }
@@ -117,26 +117,26 @@ fun AboutScreen(
             Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
 
             // Developer attribution
-            Surface(
+            FluentSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("about_developer_attribution"),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = FluentTheme.shapes.medium,
+                color = FluentTheme.colors.surfaceContainerLow,
+                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
             ) {
                 Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.developer_attribution),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = FluentTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = FluentTheme.colors.primary,
                     )
                     Spacer(modifier = Modifier.height(TechVisionSpacing.Xs))
-                    Text(
+                    FluentText(
                         text = "Designed & Engineered for Tech Vision DZ Algeria.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.bodySmall,
+                        color = FluentTheme.colors.onSurfaceVariant,
                     )
                 }
             }
@@ -144,14 +144,14 @@ fun AboutScreen(
             Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
 
             if (safeWebsiteUrl != null) {
-                Surface(
+                FluentSurface(
                     onClick = openWebsite,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("about_website_button"),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    shape = FluentTheme.shapes.medium,
+                    color = FluentTheme.colors.primaryContainer,
+                    border = BorderStroke(1.dp, FluentTheme.colors.primary),
                 ) {
                     Row(
                         modifier = Modifier.padding(
@@ -161,21 +161,21 @@ fun AboutScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            FluentText(
                                 text = stringResource(R.string.about_website),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                style = FluentTheme.typography.labelLarge,
+                                color = FluentTheme.colors.onPrimaryContainer,
                             )
-                            Text(
+                            FluentText(
                                 text = OFFICIAL_WEBSITE_URL,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                                style = FluentTheme.typography.bodySmall,
+                                color = FluentTheme.colors.onPrimaryContainer.copy(alpha = 0.8f),
                             )
                         }
-                        Icon(
+                        FluentIcon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = FluentTheme.colors.onPrimaryContainer,
                         )
                     }
                 }

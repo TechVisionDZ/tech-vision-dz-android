@@ -1,4 +1,7 @@
 package com.techvisiondz.app.feature.tag
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -7,9 +10,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -60,17 +60,17 @@ private fun TagFlow(tags: List<Tag>, onTagClick: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Sm),
     ) {
         tags.forEach { tag ->
-            Surface(
+            FluentSurface(
                 onClick = { onTagClick(tag.slug) },
                 modifier = Modifier.testTag("tag_item_${tag.slug}"),
                 shape = TechVisionRadii.Full,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                color = FluentTheme.colors.surfaceContainerLow,
+                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
             ) {
-                Text(
+                FluentText(
                     text = tag.name,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = FluentTheme.typography.labelLarge,
+                    color = FluentTheme.colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg, vertical = 10.dp),

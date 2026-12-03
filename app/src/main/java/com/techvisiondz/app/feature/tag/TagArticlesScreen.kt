@@ -1,12 +1,11 @@
 package com.techvisiondz.app.feature.tag
+import com.techvisiondz.app.core.ui.fluent2.FluentPullToRefresh
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,7 +23,6 @@ import com.techvisiondz.app.core.ui.components.DiscoveryContent
  * supports pull-to-refresh (surfacing refresh failures in a snackbar); a card
  * selection opens the existing article-details screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TagArticlesScreen(
     viewModel: TagArticlesViewModel,
@@ -35,7 +33,7 @@ fun TagArticlesScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val refreshError by viewModel.refreshError.collectAsState()
     val refreshErrorMessage = stringResource(R.string.refresh_error)
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { FluentSnackbarHostState() }
 
     LaunchedEffect(refreshError) {
         val message = refreshError
@@ -50,9 +48,9 @@ fun TagArticlesScreen(
     BackTopBarScreen(
         title = stringResource(R.string.tags_articles),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
-        PullToRefreshBox(
+        FluentPullToRefresh(
             isRefreshing = isRefreshing,
             onRefresh = viewModel::refresh,
             modifier = Modifier.fillMaxSize().padding(innerPadding),

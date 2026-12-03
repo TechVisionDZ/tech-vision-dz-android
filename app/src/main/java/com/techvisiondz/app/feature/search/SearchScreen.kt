@@ -1,4 +1,13 @@
 package com.techvisiondz.app.feature.search
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentIconButton
+import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedTextField
+import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedTextFieldDefaults
+import com.techvisiondz.app.core.ui.fluent2.FluentPullToRefresh
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,16 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,7 +47,6 @@ import com.techvisiondz.app.ui.theme.TechVisionSpacing
  * the existing article-details route. The deduplicated (id) search results keep
  * overlapping pages from ever rendering a repeated card.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
     viewModel: SearchViewModel,
@@ -61,7 +59,7 @@ fun SearchScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val refreshError by viewModel.refreshError.collectAsState()
     val refreshErrorMessage = stringResource(R.string.refresh_error)
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { FluentSnackbarHostState() }
 
     LaunchedEffect(refreshError) {
         val message = refreshError
@@ -76,7 +74,7 @@ fun SearchScreen(
     BackTopBarScreen(
         title = stringResource(R.string.search),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             SearchField(
@@ -85,7 +83,7 @@ fun SearchScreen(
                 onSearch = viewModel::onSearchSubmit,
                 onClear = viewModel::onClear,
             )
-            PullToRefreshBox(
+            FluentPullToRefresh(
                 isRefreshing = isRefreshing,
                 onRefresh = viewModel::refresh,
                 modifier = Modifier.fillMaxSize(),
@@ -136,7 +134,7 @@ private fun SearchField(
     onSearch: () -> Unit,
     onClear: () -> Unit,
 ) {
-    OutlinedTextField(
+    FluentOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier
@@ -144,21 +142,21 @@ private fun SearchField(
             .padding(horizontal = TechVisionSpacing.Lg, vertical = TechVisionSpacing.Sm)
             .testTag("search_field"),
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            cursorColor = MaterialTheme.colorScheme.primary,
-            focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
-            unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        colors = FluentOutlinedTextFieldDefaults.colors(
+            focusedBorderColor = FluentTheme.colors.primary,
+            unfocusedBorderColor = FluentTheme.colors.outlineVariant,
+            cursorColor = FluentTheme.colors.primary,
+            focusedLeadingIconColor = FluentTheme.colors.primary,
+            unfocusedLeadingIconColor = FluentTheme.colors.onSurfaceVariant,
         ),
-        placeholder = { Text(text = stringResource(R.string.search_placeholder)) },
+        placeholder = { FluentText(text = stringResource(R.string.search_placeholder)) },
         leadingIcon = {
-            Icon(imageVector = Icons.Filled.Search, contentDescription = null)
+            FluentIcon(imageVector = Icons.Filled.Search, contentDescription = null)
         },
         trailingIcon = if (value.isNotEmpty()) {
             {
-                IconButton(onClick = onClear, modifier = Modifier.testTag("search_clear")) {
-                    Icon(
+                FluentIconButton(onClick = onClear, modifier = Modifier.testTag("search_clear")) {
+                    FluentIcon(
                         imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(R.string.search_clear),
                     )

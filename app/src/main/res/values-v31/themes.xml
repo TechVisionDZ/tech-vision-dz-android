@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        Android 12+ platform splash. The official TECH VISION DZ logo (derived
+        from the website brand artwork) is shown as the animated splash icon on
+        the same neutral background the Compose surface uses, so launch is
+        branded and the transition into the first frame is seamless.
+
+        The pre-31 theme is unchanged; this file only augments it on API 31+.
+    -->
+    <style name="Theme.TECHVISIONDZ" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+    </style>
+</resources>

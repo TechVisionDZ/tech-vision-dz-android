@@ -12,18 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,15 +26,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.app.R
 import com.techvisiondz.app.core.ui.components.BrandMark
-import com.techvisiondz.app.ui.theme.TechVisionRadii
-import com.techvisiondz.app.ui.theme.TechVisionSpacing
-import com.techvisiondz.app.ui.theme.brandGradient
+import com.techvisiondz.app.core.ui.fluent2.FluentButton
+import com.techvisiondz.app.core.ui.fluent2.FluentProgressIndicator
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentTextField
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.fluent2.FluentTokens
 
 // Same deep-navy label used by the brand gradient CTAs so WCAG contrast is kept.
 private val BrandOnGradient = Color(0xFF06121F)
@@ -58,36 +51,38 @@ fun AuthScreen(
     subtitle: String,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { innerPadding ->
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FluentTheme.colors.background),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = TechVisionSpacing.Lg)
-                .padding(vertical = TechVisionSpacing.Xl),
+                .padding(horizontal = FluentTokens.Spacing.LG)
+                .padding(vertical = FluentTokens.Spacing.XL),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Md),
+            verticalArrangement = Arrangement.spacedBy(FluentTokens.Spacing.MD),
         ) {
             BrandMark(size = 44.dp, contentDescription = stringResource(R.string.app_name))
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
+            BasicText(
                 text = title,
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                textAlign = TextAlign.Center,
+                style = FluentTheme.typography.displaySmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = FluentTheme.colors.onBackground,
+                    textAlign = TextAlign.Center,
+                ),
             )
-            Text(
+            BasicText(
                 text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+                style = FluentTheme.typography.bodyMedium.copy(
+                    color = FluentTheme.colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                ),
             )
-            Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
+            Spacer(modifier = Modifier.height(FluentTokens.Spacing.SM))
             content()
         }
     }
@@ -109,29 +104,30 @@ fun AuthField(
     onImeAction: (() -> Unit)? = null,
     isPassword: Boolean = false,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(TechVisionRadii.Lg),
-        label = { Text(text = label) },
-        isError = errorMessage != null,
-        supportingText = errorMessage?.let {
-            { Text(text = stringResource(it.messageRes)) }
-        },
-        singleLine = true,
-        visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        keyboardActions = KeyboardActions(
-            onNext = { onImeAction?.invoke() },
-            onDone = { onImeAction?.invoke() },
-        ),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            cursorColor = MaterialTheme.colorScheme.primary,
-        ),
-    )
+    Column(modifier = modifier.fillMaxWidth()) {
+        FluentTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = label,
+            isPassword = isPassword,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = keyboardType,
+                imeAction = imeAction,
+            ),
+            keyboardActions = KeyboardActions(
+                onAny = { onImeAction?.invoke() },
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        errorMessage?.let { error ->
+            Spacer(modifier = Modifier.height(4.dp))
+            BasicText(
+                text = stringResource(error.messageRes),
+                style = FluentTheme.typography.bodySmall.copy(color = FluentTheme.colors.error),
+                modifier = Modifier.padding(start = FluentTokens.Spacing.SM),
+            )
+        }
+    }
 }
 
 /**
@@ -146,34 +142,32 @@ fun AuthPrimaryButton(
     isLoading: Boolean = false,
     loadingContentDescription: String,
 ) {
-    Surface(
-        onClick = onClick,
-        enabled = !isLoading,
-        shape = RoundedCornerShape(TechVisionRadii.Md),
-        color = Color.Transparent,
-        modifier = modifier.fillMaxWidth(),
-    ) {
+    if (isLoading) {
         Box(
-            modifier = Modifier
+            modifier = modifier
+                .fillMaxWidth()
                 .background(
-                    brush = MaterialTheme.colorScheme.brandGradient(),
-                    shape = RoundedCornerShape(TechVisionRadii.Md),
+                    brush = FluentTheme.colors.brandGradient(),
+                    shape = FluentTheme.shapes.medium,
                 )
-                .padding(horizontal = TechVisionSpacing.Xl, vertical = TechVisionSpacing.Md),
+                .padding(horizontal = FluentTokens.Spacing.XL, vertical = FluentTokens.Spacing.MD),
             contentAlignment = Alignment.Center,
         ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .semantics { contentDescription = loadingContentDescription },
-                    color = BrandOnGradient,
-                    strokeWidth = 2.dp,
-                )
-            } else {
-                Text(text = text, color = BrandOnGradient, style = MaterialTheme.typography.labelLarge)
-            }
+            FluentProgressIndicator(
+                modifier = Modifier
+                    .size(24.dp)
+                    .semantics { contentDescription = loadingContentDescription },
+                color = BrandOnGradient,
+                strokeWidth = 2.dp,
+            )
         }
+    } else {
+        FluentButton(
+            text = text,
+            onClick = onClick,
+            modifier = modifier.fillMaxWidth(),
+            isGradient = true,
+        )
     }
 }
 
@@ -184,16 +178,15 @@ fun AuthFormError(
     modifier: Modifier = Modifier,
 ) {
     if (error == null) return
-    Surface(
+    FluentSurface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(TechVisionRadii.Md),
-        color = MaterialTheme.colorScheme.errorContainer,
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.errorContainer,
     ) {
-        Text(
+        BasicText(
             text = stringResource(error.messageRes),
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(TechVisionSpacing.Md),
+            style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onErrorContainer),
+            modifier = Modifier.padding(FluentTokens.Spacing.MD),
         )
     }
 }
@@ -205,11 +198,22 @@ fun AuthLinkAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TextButton(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelLarge,
-        )
+    FluentSurface(
+        onClick = onClick,
+        shape = FluentTheme.shapes.medium,
+        color = Color.Transparent,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = FluentTokens.Spacing.MD),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = label,
+                style = FluentTheme.typography.labelLarge.copy(color = FluentTheme.colors.primary),
+            )
+        }
     }
 }

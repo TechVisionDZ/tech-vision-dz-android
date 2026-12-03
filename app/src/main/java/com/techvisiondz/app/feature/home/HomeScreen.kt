@@ -1,4 +1,12 @@
 package com.techvisiondz.app.feature.home
+import com.techvisiondz.app.core.ui.fluent2.FluentIcon
+import com.techvisiondz.app.core.ui.fluent2.FluentIconButton
+import com.techvisiondz.app.core.ui.fluent2.FluentPullToRefresh
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
+import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
+import com.techvisiondz.app.core.ui.fluent2.FluentSurface
+import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.fluent2.FluentTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -20,16 +28,11 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -52,6 +55,10 @@ import com.techvisiondz.app.core.ui.components.EmptyState
 import com.techvisiondz.app.core.ui.components.ErrorState
 import com.techvisiondz.app.core.ui.components.LoadingState
 import com.techvisiondz.app.core.ui.components.SectionHeader
+import com.techvisiondz.app.core.ui.fluent2.FluentCard
+import com.techvisiondz.app.core.ui.fluent2.FluentEmptyState
+import com.techvisiondz.app.core.ui.fluent2.FluentLoadingState
+import com.techvisiondz.app.core.ui.fluent2.FluentTokens
 import com.techvisiondz.app.ui.theme.TechVisionRadii
 import com.techvisiondz.app.ui.theme.TechVisionSpacing
 
@@ -61,7 +68,6 @@ import com.techvisiondz.app.ui.theme.TechVisionSpacing
  * brand header, prominent search entry, discovery menu, then a hero-first feed.
  * The feed supports incremental load-more paging and pull-to-refresh.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
@@ -78,7 +84,7 @@ fun HomeScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val refreshError by viewModel.refreshError.collectAsState()
     val refreshErrorMessage = stringResource(R.string.refresh_error)
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { FluentSnackbarHostState() }
 
     LaunchedEffect(refreshError) {
         val message = refreshError
@@ -90,12 +96,20 @@ fun HomeScreen(
         }
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize().padding(innerPadding).padding(bottom = TechVisionSpacing.Lg)) {
+    val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FluentTheme.colors.background),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = statusBarPadding, bottom = navBarPadding)
+                .padding(bottom = TechVisionSpacing.Lg),
+        ) {
             HomeHeader(
                 onSearchClick = onSearchClick,
                 onCategoriesClick = onCategoriesClick,
@@ -105,27 +119,27 @@ fun HomeScreen(
                 onAccountClick = onAccountClick,
                 onSettingsClick = onSettingsClick,
             )
-            PullToRefreshBox(
+            FluentPullToRefresh(
                 isRefreshing = isRefreshing,
                 onRefresh = viewModel::refresh,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     when (val state = uiState) {
-                        is UiState.Loading -> LoadingState()
+                        is UiState.Loading -> FluentLoadingState()
 
                         is UiState.Error -> ErrorState(
                             message = state.message,
                             onRetry = viewModel::loadHome,
                         )
 
-                        is UiState.Empty -> EmptyState(
+                        is UiState.Empty -> FluentEmptyState(
                             message = state.message.ifEmpty { stringResource(R.string.home_empty) },
                         )
 
                         is UiState.Success -> {
                             if (state.data.articles.isEmpty()) {
-                                EmptyState(message = stringResource(R.string.home_empty))
+                                FluentEmptyState(message = stringResource(R.string.home_empty))
                             } else {
                                 Column {
                                     ArticleList(
@@ -142,14 +156,14 @@ fun HomeScreen(
                                         onRetryLoadMore = viewModel::loadMore,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    Surface(
+                                    FluentSurface(
                                         modifier = Modifier.fillMaxWidth(),
-                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        color = FluentTheme.colors.surfaceContainerLow,
                                     ) {
-                                        Text(
+                                        FluentText(
                                             text = stringResource(R.string.developer_attribution),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = FluentTheme.typography.labelSmall,
+                                            color = FluentTheme.colors.onSurfaceVariant,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg, vertical = TechVisionSpacing.Sm),
                                         )
@@ -160,6 +174,13 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = navBarPadding),
+        ) {
+            FluentSnackbarHost(hostState = snackbarHostState)
         }
     }
 }
@@ -190,37 +211,37 @@ private fun HomeHeader(
             BrandMark(size = 36.dp)
             Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    style = FluentTheme.typography.titleLarge,
+                    color = FluentTheme.colors.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
+                FluentText(
                     text = stringResource(R.string.home_tagline),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodySmall,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
-            IconButton(
+            FluentIconButton(
                 onClick = onSettingsClick,
                 modifier = Modifier.testTag("home_settings"),
             ) {
-                Icon(
+                FluentIcon(
                     imageVector = Icons.Filled.Settings,
                     contentDescription = stringResource(R.string.settings),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = FluentTheme.colors.primary,
                 )
             }
-            IconButton(
+            FluentIconButton(
                 onClick = onAccountClick,
                 modifier = Modifier.testTag("home_account"),
             ) {
-                Icon(
+                FluentIcon(
                     imageVector = Icons.Filled.Person,
                     contentDescription = stringResource(R.string.account_title),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = FluentTheme.colors.primary,
                 )
             }
         }
@@ -236,30 +257,27 @@ private fun HomeHeader(
 
 @Composable
 private fun SearchEntry(onClick: () -> Unit) {
-    Surface(
+    FluentCard(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = TechVisionSpacing.Lg, vertical = TechVisionSpacing.Sm)
             .testTag("search_entry"),
-        shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg, vertical = TechVisionSpacing.Md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
+            FluentIcon(
                 imageVector = Icons.Filled.Search,
                 contentDescription = stringResource(R.string.search_articles),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = FluentTheme.colors.primary,
             )
             Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
-            Text(
+            FluentText(
                 text = stringResource(R.string.search_articles),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -312,28 +330,26 @@ private fun DiscoveryTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    FluentCard(
         onClick = onClick,
         modifier = modifier.height(72.dp),
-        shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
+            modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(
+            FluentIcon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = FluentTheme.colors.primary,
                 modifier = Modifier.size(22.dp),
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Text(
+            FluentText(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.labelMedium,
+                color = FluentTheme.colors.onSurface,
             )
         }
     }
