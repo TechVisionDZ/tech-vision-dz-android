@@ -2,5 +2,25 @@
 # AGP 9.3+ merges all *.keep files in src/main/keepRules into the R8 configuration.
 # The default Android + Compose/proguard optimized rules are applied automatically.
 
+# Room instantiates each generated database implementation reflectively
+# (`Class.forName(...).getDeclaredConstructor().newInstance()`). With
+# `optimization { enable = true }` R8 removed the no-arg constructor of
+# WorkManager's generated `androidx.work.impl.WorkDatabase_Impl`, so
+# `androidx.startup.InitializationProvider` crashed the release app at launch
+# with `NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> []`.
+# Keep the constructor of every generated Room database (WorkManager's
+# included) so a startup service can never be broken by shrinking again.
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+
+# Firebase discovers its ComponentRegistrar implementations (including the
+# Kotlin/Coroutines "Ktx" registrars for Messaging and Installations) through
+# reflection at startup. Without their constructors R8 logs "Invalid component
+# registrar" and silently drops those components, so keep them too.
+-keep class * implements com.google.firebase.components.ComponentRegistrar {
+    <init>();
+}
+
 # Add project specific keep rules here as the app grows (e.g. for serialization
 # models kept across releases or third-party SDKs that rely on reflection).

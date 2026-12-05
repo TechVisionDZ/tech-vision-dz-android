@@ -32,28 +32,39 @@ class MainActivity : ComponentActivity() {
         // never downloads or installs, and the OS batches it with other work.
         UpdateWorkScheduler.schedule(this)
 
-        FirebaseMessaging.getInstance()
-            .subscribeToTopic("news")
-            .addOnCompleteListener { task ->
-                if (!task.isSuccessful) {
-                    android.util.Log.w(
-                        "MainActivity",
-                        "News topic subscription failed",
-                        task.exception,
-                    )
+        // Push notifications are an optional service: a Firebase failure must
+        // never prevent the app itself from starting. When FCM is unavailable
+        // the app simply runs without push notifications.
+        runCatching {
+            FirebaseMessaging.getInstance()
+                .subscribeToTopic("news")
+                .addOnCompleteListener { task ->
+                    if (!task.isSuccessful) {
+                        android.util.Log.w(
+                            "MainActivity",
+                            "News topic subscription failed",
+                            task.exception,
+                        )
+                    }
                 }
-            }
 
-        FirebaseMessaging.getInstance().token
-            .addOnSuccessListener { token ->
-                if (!token.isNullOrBlank()) {
-                    SharedPrefsSettingsPreferences(applicationContext).setFcmToken(token)
-                    android.util.Log.i("MainActivity", "FCM token retrieved successfully on startup")
+            FirebaseMessaging.getInstance().token
+                .addOnSuccessListener { token ->
+                    if (!token.isNullOrBlank()) {
+                        SharedPrefsSettingsPreferences(applicationContext).setFcmToken(token)
+                        android.util.Log.i("MainActivity", "FCM token retrieved successfully on startup")
+                    }
                 }
-            }
-            .addOnFailureListener { exception ->
-                android.util.Log.w("MainActivity", "Failed to retrieve FCM token on startup", exception)
-            }
+                .addOnFailureListener { exception ->
+                    android.util.Log.w("MainActivity", "Failed to retrieve FCM token on startup", exception)
+                }
+        }.onFailure { exception ->
+            android.util.Log.w(
+                "MainActivity",
+                "Firebase Cloud Messaging is unavailable; continuing without push notifications",
+                exception,
+            )
+        }
 
         enableEdgeToEdge()
         if (savedInstanceState == null) {
