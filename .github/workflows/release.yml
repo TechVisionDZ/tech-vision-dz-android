@@ -32,8 +32,6 @@
 #   ARTICLE_BASE_URL                 public article website base for share URLs
 #
 # Optional update/notification configuration (exact names):
-#   UPDATE_MANDATORY_VERSION_CODES   comma-separated versionCodes whose release
-#                                    is a mandatory update
 #   FCM_SERVICE_ACCOUNT_JSON         secret; Firebase service-account JSON for
 #                                    project tech-vision-dz-46d6c (update push)
 #   FCM_PROJECT_ID                   variable; tech-vision-dz-46d6c
@@ -82,8 +80,7 @@ on:
       mandatory:
         description: >-
           Dry-run only: mark the generated manifest as a mandatory update.
-          Production releases are marked mandatory by listing the versionCode in
-          the repository variable UPDATE_MANDATORY_VERSION_CODES.
+          Official production tag releases are mandatory by default.
         required: false
         type: boolean
         default: false
@@ -309,17 +306,15 @@ jobs:
       # keeps the floor deterministic instead of deriving it from whatever the
       # previous release happened to be.
       #
-      # Mandatory: per-release flag. Tag-push releases are mandatory when the
-      # APK versionCode appears in the comma-separated repository variable
-      # UPDATE_MANDATORY_VERSION_CODES (no secret). workflow_dispatch can also
-      # mark its dry-run manifest via the `mandatory` input. The app also treats
-      # installed < minimumVersionCode as mandatory, independently of this flag.
+      # Mandatory: official tag-push releases are mandatory by default.
+      # workflow_dispatch dry runs respect the `mandatory` boolean input.
+      # The app also treats installed < minimumVersionCode as mandatory,
+      # independently of this flag.
       # ----------------------------------------------------------------------
       - name: Generate update-manifest.json
         env:
           RELEASE_NOTES_INPUT: ${{ inputs.releaseNotes }}
           DRY_RUN_MANDATORY: ${{ inputs.mandatory }}
-          MANDATORY_VERSION_CODES: ${{ vars.UPDATE_MANDATORY_VERSION_CODES }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           RELEASE_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -329,12 +324,8 @@ jobs:
               MANDATORY="true"
             fi
           else
-            if [ -n "${MANDATORY_VERSION_CODES}" ]; then
-              NORMALIZED="$(tr -d ' ' <<< "${MANDATORY_VERSION_CODES}")"
-              case ",${NORMALIZED}," in
-                *",${APK_VERSION_CODE},"*) MANDATORY="true" ;;
-              esac
-            fi
+            # Every official production tag release is mandatory.
+            MANDATORY="true"
           fi
 
           DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/app-release.apk"
