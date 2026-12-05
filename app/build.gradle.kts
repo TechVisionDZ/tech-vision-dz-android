@@ -37,6 +37,13 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
+// GitHub repository that publishes the authoritative releases. Overridable per
+// environment (CI sets GITHUB_REPOSITORY automatically); the app only ever
+// discovers release metadata from this repository through the GitHub API.
+val githubRepository: String = System.getenv("GITHUB_REPOSITORY")
+    ?: localProps.getProperty("TECHVISION_GITHUB_REPOSITORY")
+    ?: "TechVisionDZ/tech-vision-dz-android"
+
 android {
     namespace = "com.techvisiondz.app"
     compileSdk {
@@ -49,8 +56,8 @@ android {
         targetSdk = 37
         // versionCode is the authoritative update ordering key. versionName is
         // display-only and normalized to match the v1.0.0 GitHub release.
-        versionCode = 25
-        versionName = "1.2.14"
+        versionCode = 26
+        versionName = "1.2.15"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -72,9 +79,23 @@ android {
         buildConfigField(
             "String",
             "UPDATE_MANIFEST_URL",
-            "\"https://github.com/nnou64396/tech-vision-dz-android/releases/latest/download/update-manifest.json\"",
+            "\"https://github.com/$githubRepository/releases/latest/download/update-manifest.json\"",
         )
-        buildConfigField("boolean", "UPDATER_ENABLED", "false")
+        // GitHub Releases are the single authoritative update source. Only the
+        // repository coordinate and the public API base are compiled in; version,
+        // notes, APK URL, SHA-256 and the mandatory policy all come from the
+        // release metadata at runtime.
+        buildConfigField("String", "GITHUB_REPOSITORY", "\"$githubRepository\"")
+        buildConfigField("String", "GITHUB_API_BASE_URL", "\"https://api.github.com\"")
+        // Public digest of the production signing certificate (already embedded
+        // in every release). The runtime verifier requires the downloaded APK
+        // to be signed by this certificate before handing it to the installer.
+        buildConfigField(
+            "String",
+            "RELEASE_CERT_SHA256",
+            "\"$productionSigningCertSha256\"",
+        )
+        buildConfigField("boolean", "UPDATER_ENABLED", "true")
     }
 
     signingConfigs {
@@ -156,6 +177,12 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    // Periodic, constraint-aware background update checks.
+    implementation(libs.androidx.work.runtime.ktx)
+    // Explicit HTTP client for the updater (already on the classpath
+    // transitively through Ktor; declared here so the updater does not rely on
+    // a transitive dependency).
+    implementation(libs.okhttp)
     // apksig (same codec as build-tools apksigner) verifies the staged update
     // APK's signing block directly, instead of relying on PackageManager
     // archive signer parsing that returns empty signers for a valid v2/v3-only

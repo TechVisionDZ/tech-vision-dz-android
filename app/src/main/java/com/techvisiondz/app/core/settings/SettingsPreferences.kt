@@ -1,6 +1,7 @@
 package com.techvisiondz.app.core.settings
 
 import android.content.Context
+import com.techvisiondz.app.core.theme.ThemeId
 import java.util.Locale
 
 /** Appearance scheme chosen by the user; [SYSTEM] keeps the device default. */
@@ -49,6 +50,17 @@ interface SettingsPreferences {
     /** Stored UI language, or null before the user makes a choice. */
     fun language(): AppLanguage?
     fun setLanguage(language: AppLanguage)
+
+    /**
+     * Whether the seasonal/event theme changes automatically. Default true.
+     * When false, [selectedSeasonalTheme] (or the default theme) is used.
+     */
+    fun isAutomaticThemeEnabled(): Boolean
+    fun setAutomaticThemeEnabled(enabled: Boolean)
+
+    /** Manually selected seasonal theme; null means the brand default theme. */
+    fun selectedSeasonalTheme(): ThemeId?
+    fun setSelectedSeasonalTheme(theme: ThemeId?)
 
     /** Master switch for push notifications. Default true. */
     fun isNotificationsEnabled(): Boolean
@@ -100,6 +112,26 @@ class SharedPrefsSettingsPreferences(context: Context) : SettingsPreferences {
         prefs.edit().putString(KEY_LANGUAGE, language.name).apply()
     }
 
+    override fun isAutomaticThemeEnabled(): Boolean =
+        prefs.getBoolean(KEY_AUTOMATIC_THEME_ENABLED, true)
+
+    override fun setAutomaticThemeEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTOMATIC_THEME_ENABLED, enabled).apply()
+    }
+
+    override fun selectedSeasonalTheme(): ThemeId? =
+        ThemeId.fromStorageKey(prefs.getString(KEY_SELECTED_SEASONAL_THEME, null))
+
+    override fun setSelectedSeasonalTheme(theme: ThemeId?) {
+        prefs.edit().apply {
+            if (theme == null) {
+                remove(KEY_SELECTED_SEASONAL_THEME)
+            } else {
+                putString(KEY_SELECTED_SEASONAL_THEME, theme.storageKey)
+            }
+        }.apply()
+    }
+
     override fun isNotificationsEnabled(): Boolean =
         prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, true)
 
@@ -146,6 +178,8 @@ class SharedPrefsSettingsPreferences(context: Context) : SettingsPreferences {
         const val PREFS_FILE = "techvision_settings_prefs"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_LANGUAGE = "language"
+        private const val KEY_AUTOMATIC_THEME_ENABLED = "automatic_theme_enabled"
+        private const val KEY_SELECTED_SEASONAL_THEME = "selected_seasonal_theme"
         private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
         private const val KEY_NOTIF_NEWS_ENABLED = "notif_news_enabled"
         private const val KEY_NOTIF_ANNOUNCEMENTS_ENABLED = "notif_announcements_enabled"

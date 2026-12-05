@@ -9,6 +9,7 @@ import com.techvisiondz.app.core.settings.SettingsPreferences
 import com.techvisiondz.app.core.settings.SharedPrefsSettingsPreferences
 import com.techvisiondz.app.core.settings.ThemeMode
 import com.techvisiondz.app.core.settings.defaultSystemLanguage
+import com.techvisiondz.app.core.theme.ThemeId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +20,8 @@ import kotlinx.coroutines.flow.update
  *
  * @property themeMode Active appearance scheme ([ThemeMode.SYSTEM] until overridden).
  * @property language Active UI language (falls back to [defaultSystemLanguage]).
+ * @property automaticThemeEnabled Whether seasonal/event themes switch on their own.
+ * @property selectedSeasonalTheme Manual seasonal theme, or null for the brand default.
  * @property notificationsEnabled Master toggle for notifications.
  * @property newsNotificationsEnabled Category toggle: Tech News.
  * @property announcementsNotificationsEnabled Category toggle: App Announcements.
@@ -28,6 +31,8 @@ import kotlinx.coroutines.flow.update
 data class SettingsUiState(
     val themeMode: ThemeMode,
     val language: AppLanguage,
+    val automaticThemeEnabled: Boolean = true,
+    val selectedSeasonalTheme: ThemeId? = null,
     val notificationsEnabled: Boolean = true,
     val newsNotificationsEnabled: Boolean = true,
     val announcementsNotificationsEnabled: Boolean = true,
@@ -47,6 +52,8 @@ class SettingsViewModel(
         SettingsUiState(
             themeMode = preferences.themeMode(),
             language = preferences.language() ?: systemDefaultLanguage(),
+            automaticThemeEnabled = preferences.isAutomaticThemeEnabled(),
+            selectedSeasonalTheme = preferences.selectedSeasonalTheme(),
             notificationsEnabled = preferences.isNotificationsEnabled(),
             newsNotificationsEnabled = preferences.isNewsNotificationsEnabled(),
             announcementsNotificationsEnabled = preferences.isAnnouncementsNotificationsEnabled(),
@@ -64,6 +71,38 @@ class SettingsViewModel(
     fun setLanguage(language: AppLanguage) {
         preferences.setLanguage(language)
         _uiState.update { it.copy(language = language) }
+    }
+
+    fun setAutomaticThemeEnabled(enabled: Boolean) {
+        preferences.setAutomaticThemeEnabled(enabled)
+        _uiState.update { it.copy(automaticThemeEnabled = enabled) }
+    }
+
+    /**
+     * Persists a manual seasonal theme and switches automatic mode off, so the
+     * pick is immediately visible. Passing null restores the brand default.
+     */
+    fun selectSeasonalTheme(theme: ThemeId?) {
+        preferences.setSelectedSeasonalTheme(theme)
+        preferences.setAutomaticThemeEnabled(false)
+        _uiState.update {
+            it.copy(selectedSeasonalTheme = theme, automaticThemeEnabled = false)
+        }
+    }
+
+    /** Re-enables the calendar schedule (the manual pick is kept for later). */
+    fun useAutomaticThemes() {
+        preferences.setAutomaticThemeEnabled(true)
+        _uiState.update { it.copy(automaticThemeEnabled = true) }
+    }
+
+    /** Restores the brand default look and disables automatic switching. */
+    fun restoreDefaultTheme() {
+        preferences.setSelectedSeasonalTheme(null)
+        preferences.setAutomaticThemeEnabled(false)
+        _uiState.update {
+            it.copy(selectedSeasonalTheme = null, automaticThemeEnabled = false)
+        }
     }
 
     fun setNotificationsEnabled(enabled: Boolean) {

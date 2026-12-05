@@ -17,6 +17,13 @@ sealed interface DeepLinkTarget {
 
     /** `https://techvisiondz.com/article/{slug}` → [Routes.ArticleDetail]. */
     data class Article(val slug: String) : DeepLinkTarget
+
+    /**
+     * A push notification asking the user to open the in-app Update Center.
+     * This is an internal route, not a public URL, so it is never produced by
+     * [DeepLinkResolver].
+     */
+    data object UpdateCenter : DeepLinkTarget
 }
 
 /**

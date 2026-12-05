@@ -1,2 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths />
+<!--
+  FileProvider paths for the in-app updater.
+
+  Only `cacheDir/updater` (UpdateStash.directory) is exposed, and only for the
+  single read-only install intent. The APK is never written to shared/external
+  storage and no other app directory is reachable through this provider.
+-->
+<paths>
+    <cache-path
+        name="updater"
+        path="updater/" />
+</paths>

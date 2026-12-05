@@ -58,6 +58,8 @@ fun SettingsScreen(
     onPermissionsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
     onSourcesClick: () -> Unit = {},
+    onThemesClick: () -> Unit = {},
+    onUpdatesClick: () -> Unit = {},
     websiteUrl: String? = AppConfig.ARTICLE_BASE_URL,
     onOpenWebsite: (() -> Unit)? = null,
 ) {
@@ -157,6 +159,30 @@ fun SettingsScreen(
                 ThemeSelector(
                     current = state.themeMode,
                     onSelect = viewModel::setThemeMode,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
+
+            // Seasonal & event themes
+            SettingsSection(title = stringResource(R.string.settings_themes)) {
+                SettingsNavigationItem(
+                    title = stringResource(R.string.themes_title),
+                    subtitle = stringResource(R.string.settings_themes_subtitle),
+                    testTag = "settings_nav_themes",
+                    onClick = onThemesClick,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
+
+            // App updates (GitHub Releases)
+            SettingsSection(title = stringResource(R.string.settings_updates)) {
+                SettingsNavigationItem(
+                    title = stringResource(R.string.update_center_title),
+                    subtitle = stringResource(R.string.settings_updates_subtitle),
+                    testTag = "settings_nav_updates",
+                    onClick = onUpdatesClick,
                 )
             }
 

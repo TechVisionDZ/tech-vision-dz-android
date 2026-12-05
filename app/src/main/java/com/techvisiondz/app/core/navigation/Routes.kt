@@ -55,6 +55,12 @@ object Routes {
     data object Settings
 
     @Serializable
+    data object Themes
+
+    @Serializable
+    data object UpdateCenter
+
+    @Serializable
     data object About
 
     @Serializable

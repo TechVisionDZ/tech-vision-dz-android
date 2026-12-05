@@ -11,6 +11,11 @@ package com.techvisiondz.app.core.notification
  *
  * This parser keeps both paths consistent and guarantees an unknown channel id
  * falls back to the news channel instead of dropping the notification.
+ *
+ * Update messages are a distinct type (`type = "update"`): they reuse the
+ * existing announcements channel, always deep-link to the Update Center and
+ * carry the release `version_code` for per-release dedupe. Article payloads are
+ * unchanged.
  */
 data class NotificationPayload(
     val title: String,
@@ -18,8 +23,13 @@ data class NotificationPayload(
     val channelId: String,
     val articleSlug: String?,
     val targetRoute: String?,
+    val isUpdate: Boolean = false,
+    val updateVersionCode: Int? = null,
+    val mandatoryHint: Boolean = false,
 ) {
     companion object {
+        private val UPDATE_TYPES = setOf("update", "app_update", "update_available")
+
         fun from(
             data: Map<String, String>,
             notificationTitle: String?,
@@ -39,16 +49,36 @@ data class NotificationPayload(
                 ?: data["description"]?.takeIf { it.isNotBlank() }
                 ?: return null
 
+            val isUpdate = data["type"]?.trim()?.lowercase() in UPDATE_TYPES
+
             val requestedChannelId = data["channel_id"]?.takeIf { it.isNotBlank() }
-                ?: data["type"]?.takeIf { it.isNotBlank() }
+                ?: if (isUpdate) {
+                    // Update pushes share the existing announcements channel so
+                    // no new Firebase channel/project is introduced.
+                    NotificationHelper.CHANNEL_ANNOUNCEMENTS_ID
+                } else {
+                    data["type"]?.takeIf { it.isNotBlank() }
+                }
                 ?: notificationChannelId
 
             return NotificationPayload(
                 title = title,
                 body = body,
                 channelId = NotificationHelper.normalizeChannelId(requestedChannelId),
-                articleSlug = data["article_slug"] ?: data["slug"] ?: data["article_id"],
-                targetRoute = data["target_route"] ?: data["route"] ?: data["url"],
+                articleSlug = if (isUpdate) {
+                    null
+                } else {
+                    data["article_slug"] ?: data["slug"] ?: data["article_id"]
+                },
+                targetRoute = data["target_route"] ?: data["route"] ?: data["url"]
+                    ?: if (isUpdate) NotificationHelper.ROUTE_UPDATE_CENTER else null,
+                isUpdate = isUpdate,
+                updateVersionCode = data["version_code"]?.trim()?.toIntOrNull()
+                    ?.takeIf { it > 0 },
+                // Only affects message wording; mandatory enforcement always
+                // comes from validated GitHub release metadata, never from a
+                // push payload.
+                mandatoryHint = data["mandatory"]?.equals("true", ignoreCase = true) == true,
             )
         }
     }

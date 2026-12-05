@@ -31,6 +31,19 @@
 #   SUPABASE_ANON_KEY                Supabase public anon key
 #   ARTICLE_BASE_URL                 public article website base for share URLs
 #
+# Optional update/notification configuration (exact names):
+#   UPDATE_MANDATORY_VERSION_CODES   comma-separated versionCodes whose release
+#                                    is a mandatory update
+#   FCM_SERVICE_ACCOUNT_JSON         secret; Firebase service-account JSON for
+#                                    project tech-vision-dz-46d6c (update push)
+#   FCM_PROJECT_ID                   variable; tech-vision-dz-46d6c
+#   FCM_TOPIC                        variable; defaults to "news"
+#
+# Release notes: place Markdown in `release-notes/<versionName>.md` (for example
+# `release-notes/1.2.15.md`). The workflow publishes that file as the GitHub
+# Release body and embeds the same text in update-manifest.json. Without the
+# file, a concise generated body is used.
+#
 # Security model:
 #   * secrets are injected only through step `env:` (never inline-expanded)
 #   * the keystore is decoded into $RUNNER_TEMP (ephemeral, outside the repo)
@@ -61,11 +74,19 @@ on:
         type: string
       releaseNotes:
         description: >-
-          Optional short release notes for the dry-run update-manifest.json
-          (validation only; never published). Production notes are the static
-          template used by the tag-push path.
+          Optional release notes for the dry-run update-manifest.json
+          (validation only; never published). Production notes come from
+          release-notes/<version>.md when present.
         required: false
         type: string
+      mandatory:
+        description: >-
+          Dry-run only: mark the generated manifest as a mandatory update.
+          Production releases are marked mandatory by listing the versionCode in
+          the repository variable UPDATE_MANDATORY_VERSION_CODES.
+        required: false
+        type: boolean
+        default: false
   push:
     tags:
       - "v*.*.*"
@@ -107,19 +128,24 @@ jobs:
       # ----------------------------------------------------------------------
       - name: Resolve release version and tag
         id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME_ENV: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            VERSION="${GITHUB_REF_NAME#v}"
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            VERSION="${GITHUB_REF_NAME_ENV#v}"
           else
-            VERSION="${{ inputs.version }}"
+            VERSION="$INPUT_VERSION"
           fi
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Release version '$VERSION' must be a semantic version X.Y.Z (e.g. 1.1.4)."
+            echo "::error::Release version must be a semantic version X.Y.Z (e.g. 1.1.4)."
             exit 1
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "release_tag=v${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Release version: v${VERSION} (trigger: ${{ github.event_name }}; publishes only on tag push)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Release version: v${VERSION} (trigger: ${EVENT_NAME}; publishes only on tag push)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # ----------------------------------------------------------------------
       # Tests before anything else; a failing test stops the workflow.
@@ -131,21 +157,24 @@ jobs:
       # Git tag vs project version safety
       # ----------------------------------------------------------------------
       - name: Validate version/tag consistency
+        env:
+          EXPECTED_VERSION: ${{ steps.version.outputs.version }}
         run: |
+          set -euo pipefail
           GRADLE_VERSION_NAME="$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)"
           GRADLE_VERSION_CODE="$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)"
           [ -n "$GRADLE_VERSION_NAME" ] || { echo "::error::versionName not found in app/build.gradle.kts."; exit 1; }
           [ -n "$GRADLE_VERSION_CODE" ] || { echo "::error::versionCode not found in app/build.gradle.kts."; exit 1; }
           echo "gradle: versionName=$GRADLE_VERSION_NAME versionCode=$GRADLE_VERSION_CODE"
-          if [ "$GRADLE_VERSION_NAME" != "${{ steps.version.outputs.version }}" ]; then
+          if [ "$GRADLE_VERSION_NAME" != "$EXPECTED_VERSION" ]; then
             echo "::error::Release version does not match the Android project versionName."
             echo "   what:   tag/release version"
-            echo "   expected: ${{ steps.version.outputs.version }}"
+            echo "   expected: $EXPECTED_VERSION"
             echo "   actual:   $GRADLE_VERSION_NAME"
             echo "   fix:     bump versionName (and versionCode) in app/build.gradle.kts, commit, then push tag v$GRADLE_VERSION_NAME."
             exit 1
           fi
-          echo "versionName matches tag v${{ steps.version.outputs.version }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "versionName matches tag v${EXPECTED_VERSION}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # ----------------------------------------------------------------------
       # Secure signing setup (no secrets printed or echoed)
@@ -270,7 +299,7 @@ jobs:
 
       # ----------------------------------------------------------------------
       # Generate update-manifest.json from the VERIFIED APK (schema matches
-      # core/update/UpdateManifest.kt exactly; no fileSize field).
+      # app/src/main/java/com/techvisiondz/app/core/update/UpdateModels.kt).
       #
       # minimumVersionCode is FIXED at 6 (v1.1.3): REQUEST_INSTALL_PACKAGES and
       # the FileProvider were introduced there, so any earlier binary cannot
@@ -279,25 +308,62 @@ jobs:
       # the verifier rejects them as a second net. Emitting 6 unconditionally
       # keeps the floor deterministic instead of deriving it from whatever the
       # previous release happened to be.
+      #
+      # Mandatory: per-release flag. Tag-push releases are mandatory when the
+      # APK versionCode appears in the comma-separated repository variable
+      # UPDATE_MANDATORY_VERSION_CODES (no secret). workflow_dispatch can also
+      # mark its dry-run manifest via the `mandatory` input. The app also treats
+      # installed < minimumVersionCode as mandatory, independently of this flag.
       # ----------------------------------------------------------------------
       - name: Generate update-manifest.json
         env:
           RELEASE_NOTES_INPUT: ${{ inputs.releaseNotes }}
+          DRY_RUN_MANDATORY: ${{ inputs.mandatory }}
+          MANDATORY_VERSION_CODES: ${{ vars.UPDATE_MANDATORY_VERSION_CODES }}
         run: |
+          RELEASE_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          MANDATORY="false"
+          if [ "${DRY_RUN_MANDATORY}" = "true" ]; then MANDATORY="true"; fi
+          if [ -n "${MANDATORY_VERSION_CODES}" ]; then
+            NORMALIZED="$(tr -d ' ' <<< "${MANDATORY_VERSION_CODES}")"
+            case ",${NORMALIZED}," in
+              *",${APK_VERSION_CODE},"*) MANDATORY="true" ;;
+            esac
+          fi
+
           DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/app-release.apk"
+          TITLE="TECH VISION DZ ${RELEASE_VERSION}"
           jq -n \
+            --argjson schemaVersion 1 \
             --argjson versionCode "$APK_VERSION_CODE" \
             --arg versionName "$APK_VERSION_NAME" \
+            --arg title "$TITLE" \
+            --arg releaseDate "$RELEASE_DATE" \
             --arg downloadUrl "$DOWNLOAD_URL" \
+            --arg apkAssetName "app-release.apk" \
             --arg sha256 "$APK_SHA256" \
-            '{versionCode: $versionCode, versionName: $versionName, downloadUrl: $downloadUrl, sha256: $sha256}' \
+            --argjson minimumVersionCode 6 \
+            --argjson mandatory "$MANDATORY" \
+            '{schemaVersion: $schemaVersion, versionCode: $versionCode, versionName: $versionName, title: $title, releaseDate: $releaseDate, downloadUrl: $downloadUrl, apkAssetName: $apkAssetName, sha256: $sha256, minimumVersionCode: $minimumVersionCode, mandatory: $mandatory}' \
             > update-manifest.json
-          jq --argjson minimumVersionCode 6 \
-            '. + {minimumVersionCode: $minimumVersionCode}' update-manifest.json > tmp-manifest.json && mv tmp-manifest.json update-manifest.json
-          RELEASE_NOTES="$RELEASE_NOTES_INPUT"
-          if [ -n "$RELEASE_NOTES" ]; then
-            jq --arg releaseNotes "$RELEASE_NOTES" '. + {releaseNotes: $releaseNotes}' update-manifest.json > tmp-manifest.json && mv tmp-manifest.json update-manifest.json
+          # Full release notes: prefer the checked-in per-version file, then the
+          # dry-run input, then a concise generated body. The same text becomes
+          # the GitHub Release body and the manifest's releaseNotes field.
+          NOTES_FILE="release-notes/${RELEASE_VERSION}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            cp "$NOTES_FILE" release-notes-resolved.md
+          elif [ -n "$RELEASE_NOTES_INPUT" ]; then
+            printf '%s\n' "$RELEASE_NOTES_INPUT" > release-notes-resolved.md
+          else
+            printf 'Automated production release of TECH VISION DZ Android %s.\n\nSee the attached APK and update-manifest.json.\n' \
+              "$RELEASE_VERSION" > release-notes-resolved.md
           fi
+          jq --arg releaseNotes "$(cat release-notes-resolved.md)" \
+            '. + {releaseNotes: $releaseNotes}' update-manifest.json > tmp-manifest.json \
+            && mv tmp-manifest.json update-manifest.json
+
+          echo "RELEASE_MANDATORY=$MANDATORY" >> "$GITHUB_ENV"
+          echo "RELEASE_NOTES_PATH=$PWD/release-notes-resolved.md" >> "$GITHUB_ENV"
           jq . update-manifest.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       # ----------------------------------------------------------------------
@@ -312,9 +378,32 @@ jobs:
           M_SHA="$(jq -r '.sha256' update-manifest.json)"
           M_URL="$(jq -r '.downloadUrl' update-manifest.json)"
           M_MIN="$(jq -r '.minimumVersionCode // empty' update-manifest.json)"
+          M_SCHEMA="$(jq -r '.schemaVersion // empty' update-manifest.json)"
+          M_TITLE="$(jq -r '.title // empty' update-manifest.json)"
+          M_DATE="$(jq -r '.releaseDate // empty' update-manifest.json)"
+          M_ASSET="$(jq -r '.apkAssetName // empty' update-manifest.json)"
+          M_MANDATORY="$(jq -r '.mandatory // empty' update-manifest.json)"
 
           [ "$M_VC" -gt 0 ] 2>/dev/null || { echo "::error::update-manifest.json versionCode must be > 0 (got '$M_VC')."; exit 1; }
           [ -n "$M_VN" ] || { echo "::error::update-manifest.json versionName is blank."; exit 1; }
+          [ "$M_SCHEMA" = "1" ] || { echo "::error::update-manifest.json schemaVersion must be 1; got '$M_SCHEMA'."; exit 1; }
+          [ -n "$M_TITLE" ] || { echo "::error::update-manifest.json title is blank."; exit 1; }
+          [[ "$M_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || {
+            echo "::error::update-manifest.json releaseDate must be an ISO-8601 UTC instant; got '$M_DATE'."
+            exit 1
+          }
+          [ "$M_ASSET" = "app-release.apk" ] || {
+            echo "::error::update-manifest.json apkAssetName must be app-release.apk; got '$M_ASSET'."
+            exit 1
+          }
+          [[ "$M_MANDATORY" =~ ^(true|false)$ ]] || {
+            echo "::error::update-manifest.json mandatory must be a JSON boolean; got '$M_MANDATORY'."
+            exit 1
+          }
+          [ "$M_MANDATORY" = "$RELEASE_MANDATORY" ] || {
+            echo "::error::update-manifest.json mandatory '$M_MANDATORY' != computed '$RELEASE_MANDATORY'."
+            exit 1
+          }
           [[ "$M_SHA" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::update-manifest.json sha256 is not 64 lowercase hex chars."; exit 1; }
           # minimumVersionCode is a hard floor (not optional): 6 = v1.1.3, the
           # first release capable of self-installing. Any change must be a
@@ -338,6 +427,10 @@ jobs:
           [ "$M_VC" = "$APK_VERSION_CODE" ] || { echo "::error::Manifest versionCode '$M_VC' != APK versionCode '$APK_VERSION_CODE'."; exit 1; }
           [ "$M_VN" = "$APK_VERSION_NAME" ] || { echo "::error::Manifest versionName '$M_VN' != APK versionName '$APK_VERSION_NAME'."; exit 1; }
           [ "$M_VN" = "$RELEASE_VERSION" ] || { echo "::error::Manifest versionName '$M_VN' != release version '$RELEASE_VERSION'."; exit 1; }
+          [ "$M_TITLE" = "TECH VISION DZ ${RELEASE_VERSION}" ] || {
+            echo "::error::Manifest title '$M_TITLE' != 'TECH VISION DZ ${RELEASE_VERSION}'."
+            exit 1
+          }
           # SHA-256 of the manifest MUST equal the SHA-256 of the uploaded APK.
           [ "$M_SHA" = "$APK_SHA256" ] || {
             echo "::error::update-manifest.json sha256 '$M_SHA' != APK sha256 '$APK_SHA256'."
@@ -359,13 +452,82 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Automated production release of TECH VISION DZ Android ${RELEASE_VERSION}."
+          # Use the same notes that were embedded in update-manifest.json.
           gh release create "${RELEASE_TAG}" \
             "${APK_PATH}" "update-manifest.json" \
             --title "TECH VISION DZ Android ${RELEASE_TAG}" \
-            --notes "${NOTES}" \
+            --notes-file "${RELEASE_NOTES_PATH}" \
             --repo "${GITHUB_REPOSITORY}"
           echo "Published ${RELEASE_TAG} with assets: app-release.apk, update-manifest.json" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # ----------------------------------------------------------------------
+      # Push notification (tag push only, opt-in, never fabricates secrets).
+      #
+      # This reuses the EXISTING Firebase project/topic/token:
+      #   secret    FCM_SERVICE_ACCOUNT_JSON  service-account JSON for
+      #                                       tech-vision-dz-46d6c
+      #   variable  FCM_PROJECT_ID            tech-vision-dz-46d6c
+      #   variable  FCM_TOPIC                 optional, defaults to "news"
+      #
+      # The app subscribes to the "news" topic already; the data-only message
+      # carries type=update so TechVisionMessagingService renders it on the
+      # existing announcements channel and deep-links to the Update Center.
+      # Article notifications are untouched. If the secret is absent the step
+      # is skipped with an explicit notice instead of failing the release.
+      # ----------------------------------------------------------------------
+      - name: Check FCM notification configuration
+        id: fcm_config
+        if: github.event_name == 'push'
+        env:
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$FCM_SERVICE_ACCOUNT_JSON" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=FCM update notification skipped::Secret FCM_SERVICE_ACCOUNT_JSON is not configured. Add the Firebase service-account JSON for project tech-vision-dz-46d6c and set repository variable FCM_PROJECT_ID to enable update pushes."
+          fi
+
+      - name: Authenticate to Google Cloud for FCM
+        if: github.event_name == 'push' && steps.fcm_config.outputs.enabled == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+
+      - name: Send update notification
+        if: github.event_name == 'push' && steps.fcm_config.outputs.enabled == 'true'
+        continue-on-error: true
+        env:
+          FCM_PROJECT_ID: ${{ vars.FCM_PROJECT_ID }}
+          FCM_TOPIC: ${{ vars.FCM_TOPIC }}
+        run: |
+          set -euo pipefail
+          [ -n "${FCM_PROJECT_ID:-}" ] || {
+            echo "::error::Repository variable FCM_PROJECT_ID is not set (expected tech-vision-dz-46d6c)."
+            exit 1
+          }
+          TOPIC="${FCM_TOPIC:-news}"
+          if [ "${RELEASE_MANDATORY}" = "true" ]; then
+            TITLE="Update required"
+            BODY="Version ${RELEASE_VERSION} is required. Open TECH VISION DZ to install it."
+          else
+            TITLE="Update available"
+            BODY="Version ${RELEASE_VERSION} is ready in the Update Center."
+          fi
+          TOKEN="$(gcloud auth print-access-token)"
+          jq -n \
+            --arg topic "$TOPIC" \
+            --arg title "$TITLE" \
+            --arg body "$BODY" \
+            --arg version_code "$APK_VERSION_CODE" \
+            --arg mandatory "$RELEASE_MANDATORY" \
+            '{message: {topic: $topic, data: {type: "update", title: $title, body: $body, version_code: $version_code, target_route: "update_center", mandatory: $mandatory}, android: {priority: "HIGH"}}}' \
+            > fcm-message.json
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Content-Type: application/json" \
+            "https://fcm.googleapis.com/v1/projects/${FCM_PROJECT_ID}/messages:send" \
+            --data-binary @fcm-message.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Manual dispatch is a SAFE DRY-RUN: the full pipeline above succeeded,
       # but no git tag and no GitHub Release were created and nothing published.

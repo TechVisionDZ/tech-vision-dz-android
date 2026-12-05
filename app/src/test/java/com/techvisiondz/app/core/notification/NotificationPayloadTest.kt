@@ -1,7 +1,9 @@
 package com.techvisiondz.app.core.notification
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -143,5 +145,70 @@ class NotificationPayloadTest {
         assertEquals(NotificationHelper.CHANNEL_ALERTS_ID, payload.channelId)
         assertEquals("alt-slug", payload.articleSlug)
         assertEquals("alt-route", payload.targetRoute)
+    }
+
+    @Test
+    fun updatePayloadUsesAnnouncementsChannelAndUpdateRoute() {
+        val payload = NotificationPayload.from(
+            data = mapOf(
+                "type" to "update",
+                "title" to "Update available",
+                "body" to "Version 1.3.0 is ready",
+                "version_code" to "30",
+                "mandatory" to "true",
+            ),
+            notificationTitle = null,
+            notificationBody = null,
+            notificationChannelId = null,
+        )
+
+        requireNotNull(payload)
+        assertEquals(NotificationHelper.CHANNEL_ANNOUNCEMENTS_ID, payload.channelId)
+        assertEquals(NotificationHelper.ROUTE_UPDATE_CENTER, payload.targetRoute)
+        assertTrue(payload.isUpdate)
+        assertEquals(30, payload.updateVersionCode)
+        assertTrue(payload.mandatoryHint)
+        assertNull(payload.articleSlug)
+    }
+
+    @Test
+    fun updatePayloadRejectsInvalidVersionCodeAndKeepsExplicitRoute() {
+        val payload = NotificationPayload.from(
+            data = mapOf(
+                "type" to "app_update",
+                "title" to "Update available",
+                "body" to "Body",
+                "version_code" to "not-a-number",
+                "target_route" to "update_center",
+            ),
+            notificationTitle = null,
+            notificationBody = null,
+            notificationChannelId = null,
+        )
+
+        requireNotNull(payload)
+        assertTrue(payload.isUpdate)
+        assertNull(payload.updateVersionCode)
+        assertEquals("update_center", payload.targetRoute)
+    }
+
+    @Test
+    fun articlePayloadsAreNeverMarkedAsUpdates() {
+        val payload = NotificationPayload.from(
+            data = mapOf(
+                "title" to "Article",
+                "body" to "Body",
+                "type" to "news",
+                "slug" to "slug",
+            ),
+            notificationTitle = null,
+            notificationBody = null,
+            notificationChannelId = null,
+        )
+
+        requireNotNull(payload)
+        assertFalse(payload.isUpdate)
+        assertNull(payload.updateVersionCode)
+        assertEquals(NotificationHelper.CHANNEL_NEWS_ID, payload.channelId)
     }
 }

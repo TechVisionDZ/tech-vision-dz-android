@@ -1,6 +1,6 @@
 # TECH VISION DZ — Android App
 
-[![GitHub Release](https://img.shields.io/github/v/release/nnou64396/tech-vision-dz-android?include_prereleases&style=flat-square)](https://github.com/nnou64396/tech-vision-dz-android/releases/latest)
+[![GitHub Release](https://img.shields.io/github/v/release/TechVisionDZ/tech-vision-dz-android?include_prereleases&style=flat-square)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/latest)
 [![Min Android](https://img.shields.io/badge/Min%20SDK-26%20%28Android%208.0%29-blue?style=flat-square)](https://developer.android.com/about/versions/oreo)
 [![Target SDK](https://img.shields.io/badge/Target%20SDK-37-success?style=flat-square)](https://developer.android.com/)
 [![License](https://img.shields.io/badge/License-MIT-orange?style=flat-square)](LICENSE)
@@ -19,7 +19,7 @@ The official Android application for **TECH VISION DZ**, an Algerian technology 
 | **Compile SDK** | 37 |
 | **Target SDK** | 37 |
 | **Package Name** | `com.techvisiondz.app` |
-| **GitHub Release** | [View v1.2.14 Release](https://github.com/nnou64396/tech-vision-dz-android/releases/tag/v1.2.14) |
+| **GitHub Release** | [View v1.2.14 Release](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/tag/v1.2.14) |
 | **Official Website Download** | [techvisiondz.com/app](https://techvisiondz.com/app) |
 
 ---
@@ -140,11 +140,11 @@ app/
 There are two official download channels for the TECH VISION DZ Android app:
 
 1. **Official website** — [techvisiondz.com/app](https://techvisiondz.com/app)
-2. **GitHub Releases** — [github.com/nnou64396/tech-vision-dz-android/releases](https://github.com/nnou64396/tech-vision-dz-android/releases)
+2. **GitHub Releases** — [github.com/TechVisionDZ/tech-vision-dz-android/releases](https://github.com/TechVisionDZ/tech-vision-dz-android/releases)
 
 ### Direct APK (v1.2.14)
 
-- [Download `app-release.apk` for v1.2.14 (Version Code 25)](https://github.com/nnou64396/tech-vision-dz-android/releases/download/v1.2.14/app-release.apk)
+- [Download `app-release.apk` for v1.2.14 (Version Code 25)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/download/v1.2.14/app-release.apk)
 
 Production APKs are signed with the project's production signing key and verified through the existing GitHub Actions release workflow before publication. The workflow also publishes an `update-manifest.json` asset that the in-app updater uses to validate version, download URL, and APK SHA-256.
 
@@ -162,7 +162,7 @@ Production APKs are signed with the project's production signing key and verifie
 ### Building the Project
 1. Clone the repository:
    ```bash
-   git clone https://github.com/nnou64396/tech-vision-dz-android.git
+   git clone https://github.com/TechVisionDZ/tech-vision-dz-android.git
    ```
 2. Open the project in Android Studio.
 3. Configure local properties in `local.properties` (for Supabase backend URL and anon key).
@@ -190,4 +190,4 @@ Manual `workflow_dispatch` runs execute the same validation pipeline as a dry ru
 
 ## Feedback & Contributions
 
-Found a bug or have a suggestion? Please open an issue on the [GitHub Issues](https://github.com/nnou64396/tech-vision-dz-android/issues) page.
+Found a bug or have a suggestion? Please open an issue on the [GitHub Issues](https://github.com/TechVisionDZ/tech-vision-dz-android/issues) page.

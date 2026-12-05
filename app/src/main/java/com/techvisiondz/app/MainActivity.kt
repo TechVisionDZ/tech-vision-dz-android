@@ -13,6 +13,7 @@ import com.techvisiondz.app.core.navigation.DeepLinkResolver
 import com.techvisiondz.app.core.navigation.DeepLinkTarget
 import com.techvisiondz.app.core.notification.NotificationHelper
 import com.techvisiondz.app.core.settings.SharedPrefsSettingsPreferences
+import com.techvisiondz.app.core.update.UpdateWorkScheduler
 
 class MainActivity : ComponentActivity() {
 
@@ -26,6 +27,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         NotificationHelper.createNotificationChannels(this)
+
+        // Constraint-aware periodic update checks. The worker only notifies; it
+        // never downloads or installs, and the OS batches it with other work.
+        UpdateWorkScheduler.schedule(this)
 
         FirebaseMessaging.getInstance()
             .subscribeToTopic("news")
@@ -68,9 +73,12 @@ class MainActivity : ComponentActivity() {
     private fun resolveTarget(intent: Intent?): DeepLinkTarget? {
         if (intent == null) return null
         val articleSlugExtra = intent.getStringExtra(NotificationHelper.EXTRA_ARTICLE_SLUG)
+        val targetRoute = intent.getStringExtra(NotificationHelper.EXTRA_TARGET_ROUTE)
         val dataUrl = intent.data?.toString()
 
         return when {
+            targetRoute == NotificationHelper.ROUTE_UPDATE_CENTER ->
+                DeepLinkTarget.UpdateCenter
             !articleSlugExtra.isNullOrBlank() -> DeepLinkTarget.Article(articleSlugExtra)
             !dataUrl.isNullOrBlank() -> DeepLinkResolver.resolve(dataUrl)
             else -> null

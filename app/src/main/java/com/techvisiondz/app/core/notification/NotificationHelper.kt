@@ -34,6 +34,9 @@ object NotificationHelper {
     const val EXTRA_ARTICLE_SLUG = "article_slug"
     const val EXTRA_TARGET_ROUTE = "target_route"
 
+    /** In-app route for update notifications (the Update Center). */
+    const val ROUTE_UPDATE_CENTER = "update_center"
+
     /**
      * Returns [channelId] when it matches a channel this app created, otherwise
      * the safe default (news). An invalid FCM `channel_id` must never cause the
@@ -89,6 +92,14 @@ object NotificationHelper {
         )
     }
 
+    /**
+     * Posts a notification and reports whether it was actually displayed.
+     *
+     * The return value lets update hints mark a release as "notified" only when
+     * the user could really see it; a push suppressed by a disabled category or
+     * missing POST_NOTIFICATIONS permission must not silently consume the
+     * one-notification-per-release slot.
+     */
     fun postNotification(
         context: Context,
         channelId: String,
@@ -97,18 +108,18 @@ object NotificationHelper {
         articleSlug: String? = null,
         targetRoute: String? = null,
         notificationId: Int = (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
-    ) {
+    ): Boolean {
         val safeChannelId = normalizeChannelId(channelId)
         if (safeChannelId != channelId) {
             Log.w(TAG, "Unknown notification channel '$channelId'; using $safeChannelId")
         }
         val prefs = SharedPrefsSettingsPreferences(context)
-        if (!prefs.isNotificationsEnabled()) return
+        if (!prefs.isNotificationsEnabled()) return false
 
         when (safeChannelId) {
-            CHANNEL_NEWS_ID -> if (!prefs.isNewsNotificationsEnabled()) return
-            CHANNEL_ANNOUNCEMENTS_ID -> if (!prefs.isAnnouncementsNotificationsEnabled()) return
-            CHANNEL_ALERTS_ID -> if (!prefs.isAlertsNotificationsEnabled()) return
+            CHANNEL_NEWS_ID -> if (!prefs.isNewsNotificationsEnabled()) return false
+            CHANNEL_ANNOUNCEMENTS_ID -> if (!prefs.isAnnouncementsNotificationsEnabled()) return false
+            CHANNEL_ALERTS_ID -> if (!prefs.isAlertsNotificationsEnabled()) return false
         }
 
         createNotificationChannels(context)
@@ -149,13 +160,16 @@ object NotificationHelper {
             val notificationManager = NotificationManagerCompat.from(context)
             if (!notificationManager.areNotificationsEnabled()) {
                 Log.d(TAG, "Notification suppressed: notifications are disabled by the user/system")
-                return
+                return false
             }
             notificationManager.notify(notificationId, builder.build())
+            return true
         } catch (exception: SecurityException) {
             Log.w(TAG, "Notification suppressed: POST_NOTIFICATIONS permission not granted", exception)
+            return false
         } catch (exception: Exception) {
             Log.w(TAG, "Failed to post notification on channel $safeChannelId", exception)
+            return false
         }
     }
 }
