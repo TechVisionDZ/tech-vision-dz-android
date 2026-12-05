@@ -132,13 +132,13 @@ object ReleaseApkVerifier {
                         fix = "versionName in the APK must match the Gradle configuration; update it in defaultConfig and rebuild.",
                     )
                 }
-                if (info.permissions.contains(expected.requiredPermission)) {
+                if (!info.permissions.contains(expected.requiredPermission)) {
                     failures += CheckFailure(
-                        check = "Release APK must not declare REQUEST_INSTALL_PACKAGES",
-                        expected = "permission absent",
-                        actual = "permission declared: ${expected.requiredPermission}",
-                        fix = "Remove <uses-permission android:name=\"${expected.requiredPermission}\"/> from AndroidManifest.xml and rebuild. " +
-                            "The in-app updater has been retired; updates must come via app stores and this permission is no longer required.",
+                        check = "Release APK must declare REQUEST_INSTALL_PACKAGES",
+                        expected = "permission declared: ${expected.requiredPermission}",
+                        actual = "permission absent",
+                        fix = "Add <uses-permission android:name=\"${expected.requiredPermission}\"/> to AndroidManifest.xml and rebuild. " +
+                            "The in-app updater hands a verified APK to the system package installer, which requires this permission.",
                     )
                 }
             }
@@ -202,22 +202,55 @@ object ReleaseApkVerifier {
 
         val tree = parseXmlTree(output)
         val provider = treeProvider(tree, UPDATE_FILE_PROVIDER_CLASS)
-        if (provider != null) {
+        if (provider == null) {
             failures += CheckFailure(
-                check = "Update FileProvider must be removed",
-                expected = "no FileProvider for in-app updates",
-                actual = "found provider ${UPDATE_FILE_PROVIDER_CLASS}",
-                fix = "Remove the updater FileProvider declaration from AndroidManifest.xml; in-app APK installation has been retired.",
+                check = "Update FileProvider must be declared",
+                expected = "provider $UPDATE_FILE_PROVIDER_CLASS with authority ${expected.fileProviderAuthority}",
+                actual = "no update FileProvider found",
+                fix = "Declare the updater FileProvider in AndroidManifest.xml with authority \"${expected.fileProviderAuthority}\", " +
+                    "android:exported=\"false\" and android:grantUriPermissions=\"true\"; the app hands the verified APK to the system installer.",
             )
+        } else {
+            val authority = attr(provider, "android:authorities")
+            if (authority != expected.fileProviderAuthority) {
+                failures += CheckFailure(
+                    check = "Update FileProvider authority",
+                    expected = expected.fileProviderAuthority,
+                    actual = authority ?: "<missing android:authorities>",
+                    fix = "Set android:authorities=\"${expected.fileProviderAuthority}\" on the updater FileProvider; " +
+                        "it must match the authority used by UpdateApkInstaller.",
+                )
+            }
+
+            val exported = attr(provider, "android:exported")
+            if (exported != "0x0") {
+                failures += CheckFailure(
+                    check = "Update FileProvider must not be exported",
+                    expected = "android:exported=\"false\"",
+                    actual = readableBoolean(exported),
+                    fix = "Set android:exported=\"false\" on the updater FileProvider so no other app can query or read it.",
+                )
+            }
+
+            val grants = attr(provider, "android:grantUriPermissions")
+            if (grants != "0xffffffff") {
+                failures += CheckFailure(
+                    check = "Update FileProvider must grant URI permissions",
+                    expected = "android:grantUriPermissions=\"true\"",
+                    actual = readableBoolean(grants),
+                    fix = "Set android:grantUriPermissions=\"true\" on the updater FileProvider so the system installer " +
+                        "can read the staged APK for the install intent.",
+                )
+            }
         }
 
-        val queriesHasInstallIntent = queriesDeclareInstallIntent(tree)
-        if (queriesHasInstallIntent) {
+        if (!queriesDeclareInstallIntent(tree)) {
             failures += CheckFailure(
-                check = "Installer <queries> must be removed",
-                expected = "no <queries> for package-archive installer resolution",
-                actual = "found matching <queries> block for package installation",
-                fix = "Remove the installer-specific <queries> block from AndroidManifest.xml; in-app APK installation has been retired.",
+                check = "Installer queries intent must be declared",
+                expected = "<queries> with a VIEW intent for $INSTALL_INTENT_MIME",
+                actual = "missing or incomplete installer <queries> block",
+                fix = "Declare a <queries> block with a VIEW intent whose data mimeType is \"$INSTALL_INTENT_MIME\" " +
+                    "so the system package installer can be resolved on Android 11+.",
             )
         }
         return failures
@@ -244,7 +277,30 @@ object ReleaseApkVerifier {
         }
 
         val tree = parseXmlTree(output)
-        // Updater FileProvider removed; file_paths.xml may be empty.
+        val cachePath = tree.asSequence()
+            .flatMap { it.allDescendants() }
+            .plus(tree.asSequence())
+            .firstOrNull { it.tag == "cache-path" && attr(it, "name") == UPDATE_FILE_PROVIDER_PATH_NAME }
+        if (cachePath == null) {
+            failures += CheckFailure(
+                check = "Updater cache path must be declared",
+                expected = "<cache-path name=\"$UPDATE_FILE_PROVIDER_PATH_NAME\" path=\"$UPDATE_FILE_PROVIDER_PATH\"/>",
+                actual = "no cache-path named $UPDATE_FILE_PROVIDER_PATH_NAME found",
+                fix = "Declare the updater cache path in res/xml/file_paths.xml so UpdateStash's " +
+                    "cacheDir/$UPDATE_FILE_PROVIDER_PATH_NAME directory can be shared with the system installer.",
+            )
+        } else {
+            val path = attr(cachePath, "path")
+            if (path != UPDATE_FILE_PROVIDER_PATH) {
+                failures += CheckFailure(
+                    check = "Updater cache path must expose cacheDir/updater",
+                    expected = "path=\"$UPDATE_FILE_PROVIDER_PATH\"",
+                    actual = "path=\"${path ?: "<missing>"}\"",
+                    fix = "Set path=\"$UPDATE_FILE_PROVIDER_PATH\" on the updater cache-path; it must match " +
+                        "UpdateStash.directory = cacheDir/$UPDATE_FILE_PROVIDER_PATH_NAME.",
+                )
+            }
+        }
         return failures
     }
 
@@ -414,6 +470,14 @@ object ReleaseApkVerifier {
      */
     internal fun attr(element: XmlTreeElement, name: String): String? =
         element.attributes[name] ?: element.attributes[name.removePrefix("android:")]
+
+    /** Renders a parsed boolean (`0x0`/`0xffffffff`) back to a human-readable value. */
+    private fun readableBoolean(value: String?): String = when (value) {
+        null -> "<missing>"
+        "0x0", "false" -> "false"
+        "0xffffffff", "true" -> "true"
+        else -> value
+    }
 
     internal fun XmlTreeElement.allDescendants(): Sequence<XmlTreeElement> =
         sequence {

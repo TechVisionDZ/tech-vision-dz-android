@@ -21,28 +21,68 @@ class ReleaseApkVerifierTest {
         targetSdkVersion:'37'
         uses-permission: name='android.permission.INTERNET'
         uses-permission: name='com.techvisiondz.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+        uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
     """.trimIndent()
 
-    private val realManifestXml = """
-        N: android=http://schemas.android.com/apk/res/android
-          E: manifest (line=2)
-            A: http://schemas.android.com/apk/res/android:versionCode(0x0101021b)=8
-            A: http://schemas.android.com/apk/res/android:versionName(0x0101021c)="1.1.5" (Raw: "1.1.5")
-            A: package="com.techvisiondz.app" (Raw: "com.techvisiondz.app")
-            E: uses-sdk (line=7)
-              A: http://schemas.android.com/apk/res/android:minSdkVersion(0x0101020c)=26
-              A: http://schemas.android.com/apk/res/android:targetSdkVersion(0x01010270)=37
-            E: uses-permission (line=9)
-              A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.INTERNET" (Raw: "android.permission.INTERNET")
-            E: application (line=36)
-              A: http://schemas.android.com/apk/res/android:allowBackup(0x01010080)=false
-              E: activity (line=46)
-                A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.techvisiondz.app.MainActivity" (Raw: "com.techvisiondz.app.MainActivity")
-    """.trimIndent()
+    private fun manifestXml(
+        includeProvider: Boolean = true,
+        providerName: String = "androidx.core.content.FileProvider",
+        providerAuthority: String = "com.techvisiondz.app.fileprovider",
+        providerExported: Boolean = false,
+        providerGrantsUriPermissions: Boolean = true,
+        includeQueries: Boolean = true,
+        queriesAction: String = "android.intent.action.VIEW",
+        queriesMime: String = "application/vnd.android.package-archive",
+    ): String = buildString {
+        appendLine("N: android=http://schemas.android.com/apk/res/android")
+        appendLine("  E: manifest (line=2)")
+        appendLine("    A: http://schemas.android.com/apk/res/android:versionCode(0x0101021b)=8")
+        appendLine("    A: http://schemas.android.com/apk/res/android:versionName(0x0101021c)=\"1.1.5\" (Raw: \"1.1.5\")")
+        appendLine("    A: package=\"com.techvisiondz.app\" (Raw: \"com.techvisiondz.app\")")
+        appendLine("    E: uses-sdk (line=7)")
+        appendLine("      A: http://schemas.android.com/apk/res/android:minSdkVersion(0x0101020c)=26")
+        appendLine("      A: http://schemas.android.com/apk/res/android:targetSdkVersion(0x01010270)=37")
+        appendLine("    E: uses-permission (line=9)")
+        appendLine("      A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"android.permission.INTERNET\" (Raw: \"android.permission.INTERNET\")")
+        if (includeQueries) {
+            appendLine("    E: queries (line=12)")
+            appendLine("      E: intent (line=13)")
+            appendLine("        E: action (line=14)")
+            appendLine("          A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"$queriesAction\" (Raw: \"$queriesAction\")")
+            appendLine("        E: data (line=15)")
+            appendLine("          A: http://schemas.android.com/apk/res/android:mimeType(0x01010026)=\"$queriesMime\" (Raw: \"$queriesMime\")")
+        }
+        appendLine("    E: application (line=36)")
+        appendLine("      A: http://schemas.android.com/apk/res/android:allowBackup(0x01010080)=false")
+        appendLine("      E: activity (line=46)")
+        appendLine("        A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"com.techvisiondz.app.MainActivity\" (Raw: \"com.techvisiondz.app.MainActivity\")")
+        if (includeProvider) {
+            appendLine("      E: provider (line=81)")
+            appendLine("        A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"$providerName\" (Raw: \"$providerName\")")
+            appendLine("        A: http://schemas.android.com/apk/res/android:authorities(0x01010018)=\"$providerAuthority\" (Raw: \"$providerAuthority\")")
+            appendLine("        A: http://schemas.android.com/apk/res/android:exported(0x01010010)=$providerExported")
+            appendLine("        A: http://schemas.android.com/apk/res/android:grantUriPermissions(0x0101001b)=$providerGrantsUriPermissions")
+            appendLine("        E: meta-data (line=86)")
+            appendLine("          A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"android.support.FILE_PROVIDER_PATHS\" (Raw: \"android.support.FILE_PROVIDER_PATHS\")")
+        }
+    }
 
-    private val realFilePathsXml = """
-          E: paths (line=10)
-    """.trimIndent()
+    private val realManifestXml: String = manifestXml()
+
+    private fun filePathsXml(
+        includeCachePath: Boolean = true,
+        cachePathName: String = "updater",
+        cachePathPath: String = "updater/",
+    ): String = buildString {
+        appendLine("E: paths (line=10)")
+        if (includeCachePath) {
+            appendLine("  E: cache-path (line=11)")
+            appendLine("    A: name=\"$cachePathName\" (Raw: \"$cachePathName\")")
+            appendLine("    A: path=\"$cachePathPath\" (Raw: \"$cachePathPath\")")
+        }
+    }
+
+    private val realFilePathsXml: String = filePathsXml()
 
     private val realApksigner = """
         Signer #1 certificate DN: CN=TECH VISION DZ, OU=Android, O=TECH VISION DZ, C=DZ
@@ -89,12 +129,14 @@ class ReleaseApkVerifierTest {
     }
 
     @Test
-    fun `declaring request install permission fails the build`() {
-        val badgingWithPermission = realBadging + "\n        uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'"
+    fun `missing request install permission fails the build`() {
+        val badgingWithoutPermission = realBadging.lineSequence()
+            .filterNot { it.contains("REQUEST_INSTALL_PACKAGES") }
+            .joinToString("\n")
         val result = ReleaseApkVerifier.verify(
             expected = expected,
             apkSha256 = dummySha256,
-            badgingOutput = badgingWithPermission,
+            badgingOutput = badgingWithoutPermission,
             manifestXmlTreeOutput = realManifestXml,
             filePathsXmlTreeOutput = realFilePathsXml,
             apksignerOutput = realApksigner,
@@ -104,41 +146,119 @@ class ReleaseApkVerifierTest {
         assertFalse(result.passed)
         val failure = result.failures.single()
         assertTrue(failure.render(), failure.check.contains("REQUEST_INSTALL_PACKAGES"))
-        assertEquals("permission absent", failure.expected)
-        assertTrue(failure.render(), failure.actual.contains("permission declared"))
+        assertTrue(failure.render(), failure.expected.contains("permission declared"))
+        assertTrue(failure.render(), failure.actual.contains("permission absent"))
     }
 
     @Test
-    fun `declaring update FileProvider fails the build`() {
-        val manifestWithProvider = realManifestXml + "\n          E: provider (line=113)\n            A: android:name=\"androidx.core.content.FileProvider\""
+    fun `missing update FileProvider fails the build`() {
         val result = ReleaseApkVerifier.verify(
             expected = expected,
             apkSha256 = dummySha256,
             badgingOutput = realBadging,
-            manifestXmlTreeOutput = manifestWithProvider,
+            manifestXmlTreeOutput = manifestXml(includeProvider = false),
             filePathsXmlTreeOutput = realFilePathsXml,
             apksignerOutput = realApksigner,
             apksignerExitOk = true,
         )
 
         assertFalse(result.passed)
-        assertTrue(result.failures.any { it.check.contains("FileProvider must be removed") })
+        assertTrue(result.failures.any { it.check.contains("FileProvider must be declared") })
     }
 
     @Test
-    fun `declaring installer queries fails the manifest check`() {
-        val manifestWithQueries = """
-            N: android=http://schemas.android.com/apk/res/android
-              E: manifest (line=2)
-                E: queries (line=27)
-                  E: intent (line=29)
-                    E: action (line=30)
-                      A: android:name="android.intent.action.VIEW"
-                    E: data (line=31)
-                      A: android:mimeType="application/vnd.android.package-archive"
-        """.trimIndent()
-        val failures = ReleaseApkVerifier.verifyManifestStructure(manifestWithQueries, expected)
-        assertTrue(failures.any { it.check.contains("Installer <queries> must be removed") })
+    fun `incorrect updater FileProvider authority fails the build`() {
+        val result = ReleaseApkVerifier.verify(
+            expected = expected,
+            apkSha256 = dummySha256,
+            badgingOutput = realBadging,
+            manifestXmlTreeOutput = manifestXml(providerAuthority = "com.other.app.fileprovider"),
+            filePathsXmlTreeOutput = realFilePathsXml,
+            apksignerOutput = realApksigner,
+            apksignerExitOk = true,
+        )
+
+        assertFalse(result.passed)
+        assertTrue(result.failures.any { it.check == "Update FileProvider authority" })
+    }
+
+    @Test
+    fun `exported updater FileProvider fails the build`() {
+        val result = ReleaseApkVerifier.verify(
+            expected = expected,
+            apkSha256 = dummySha256,
+            badgingOutput = realBadging,
+            manifestXmlTreeOutput = manifestXml(providerExported = true),
+            filePathsXmlTreeOutput = realFilePathsXml,
+            apksignerOutput = realApksigner,
+            apksignerExitOk = true,
+        )
+
+        assertFalse(result.passed)
+        assertTrue(result.failures.any { it.check == "Update FileProvider must not be exported" })
+    }
+
+    @Test
+    fun `updater FileProvider without URI grants fails the build`() {
+        val result = ReleaseApkVerifier.verify(
+            expected = expected,
+            apkSha256 = dummySha256,
+            badgingOutput = realBadging,
+            manifestXmlTreeOutput = manifestXml(providerGrantsUriPermissions = false),
+            filePathsXmlTreeOutput = realFilePathsXml,
+            apksignerOutput = realApksigner,
+            apksignerExitOk = true,
+        )
+
+        assertFalse(result.passed)
+        assertTrue(result.failures.any { it.check == "Update FileProvider must grant URI permissions" })
+    }
+
+    @Test
+    fun `missing installer queries fails the manifest check`() {
+        val failures = ReleaseApkVerifier.verifyManifestStructure(manifestXml(includeQueries = false), expected)
+        assertTrue(failures.any { it.check.contains("queries intent must be declared") })
+    }
+
+    @Test
+    fun `malformed installer queries fails the manifest check`() {
+        val failures = ReleaseApkVerifier.verifyManifestStructure(
+            manifestXml(queriesMime = "application/pdf"),
+            expected,
+        )
+        assertTrue(failures.any { it.check.contains("queries intent must be declared") })
+    }
+
+    @Test
+    fun `missing updater cache path fails the build`() {
+        val result = ReleaseApkVerifier.verify(
+            expected = expected,
+            apkSha256 = dummySha256,
+            badgingOutput = realBadging,
+            manifestXmlTreeOutput = realManifestXml,
+            filePathsXmlTreeOutput = filePathsXml(includeCachePath = false),
+            apksignerOutput = realApksigner,
+            apksignerExitOk = true,
+        )
+
+        assertFalse(result.passed)
+        assertTrue(result.failures.any { it.check == "Updater cache path must be declared" })
+    }
+
+    @Test
+    fun `incorrect updater cache path fails the build`() {
+        val result = ReleaseApkVerifier.verify(
+            expected = expected,
+            apkSha256 = dummySha256,
+            badgingOutput = realBadging,
+            manifestXmlTreeOutput = realManifestXml,
+            filePathsXmlTreeOutput = filePathsXml(cachePathPath = "cache/"),
+            apksignerOutput = realApksigner,
+            apksignerExitOk = true,
+        )
+
+        assertFalse(result.passed)
+        assertTrue(result.failures.any { it.check == "Updater cache path must expose cacheDir/updater" })
     }
 
     @Test
@@ -286,7 +406,7 @@ class ReleaseApkVerifierTest {
         assertEquals("com.techvisiondz.app", info.applicationId)
         assertEquals("6", info.versionCode)
         assertEquals("1.1.3", info.versionName)
-        assertFalse(info.permissions.contains(ReleaseApkVerifier.REQUIRED_INSTALL_PERMISSION))
+        assertTrue(info.permissions.contains(ReleaseApkVerifier.REQUIRED_INSTALL_PERMISSION))
     }
 
     @Test
