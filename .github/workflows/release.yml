@@ -320,15 +320,21 @@ jobs:
           RELEASE_NOTES_INPUT: ${{ inputs.releaseNotes }}
           DRY_RUN_MANDATORY: ${{ inputs.mandatory }}
           MANDATORY_VERSION_CODES: ${{ vars.UPDATE_MANDATORY_VERSION_CODES }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           RELEASE_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           MANDATORY="false"
-          if [ "${DRY_RUN_MANDATORY}" = "true" ]; then MANDATORY="true"; fi
-          if [ -n "${MANDATORY_VERSION_CODES}" ]; then
-            NORMALIZED="$(tr -d ' ' <<< "${MANDATORY_VERSION_CODES}")"
-            case ",${NORMALIZED}," in
-              *",${APK_VERSION_CODE},"*) MANDATORY="true" ;;
-            esac
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            if [ "${DRY_RUN_MANDATORY}" = "true" ]; then
+              MANDATORY="true"
+            fi
+          else
+            if [ -n "${MANDATORY_VERSION_CODES}" ]; then
+              NORMALIZED="$(tr -d ' ' <<< "${MANDATORY_VERSION_CODES}")"
+              case ",${NORMALIZED}," in
+                *",${APK_VERSION_CODE},"*) MANDATORY="true" ;;
+              esac
+            fi
           fi
 
           DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/app-release.apk"
