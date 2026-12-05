@@ -382,7 +382,7 @@ jobs:
           M_TITLE="$(jq -r '.title // empty' update-manifest.json)"
           M_DATE="$(jq -r '.releaseDate // empty' update-manifest.json)"
           M_ASSET="$(jq -r '.apkAssetName // empty' update-manifest.json)"
-          M_MANDATORY="$(jq -r '.mandatory // empty' update-manifest.json)"
+          M_MANDATORY="$(jq -r '.mandatory' update-manifest.json)"
 
           [ "$M_VC" -gt 0 ] 2>/dev/null || { echo "::error::update-manifest.json versionCode must be > 0 (got '$M_VC')."; exit 1; }
           [ -n "$M_VN" ] || { echo "::error::update-manifest.json versionName is blank."; exit 1; }
@@ -396,8 +396,8 @@ jobs:
             echo "::error::update-manifest.json apkAssetName must be app-release.apk; got '$M_ASSET'."
             exit 1
           }
-          [[ "$M_MANDATORY" =~ ^(true|false)$ ]] || {
-            echo "::error::update-manifest.json mandatory must be a JSON boolean; got '$M_MANDATORY'."
+          jq -e '(.mandatory | type) == "boolean"' update-manifest.json >/dev/null || {
+            echo "::error::update-manifest.json mandatory must be a JSON boolean."
             exit 1
           }
           [ "$M_MANDATORY" = "$RELEASE_MANDATORY" ] || {
