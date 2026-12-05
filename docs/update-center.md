@@ -57,15 +57,15 @@ Produced by `.github/workflows/release.yml` from the **verified** APK:
 ```json
 {
   "schemaVersion": 1,
-  "versionCode": 26,
-  "versionName": "1.2.15",
-  "title": "TECH VISION DZ 1.2.15",
-  "releaseDate": "2026-12-04T12:00:00Z",
-  "downloadUrl": "https://github.com/TechVisionDZ/tech-vision-dz-android/releases/download/v1.2.15/app-release.apk",
+  "versionCode": 29,
+  "versionName": "1.2.18",
+  "title": "TECH VISION DZ 1.2.18",
+  "releaseDate": "2026-12-05T21:12:02Z",
+  "downloadUrl": "https://github.com/TechVisionDZ/tech-vision-dz-android/releases/download/v1.2.18/app-release.apk",
   "apkAssetName": "app-release.apk",
   "sha256": "64 lowercase hex characters",
   "minimumVersionCode": 6,
-  "mandatory": false,
+  "mandatory": true,
   "releaseNotes": "optional; otherwise the GitHub release body is shown"
 }
 ```
@@ -81,6 +81,11 @@ Validation rules (`UpdateManifestValidator`):
   enforced for the fallback asset).
 
 ## Mandatory policy
+
+The workflow emits different values by trigger: an official tag-push release
+always writes `"mandatory": true` (safety/data-loss fixes cannot be postponed),
+while a `workflow_dispatch` dry run respects its `mandatory` input and never
+publishes. The v1.2.18 manifest uses `"mandatory": true`.
 
 `UpdatePolicy.of(release, installedVersionCode)` marks an update mandatory when
 **either**:
@@ -167,6 +172,13 @@ notifications.
 - Cached manifests are re-validated on every read; the app never trusts an
   unparsable cache.
 - The worker only notifies. It never downloads or installs.
+- Periodic checks run through AndroidX WorkManager, which initializes from
+  `androidx.startup.InitializationProvider`. Release builds therefore keep the
+  constructors of generated Room databases (`-keep class * extends
+  androidx.room.RoomDatabase { <init>(); }` in
+  `app/src/main/keepRules/rules.keep`); without the rule, R8 shrinking removed
+  `androidx.work.impl.WorkDatabase_Impl.<init>()` and crashed v1.2.17 at
+  startup before any update check could run. v1.2.18 ships the rule.
 
 ## FCM integration
 
@@ -187,6 +199,11 @@ channels are reused; no project, topic or channel is duplicated.
 - The `mandatory` push field only changes wording. Enforcement always comes from
   validated GitHub metadata, never from a push payload.
 - Article notifications and their payload fields are unchanged.
+- Push is optional at startup: `MainActivity` wraps its FCM calls in
+  `runCatching` and Firebase discovers its registrars reflectively (kept by
+  `-keep class * implements com.google.firebase.components.ComponentRegistrar`),
+  so an unavailable Firebase configuration is logged instead of preventing the
+  app or the Update Center from working.
 
 ## GitHub Actions
 

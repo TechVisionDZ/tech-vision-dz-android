@@ -13,13 +13,13 @@ The official Android application for **TECH VISION DZ**, an Algerian technology 
 
 | Metric | Details |
 |---|---|
-| **Latest Stable Version** | `v1.2.14` |
-| **Version Code** | `25` |
+| **Latest Stable Version** | `v1.2.18` |
+| **Version Code** | `29` |
 | **Minimum Android Version** | Android 8.0 Oreo (API 26) |
 | **Compile SDK** | 37 |
 | **Target SDK** | 37 |
 | **Package Name** | `com.techvisiondz.app` |
-| **GitHub Release** | [View v1.2.14 Release](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/tag/v1.2.14) |
+| **GitHub Release** | [View v1.2.18 Release](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/tag/v1.2.18) |
 | **Official Website Download** | [techvisiondz.com/app](https://techvisiondz.com/app) |
 
 ---
@@ -49,6 +49,8 @@ Visit the official website at **[techvisiondz.com](https://techvisiondz.com)**.
 - **Saved Articles / Bookmarks** — Save articles to your library for offline reading or quick reference.
 - **Deep Linking** — Direct article navigation via shared HTTPS links (`https://techvisiondz.com/article/{slug}`).
 - **Theme Customization** — System, Light, and Dark mode support with instant switching.
+- **Themes Center** — Calendar-driven seasonal and event themes (national, religious, international, technology, and seasonal) layered as accent and surface-tint changes over Fluent 2, with manual or automatic selection and refresh at local midnight.
+- **In-app Update Center** — GitHub-Releases-driven updates read from verified `update-manifest.json` metadata, with resumable APK download, SHA-256/package/version/signing-certificate verification, installer hand-off, and a mandatory-update gate for security or data-loss releases.
 
 ---
 
@@ -95,7 +97,9 @@ The website and the Android application share the same **brand identity**; they 
 - **Networking**: [Ktor Client](https://ktor.io/) (OkHttp engine, `3.2.3`) with Kotlin Serialization (`1.8.1`)
 - **Image Loading**: [Coil](https://coil-kt.github.io/coil/) `3.3.0`
 - **Notifications**: Firebase Cloud Messaging (Firebase BOM `33.10.0`)
+- **Background Work**: AndroidX WorkManager (periodic, constraint-aware update checks scheduled by the OS)
 - **Build System**: Gradle Kotlin DSL with a version catalog (`gradle/libs.versions.toml`), Android Gradle Plugin `9.5.3`
+- **Release Optimization**: R8 code/resource shrinking (`optimization { enable = true }`) with explicit keep rules in `app/src/main/keepRules/rules.keep`
 - **CI/CD**: GitHub Actions automated release workflow (build, sign, verify, publish)
 
 ---
@@ -112,12 +116,15 @@ app/
 │   │   ├── network/           # Supabase client provider
 │   │   ├── notification/      # FCM service, notification payloads and permissions
 │   │   ├── settings/          # Persisted theme, language and notification preferences
+│   │   ├── theme/             # Seasonal/event theme catalogue, schedule and activation
 │   │   ├── ui/                # Shared state, formatters, icons, shared components
 │   │   │   └── fluent2/       # Fluent 2-inspired design system (tokens, theme, components)
+│   │   ├── update/            # GitHub Releases updater (check, download, verify, install)
 │   │   └── util/              # Article text/URL/share, download & video URL policies
 │   ├── feature/               # Feature modules: home, article, search, category, tag,
-│   │                          # author, account, auth, saved, settings, sources
+│   │                          # author, account, auth, saved, settings, sources, themes, update
 │   └── ui/theme/              # Root theme wrapper that selects the Fluent color scheme
+├── src/main/keepRules/        # Explicit R8 keep rules (Room databases, Firebase registrars)
 ├── src/main/res/
 │   ├── drawable/, drawable-nodpi/   # Brand logo, launcher foreground/monochrome, splash art
 │   ├── mipmap-anydpi-v26/           # Adaptive launcher icons (with monochrome layer)
@@ -142,9 +149,9 @@ There are two official download channels for the TECH VISION DZ Android app:
 1. **Official website** — [techvisiondz.com/app](https://techvisiondz.com/app)
 2. **GitHub Releases** — [github.com/TechVisionDZ/tech-vision-dz-android/releases](https://github.com/TechVisionDZ/tech-vision-dz-android/releases)
 
-### Direct APK (v1.2.14)
+### Direct APK (v1.2.18)
 
-- [Download `app-release.apk` for v1.2.14 (Version Code 25)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/download/v1.2.14/app-release.apk)
+- [Download `app-release.apk` for v1.2.18 (Version Code 29)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/download/v1.2.18/app-release.apk)
 
 Production APKs are signed with the project's production signing key and verified through the existing GitHub Actions release workflow before publication. The workflow also publishes an `update-manifest.json` asset that the in-app updater uses to validate version, download URL, and APK SHA-256.
 
@@ -177,14 +184,27 @@ Production APKs are signed with the project's production signing key and verifie
 
 Releases are produced by the GitHub Actions workflow in `.github/workflows/release.yml`:
 
-- **Version tags** follow `vMAJOR.MINOR.PATCH` (for example `v1.2.14`). Pushing such a tag is the only path that publishes a production release; ordinary pushes to `main` do not.
+- **Version tags** follow `vMAJOR.MINOR.PATCH` (for example `v1.2.18`). Pushing such a tag is the only path that publishes a production release; ordinary pushes to `main` do not.
 - **Version validation** — the workflow checks that the tag/release version is a semantic `X.Y.Z` version and matches `versionName` in `app/build.gradle.kts`, then reads `versionCode`/`versionName` back from the built APK.
 - **Build and sign** — the APK is built and signed using keystore credentials supplied through protected repository secrets. Secrets are injected only at step scope, the keystore is materialized in the runner's temporary directory, and signing material is deleted afterwards. No secret or signing credential is stored in the repository.
 - **Verification** — the `verifyReleaseApk` task inspects the freshly built APK: application ID, version code/name, install permission, FileProvider configuration, structure, SHA-256, and the **production signing certificate** against a pinned public digest. A different certificate fails the release.
 - **Monotonic versioning** — the new `versionCode` must be greater than the previous published release's `versionCode`.
 - **Publish** — on a successful tag build, the GitHub Release is created with two assets: `app-release.apk` and `update-manifest.json`.
+- **Mandatory production updates** — every official tag-push release publishes `"mandatory": true` in `update-manifest.json`, so safety and data-loss updates cannot be postponed. The `mandatory` input only affects `workflow_dispatch` dry runs.
+- **Optional update push** — after publishing, the workflow sends a data-only FCM update notification when the FCM service-account secret is configured. Without it the release still publishes and the in-app Update Center still works.
 
 Manual `workflow_dispatch` runs execute the same validation pipeline as a dry run and never create a tag or publish a release.
+
+---
+
+## Release Stability
+
+Release builds are R8-optimized, so reflective entry points are protected explicitly in `app/src/main/keepRules/rules.keep`:
+
+- **Room database constructors** — Room creates each generated database implementation reflectively, so `-keep class * extends androidx.room.RoomDatabase { <init>(); }` keeps constructors such as WorkManager's `WorkDatabase_Impl`. v1.2.17 was missing this rule and crashed at launch inside `androidx.startup.InitializationProvider` with `NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> []`; v1.2.18 ships the rule.
+- **Firebase registrars** — Firebase discovers its `ComponentRegistrar` implementations reflectively, so `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }` keeps the Kotlin/Coroutines registrars for Messaging and Installations, removing the `Invalid component registrar` startup warnings.
+- **Optional services never block startup** — `MainActivity` wraps its startup FCM topic subscription and token retrieval in `runCatching`, so an unavailable Firebase configuration is logged and the app still starts. Push notifications remain a convenience; update correctness depends only on GitHub metadata.
+- **Regression guard** — `R8KeepRulesTest` asserts the Room keep rule stays in the build configuration, and `verifyReleaseApk` keeps checking application ID, version, install permission, FileProvider, SHA-256 and the production signing certificate before publication.
 
 ---
 

@@ -9,6 +9,7 @@ install.
 Automated signals to confirm first:
 
 - `.\gradlew.bat :app:testDebugUnitTest --tests "com.techvisiondz.app.core.update.*" --tests "com.techvisiondz.app.core.notification.NotificationPayloadTest"`
+- `.\gradlew.bat :app:testDebugUnitTest --tests "com.techvisiondz.app.core.R8KeepRulesTest"`
 - `.\gradlew.bat :buildSrc:test`
 - `.\gradlew.bat :app:compileDebugAndroidTestKotlin` (instrumentation compiles;
   run `connectedDebugAndroidTest` only when a device/emulator is attached)
@@ -126,6 +127,25 @@ correct RTL/LTR copy with no missing-string placeholders.
    `"minimumVersionCode": 6` and the CI validation rejects any other floor.
 3. Confirm the release workflow rejects a `versionCode` that is not greater than
    the previous published manifest.
+
+## L. Release startup after R8 shrinking (v1.2.18)
+
+1. Build and install the shrunk release (`assembleRelease`) on a device or
+   emulator, then launch it. It must reach the main screen; v1.2.17 crashed here
+   in `androidx.startup.InitializationProvider` with
+   `NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> []`.
+2. `adb logcat -b crash` must be empty and `adb logcat -d | grep -c
+   "FATAL EXCEPTION"` must stay `0`.
+3. Confirm `FirebaseInitProvider: FirebaseApp initialization successful` and
+   `WorkManager with default configuration` appear, and that `grep -c "Invalid
+   component registrar"` is `0`.
+4. In `app/build/outputs/mapping/release/usage.txt`, the
+   `androidx.work.impl.WorkDatabase_Impl:` block must not list a removed
+   `<init>()`; the Firebase Ktx registrar constructors must not be listed
+   either.
+5. Put the device in airplane mode and relaunch: startup must still succeed
+   (Firebase is optional), and the Update Center must report a normal
+   network/offline state rather than crashing.
 
 ## Do not do
 
