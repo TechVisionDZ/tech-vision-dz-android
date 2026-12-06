@@ -23,13 +23,13 @@ The official Android application for **TECH VISION DZ**, an Algerian technology 
 
 | Metric | Details |
 |---|---|
-| **Latest Stable Version** | `v1.2.19` |
-| **Version Code** | `30` |
+| **Latest Stable Version** | `v1.2.20` |
+| **Version Code** | `31` |
 | **Minimum Android Version** | Android 16 (API 36) |
 | **Compile SDK** | 37 |
 | **Target SDK** | 37 |
 | **Package Name** | `com.techvisiondz.app` |
-| **GitHub Release** | [View v1.2.19 Release](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/tag/v1.2.19) |
+| **GitHub Release** | [View v1.2.20 Release](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/tag/v1.2.20) |
 | **Official Website Download** | [techvisiondz.com/app](https://techvisiondz.com/app) |
 
 ---
@@ -157,9 +157,9 @@ There are two official download channels for the TECH VISION DZ Android app:
 1. **Official website** — [techvisiondz.com/app](https://techvisiondz.com/app)
 2. **GitHub Releases** — [github.com/TechVisionDZ/tech-vision-dz-android/releases](https://github.com/TechVisionDZ/tech-vision-dz-android/releases)
 
-### Direct APK (v1.2.19)
+### Direct APK (v1.2.20)
 
-- [Download `app-release.apk` for v1.2.19 (Version Code 30)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/download/v1.2.19/app-release.apk)
+- [Download `app-release.apk` for v1.2.20 (Version Code 31)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/download/v1.2.20/app-release.apk)
 
 Production APKs are signed with the project's production signing key and verified through the existing GitHub Actions release workflow before publication. The workflow also publishes an `update-manifest.json` asset that the in-app updater uses to validate version, download URL, and APK SHA-256.
 
