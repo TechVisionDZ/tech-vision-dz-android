@@ -3,9 +3,19 @@
 [![GitHub Release](https://img.shields.io/github/v/release/TechVisionDZ/tech-vision-dz-android?include_prereleases&style=flat-square)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/latest)
 [![Min Android](https://img.shields.io/badge/Min%20SDK-26%20%28Android%208.0%29-blue?style=flat-square)](https://developer.android.com/about/versions/oreo)
 [![Target SDK](https://img.shields.io/badge/Target%20SDK-37-success?style=flat-square)](https://developer.android.com/)
-[![License](https://img.shields.io/badge/License-MIT-orange?style=flat-square)](LICENSE)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red?style=flat-square)](LICENSE)
+[![Copyright](https://img.shields.io/badge/Copyright-%C2%A9%202026%20TECH%20VISION%20DZ-blue?style=flat-square)](COPYRIGHT.md)
 
 The official Android application for **TECH VISION DZ**, an Algerian technology platform covering the latest in tech news, AI, smartphones, software, and digital trends.
+
+---
+
+## Ownership & Licensing
+
+- **Copyright:** © 2026 TECH VISION DZ. All Rights Reserved.
+- **Owner:** Younes Meliani
+- **Licensing Model:** Proprietary. The application source code, UI/UX design systems, and original documentation are proprietary to TECH VISION DZ. Unauthorized copying, modification, distribution, or commercial use is strictly prohibited.
+- **Third-Party Components:** Third-party libraries, frameworks, SDKs, and services (including Kotlin, Compose, Supabase, Ktor, Coil, and Firebase) remain the property of their respective copyright holders and are governed by their respective open-source licenses.
 
 ---
 

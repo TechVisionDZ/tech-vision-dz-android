@@ -1,0 +1,16 @@
+Copyright © 2026 TECH VISION DZ. All Rights Reserved.
+Owned by Younes Meliani.
+
+PROPRIETARY & CONFIDENTIAL
+
+1. Proprietary Ownership
+   The source code, application assets, user interface designs, and documentation comprising the TECH VISION DZ Android application are the proprietary property of TECH VISION DZ, owned by Younes Meliani. All rights are reserved.
+
+2. Restrictions
+   No part of this software, source code, or associated documentation may be copied, modified, distributed, sublicensed, republished, displayed, broadcast, or commercially exploited in any form or by any means without prior express written authorization from TECH VISION DZ and Younes Meliani.
+
+3. Third-Party Components & Licenses
+   Third-party libraries, frameworks, SDKs, services, and open-source components utilized within this project (including but not limited to Kotlin, Jetpack Compose, Supabase Kotlin SDK, Ktor, Coil, and Firebase) remain the property of their respective copyright holders and are licensed under their respective terms (such as Apache 2.0 or MIT). Nothing in this license supersedes or diminishes the rights and obligations defined by those respective third-party licenses.
+
+4. Disclaimer
+   THIS SOFTWARE IS PROVIDED BY TECH VISION DZ "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL TECH VISION DZ OR YOUNES MELIANI BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES.
