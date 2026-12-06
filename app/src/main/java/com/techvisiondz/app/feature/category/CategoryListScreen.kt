@@ -1,7 +1,7 @@
 package com.techvisiondz.app.feature.category
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -82,14 +82,14 @@ private fun CategoryGrid(categories: List<Category>, onCategoryClick: (String) -
 
 @Composable
 private fun CategoryCard(category: Category, onClick: () -> Unit) {
-    FluentSurface(
+    HarmonySurface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxSize()
             .testTag("category_item_${category.slug}"),
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = FluentTheme.colors.surface,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        color = HarmonyTheme.colors.surface,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
         elevation = TechVisionElevation.Flat,
     ) {
         Row(
@@ -100,26 +100,26 @@ private fun CategoryCard(category: Category, onClick: () -> Unit) {
                 modifier = Modifier
                     .size(width = 4.dp, height = 48.dp)
                     .background(
-                        brush = FluentTheme.colors.brandGradient(),
+                        brush = HarmonyTheme.colors.brandGradient(),
                         shape = RoundedCornerShape(TechVisionRadii.Sm),
                     ),
             )
             Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
             Column {
-                FluentText(
+                HarmonyText(
                     text = category.name,
-                    style = FluentTheme.typography.titleMedium,
+                    style = HarmonyTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = FluentTheme.colors.onSurface,
+                    color = HarmonyTheme.colors.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 category.description?.takeIf { it.isNotBlank() }?.let { description ->
                     Spacer(modifier = Modifier.height(4.dp))
-                    FluentText(
+                    HarmonyText(
                         text = description,
-                        style = FluentTheme.typography.bodySmall,
-                        color = FluentTheme.colors.onSurfaceVariant,
+                        style = HarmonyTheme.typography.bodySmall,
+                        color = HarmonyTheme.colors.onSurfaceVariant,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )

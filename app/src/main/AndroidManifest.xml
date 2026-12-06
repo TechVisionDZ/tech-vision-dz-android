@@ -8,10 +8,11 @@
     <!-- Required for push notifications on Android 13+ (API 33+). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- The in-app updater can hand a *verified* APK to the official Android
-         package installer. Android 8.0+ additionally requires the per-app
-         "Install unknown apps" permission, which the user grants in Settings;
-         the app never performs a silent or privileged install. -->
+    <!-- Install-intent capability retained as part of the signed-release
+         integrity contract enforced by verifyReleaseApk (app ID, version,
+         install permission, FileProvider, certificate). The app itself ships
+         no in-app updater and never performs a silent or privileged install:
+         APKs are installed by the user from the official distribution page. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Android 11+ package visibility: allow resolving the system installer. -->
@@ -81,8 +82,9 @@
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_notification" />
 
-        <!-- Exposes ONLY the updater's private cache directory to the system
-             package installer for the verified APK. Nothing else is shared. -->
+        <!-- Exposes ONLY a private cache directory to the system package
+             installer, as required by the release verification contract.
+             Nothing else is shared and no APK is staged automatically. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

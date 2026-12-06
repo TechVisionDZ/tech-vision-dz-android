@@ -26,12 +26,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.app.R
-import com.techvisiondz.app.core.ui.fluent2.FluentButton
-import com.techvisiondz.app.core.ui.fluent2.FluentIcon
-import com.techvisiondz.app.core.ui.fluent2.FluentProgressIndicator
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
-import com.techvisiondz.app.core.ui.fluent2.FluentTokens
+import com.techvisiondz.app.core.ui.harmony.HarmonyButton
+import com.techvisiondz.app.core.ui.harmony.HarmonyIcon
+import com.techvisiondz.app.core.ui.harmony.HarmonyProgressIndicator
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyTokens
 import com.techvisiondz.app.ui.theme.TechVisionDzTheme
 
 /** Branded loading state: animated spinner + loading label. */
@@ -42,14 +42,14 @@ fun LoadingState(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        FluentProgressIndicator(
+        HarmonyProgressIndicator(
             modifier = Modifier.size(40.dp),
-            color = FluentTheme.colors.primary,
+            color = HarmonyTheme.colors.primary,
         )
-        Spacer(modifier = Modifier.height(FluentTokens.Spacing.LG))
+        Spacer(modifier = Modifier.height(HarmonyTokens.Spacing.LG))
         BasicText(
             text = stringResource(R.string.loading),
-            style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onSurfaceVariant),
+            style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onSurfaceVariant),
         )
     }
 }
@@ -62,26 +62,26 @@ fun ErrorState(
     onRetry: (() -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().padding(FluentTokens.Spacing.XL),
+        modifier = modifier.fillMaxSize().padding(HarmonyTokens.Spacing.XL),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         StateGlyph(
             icon = Icons.Filled.Warning,
-            tint = FluentTheme.colors.error,
-            containerColor = FluentTheme.colors.errorContainer,
+            tint = HarmonyTheme.colors.error,
+            containerColor = HarmonyTheme.colors.errorContainer,
         )
-        Spacer(modifier = Modifier.height(FluentTokens.Spacing.LG))
+        Spacer(modifier = Modifier.height(HarmonyTokens.Spacing.LG))
         BasicText(
             text = message,
-            style = FluentTheme.typography.bodyMedium.copy(
-                color = FluentTheme.colors.onSurfaceVariant,
+            style = HarmonyTheme.typography.bodyMedium.copy(
+                color = HarmonyTheme.colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             ),
         )
         onRetry?.let { retry ->
             Spacer(modifier = Modifier.height(20.dp))
-            FluentButton(text = stringResource(R.string.retry), onClick = retry)
+            HarmonyButton(text = stringResource(R.string.retry), onClick = retry)
         }
     }
 }
@@ -100,7 +100,7 @@ fun EmptyState(
             message = message,
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
-                .padding(FluentTokens.Spacing.XL),
+                .padding(HarmonyTokens.Spacing.XL),
         )
     }
 }
@@ -131,18 +131,18 @@ fun LoadMoreFooter(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(vertical = FluentTokens.Spacing.LG),
+                .padding(vertical = HarmonyTokens.Spacing.LG),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             BasicText(
                 text = error.ifBlank { stringResource(R.string.load_more_error) },
-                style = FluentTheme.typography.bodyMedium.copy(
-                    color = FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.bodyMedium.copy(
+                    color = HarmonyTheme.colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 ),
             )
-            Spacer(modifier = Modifier.height(FluentTokens.Spacing.MD))
-            FluentButton(
+            Spacer(modifier = Modifier.height(HarmonyTokens.Spacing.MD))
+            HarmonyButton(
                 text = stringResource(R.string.retry),
                 onClick = onRetry,
                 modifier = Modifier.testTag("load_more_retry"),
@@ -152,19 +152,19 @@ fun LoadMoreFooter(
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(vertical = FluentTokens.Spacing.LG),
+                .padding(vertical = HarmonyTokens.Spacing.LG),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FluentProgressIndicator(
+            HarmonyProgressIndicator(
                 modifier = Modifier.size(20.dp),
-                color = FluentTheme.colors.primary,
+                color = HarmonyTheme.colors.primary,
                 strokeWidth = 2.dp,
             )
-            Spacer(modifier = Modifier.width(FluentTokens.Spacing.MD))
+            Spacer(modifier = Modifier.width(HarmonyTokens.Spacing.MD))
             BasicText(
                 text = stringResource(R.string.load_more),
-                style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onSurfaceVariant),
+                style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onSurfaceVariant),
             )
         }
     }
@@ -172,13 +172,13 @@ fun LoadMoreFooter(
 
 @Composable
 private fun StateGlyph(icon: ImageVector, tint: Color, containerColor: Color) {
-    FluentSurface(
-        shape = FluentTheme.shapes.large,
+    HarmonySurface(
+        shape = HarmonyTheme.shapes.large,
         color = containerColor,
         modifier = Modifier.size(64.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            FluentIcon(
+            HarmonyIcon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = tint,

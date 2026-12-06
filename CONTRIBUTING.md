@@ -9,7 +9,7 @@ Thank you for your interest in the TECH VISION DZ Android application. Because t
 3. **Coding Standards:**
    - Follow idiomatic Kotlin (`2.2.10+`) and Jetpack Compose conventions consistent with the existing codebase.
    - Maintain the established MVVM architecture, repository patterns, and unidirectional data flow.
-   - Adhere to the project's custom Fluent 2-inspired design system (`core/ui/fluent2`) rather than introducing competing Material 3 components unless authorized.
+   - Adhere to the project's custom Harmony-inspired design system (`core/ui/fluent2`) rather than introducing competing Material 3 components unless authorized.
 4. **Security & Privacy:**
    - **Never commit secrets**, API keys, Supabase credentials, signing keystores, or private configuration files (`local.properties`, `keystore.properties`).
    - Respect Android runtime permission best practices, data extraction rules, and network security policies.

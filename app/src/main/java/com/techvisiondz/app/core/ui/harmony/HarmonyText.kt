@@ -1,4 +1,4 @@
-package com.techvisiondz.app.core.ui.fluent2
+package com.techvisiondz.app.core.ui.harmony
 
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -12,26 +12,26 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 
 /**
- * Fluent 2 text primitive.
+ * Harmony text primitive.
  *
- * Draws through [BasicText] (Compose Foundation only) with the active Fluent
+ * Draws through [BasicText] (Compose Foundation only) with the active Harmony
  * type ramp as the default style. The parameter surface stays small so screens
- * describe intent (`style = FluentTheme.typography.bodyMedium`) and never reach
+ * describe intent (`style = HarmonyTheme.typography.bodyMedium`) and never reach
  * for a Material text implementation.
  */
 @Composable
-fun FluentText(
+fun HarmonyText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
-    style: TextStyle = FluentTheme.typography.bodyMedium,
+    style: TextStyle = HarmonyTheme.typography.bodyMedium,
     fontSize: TextUnit? = null,
     fontWeight: FontWeight? = null,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
-    FluentTextInternal(
+    HarmonyTextInternal(
         text = AnnotatedString(text),
         modifier = modifier,
         color = color,
@@ -45,18 +45,18 @@ fun FluentText(
 }
 
 @Composable
-fun FluentText(
+fun HarmonyText(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
-    style: TextStyle = FluentTheme.typography.bodyMedium,
+    style: TextStyle = HarmonyTheme.typography.bodyMedium,
     fontSize: TextUnit? = null,
     fontWeight: FontWeight? = null,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
-    FluentTextInternal(
+    HarmonyTextInternal(
         text = text,
         modifier = modifier,
         color = color,
@@ -70,7 +70,7 @@ fun FluentText(
 }
 
 @Composable
-private fun FluentTextInternal(
+private fun HarmonyTextInternal(
     text: AnnotatedString,
     modifier: Modifier,
     color: Color,

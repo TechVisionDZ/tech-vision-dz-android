@@ -1,13 +1,13 @@
 package com.techvisiondz.app.feature.article
-import com.techvisiondz.app.core.ui.fluent2.FluentDivider
-import com.techvisiondz.app.core.ui.fluent2.FluentIcon
-import com.techvisiondz.app.core.ui.fluent2.FluentIconButton
-import com.techvisiondz.app.core.ui.fluent2.FluentProgressIndicator
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyDivider
+import com.techvisiondz.app.core.ui.harmony.HarmonyIcon
+import com.techvisiondz.app.core.ui.harmony.HarmonyIconButton
+import com.techvisiondz.app.core.ui.harmony.HarmonyProgressIndicator
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHost
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHostState
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -37,7 +37,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.graphics.Color
-import com.techvisiondz.app.core.ui.fluent2.FluentTopBar
+import com.techvisiondz.app.core.ui.harmony.HarmonyTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -143,7 +143,7 @@ fun ArticleDetailScreen(
     val relatedState by viewModel.relatedArticles.collectAsState()
     val isSwitchingLanguage by viewModel.isSwitchingLanguage.collectAsState()
     val languageSwitchError by viewModel.languageSwitchError.collectAsState()
-    val snackbarHostState = remember { FluentSnackbarHostState() }
+    val snackbarHostState = remember { HarmonySnackbarHostState() }
     val downloadFailureMessage = stringResource(R.string.software_download_error)
     val videoFailureMessage = stringResource(R.string.article_video_error)
     val unavailableLanguageMessage = stringResource(R.string.article_language_unavailable)
@@ -170,26 +170,26 @@ fun ArticleDetailScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(FluentTheme.colors.background),
+            .background(HarmonyTheme.colors.background),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.height(statusBarPadding))
             Column {
-                FluentTopBar(
+                HarmonyTopBar(
                     title = (uiState as? UiState.Success)?.data?.title
                         ?: stringResource(R.string.app_name),
                     navigationIcon = {
-                        FluentSurface(
+                        HarmonySurface(
                             onClick = onBack,
-                            shape = FluentTheme.shapes.full,
+                            shape = HarmonyTheme.shapes.full,
                             color = Color.Transparent,
                             modifier = Modifier.size(36.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                FluentIcon(
+                                HarmonyIcon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.back),
-                                    tint = FluentTheme.colors.primary,
+                                    tint = HarmonyTheme.colors.primary,
                                     modifier = Modifier.size(20.dp),
                                 )
                             }
@@ -211,17 +211,17 @@ fun ArticleDetailScreen(
                                 )
                             }
                             if (onShareArticle != null) {
-                                FluentSurface(
+                                HarmonySurface(
                                     onClick = { onShareArticle(state.data) },
-                                    shape = FluentTheme.shapes.full,
+                                    shape = HarmonyTheme.shapes.full,
                                     color = Color.Transparent,
                                     modifier = Modifier.size(36.dp),
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        FluentIcon(
+                                        HarmonyIcon(
                                             imageVector = Icons.Filled.Share,
                                             contentDescription = stringResource(R.string.share_article),
-                                            tint = FluentTheme.colors.primary,
+                                            tint = HarmonyTheme.colors.primary,
                                             modifier = Modifier.size(20.dp),
                                         )
                                     }
@@ -230,7 +230,7 @@ fun ArticleDetailScreen(
                         }
                     },
                 )
-                FluentDivider()
+                HarmonyDivider()
             }
             Box(
                 modifier = Modifier
@@ -268,7 +268,7 @@ fun ArticleDetailScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navBarPadding),
         ) {
-            FluentSnackbarHost(snackbarHostState)
+            HarmonySnackbarHost(snackbarHostState)
         }
     }
 }
@@ -281,25 +281,25 @@ private fun VideoPreviewCard(
     val url = video.url?.trim().orEmpty()
     if (!VideoUrlPolicy.isSafe(url)) return
 
-    FluentSurface(
+    HarmonySurface(
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = FluentTheme.colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        color = HarmonyTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(TechVisionSpacing.Lg),
             verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Sm),
         ) {
-            FluentText(
+            HarmonyText(
                 text = stringResource(R.string.article_video),
-                style = FluentTheme.typography.titleMedium,
+                style = HarmonyTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = FluentTheme.colors.onSurface,
+                color = HarmonyTheme.colors.onSurface,
             )
-            FluentText(
+            HarmonyText(
                 text = url,
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.bodyMedium,
+                color = HarmonyTheme.colors.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -324,20 +324,20 @@ private fun RelatedArticlesSection(
         }
         is UiState.Error -> {
             Spacer(modifier = Modifier.size(TechVisionSpacing.Md))
-            FluentText(
+            HarmonyText(
                 text = state.message.ifBlank { stringResource(R.string.related_articles_error) },
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.bodyMedium,
+                color = HarmonyTheme.colors.onSurfaceVariant,
             )
         }
         is UiState.Success -> {
             if (state.data.isEmpty()) return
             Spacer(modifier = Modifier.size(TechVisionSpacing.Md))
-            FluentText(
+            HarmonyText(
                 text = stringResource(R.string.related_articles_title),
-                style = FluentTheme.typography.titleMedium,
+                style = HarmonyTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = FluentTheme.colors.onSurface,
+                color = HarmonyTheme.colors.onSurface,
             )
             Spacer(modifier = Modifier.size(TechVisionSpacing.Sm))
             state.data.forEach { related ->
@@ -365,7 +365,7 @@ private fun RelatedArticlesSection(
  */
 @Composable
 private fun rememberExternalUrlLauncher(
-    snackbarHostState: FluentSnackbarHostState,
+    snackbarHostState: HarmonySnackbarHostState,
     failureMessage: String,
 ): (String) -> Unit {
     val uriHandler = LocalUriHandler.current
@@ -385,25 +385,25 @@ private fun BookmarkAction(
     saveState: ArticleSaveUiState,
     onToggleSave: () -> Unit,
 ) {
-    FluentIconButton(
+    HarmonyIconButton(
         onClick = onToggleSave,
         enabled = !saveState.isSaving,
         modifier = Modifier.testTag("article_bookmark"),
     ) {
         if (saveState.isSaving) {
-            FluentProgressIndicator(
+            HarmonyProgressIndicator(
                 modifier = Modifier.size(22.dp),
                 strokeWidth = 2.dp,
-                color = FluentTheme.colors.primary,
+                color = HarmonyTheme.colors.primary,
             )
         } else {
-            FluentIcon(
+            HarmonyIcon(
                 imageVector = if (saveState.saved) TechVisionIcons.Bookmark else TechVisionIcons.BookmarkBorder,
                 contentDescription = stringResource(
                     if (saveState.saved) R.string.saved_article_remove else R.string.saved_article_save,
                 ),
-                tint = if (saveState.saved) FluentTheme.colors.primary
-                else FluentTheme.colors.onBackground,
+                tint = if (saveState.saved) HarmonyTheme.colors.primary
+                else HarmonyTheme.colors.onBackground,
             )
         }
     }
@@ -427,10 +427,10 @@ private fun SoftwareDownloadCard(
         DownloadUrlPolicy.normalize(software.fileUrl),
     ).distinct()
 
-    FluentSurface(
+    HarmonySurface(
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = FluentTheme.colors.surface,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        color = HarmonyTheme.colors.surface,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(TechVisionSpacing.Lg),
@@ -441,20 +441,20 @@ private fun SoftwareDownloadCard(
                     modifier = Modifier
                         .size(width = 4.dp, height = 40.dp)
                         .clip(RoundedCornerShape(TechVisionRadii.Sm))
-                        .background(brush = FluentTheme.colors.brandGradient()),
+                        .background(brush = HarmonyTheme.colors.brandGradient()),
                 )
                 Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    FluentText(
+                    HarmonyText(
                         text = stringResource(R.string.article_software, name),
-                        style = FluentTheme.typography.titleMedium,
-                        color = FluentTheme.colors.onSurface,
+                        style = HarmonyTheme.typography.titleMedium,
+                        color = HarmonyTheme.colors.onSurface,
                     )
                     software.version?.takeIf { it.isNotBlank() }?.let { version ->
-                        FluentText(
+                        HarmonyText(
                             text = stringResource(R.string.software_version, version.trim()),
-                            style = FluentTheme.typography.bodyMedium,
-                            color = FluentTheme.colors.onSurfaceVariant,
+                            style = HarmonyTheme.typography.bodyMedium,
+                            color = HarmonyTheme.colors.onSurfaceVariant,
                         )
                     }
                 }
@@ -466,10 +466,10 @@ private fun SoftwareDownloadCard(
             // authentication, so the card never presents an auth prompt — the
             // download behaves exactly like reading the article (public).
             if (targets.isEmpty()) {
-                FluentText(
+                HarmonyText(
                     text = stringResource(R.string.software_unavailable),
-                    style = FluentTheme.typography.bodyMedium,
-                    color = FluentTheme.colors.onSurfaceVariant,
+                    style = HarmonyTheme.typography.bodyMedium,
+                    color = HarmonyTheme.colors.onSurfaceVariant,
                 )
             } else {
                 targets.forEachIndexed { index, url ->
@@ -481,10 +481,10 @@ private fun SoftwareDownloadCard(
                                 .fillMaxWidth()
                                 .testTag("software_download"),
                         )
-                        FluentText(
+                        HarmonyText(
                             text = stringResource(R.string.software_opens_external),
-                            style = FluentTheme.typography.bodySmall,
-                            color = FluentTheme.colors.onSurfaceVariant,
+                            style = HarmonyTheme.typography.bodySmall,
+                            color = HarmonyTheme.colors.onSurfaceVariant,
                         )
                     } else {
                         // A direct/storage download target alongside the external
@@ -517,7 +517,7 @@ private fun ArticleDetailContent(
     onOpenDownload: (String) -> Unit,
     onOpenVideo: (String) -> Unit,
 ) {
-    val placeholderColor = FluentTheme.colors.surfaceContainerHighest
+    val placeholderColor = HarmonyTheme.colors.surfaceContainerHighest
 
     // Text direction follows the article's own content language, not the app's
     // UI language: an English article read by an Arabic-locale user must still
@@ -546,15 +546,15 @@ private fun ArticleDetailContent(
             verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Sm),
         ) {
             if (saveError != null) {
-                FluentSurface(
+                HarmonySurface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = FluentTheme.shapes.medium,
-                    color = FluentTheme.colors.errorContainer,
+                    shape = HarmonyTheme.shapes.medium,
+                    color = HarmonyTheme.colors.errorContainer,
                 ) {
-                    FluentText(
+                    HarmonyText(
                         text = stringResource(saveError.messageRes),
-                        color = FluentTheme.colors.onErrorContainer,
-                        style = FluentTheme.typography.bodyMedium,
+                        color = HarmonyTheme.colors.onErrorContainer,
+                        style = HarmonyTheme.typography.bodyMedium,
                         modifier = Modifier.padding(TechVisionSpacing.Md),
                     )
                 }
@@ -576,11 +576,11 @@ private fun ArticleDetailContent(
 
             visibleCategory?.name?.takeIf { it.isNotBlank() }?.let { CategoryChip(label = it) }
 
-            FluentText(
+            HarmonyText(
                 text = article.title,
-                style = FluentTheme.typography.displaySmall,
+                style = HarmonyTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = FluentTheme.colors.onBackground,
+                color = HarmonyTheme.colors.onBackground,
             )
 
             // Only rendered when a second version actually exists, so the common
@@ -615,17 +615,17 @@ private fun ArticleDetailContent(
                             Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            FluentText(
+                            HarmonyText(
                                 text = author.name,
-                                style = FluentTheme.typography.titleMedium,
+                                style = HarmonyTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = FluentTheme.colors.onBackground,
+                                color = HarmonyTheme.colors.onBackground,
                             )
                             bio?.let { text ->
-                                FluentText(
+                                HarmonyText(
                                     text = text,
-                                    style = FluentTheme.typography.bodyMedium,
-                                    color = FluentTheme.colors.onSurfaceVariant,
+                                    style = HarmonyTheme.typography.bodyMedium,
+                                    color = HarmonyTheme.colors.onSurfaceVariant,
                                 )
                             }
                         }
@@ -639,15 +639,15 @@ private fun ArticleDetailContent(
                 visibleCategory?.name?.takeIf { it.isNotBlank() }?.let(::add)
             }.joinToString(" · ")
             if (meta.isNotBlank()) {
-                FluentSurface(
+                HarmonySurface(
                     shape = RoundedCornerShape(TechVisionRadii.Md),
-                    color = FluentTheme.colors.surfaceContainerLow,
-                    border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+                    color = HarmonyTheme.colors.surfaceContainerLow,
+                    border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
                 ) {
-                    FluentText(
+                    HarmonyText(
                         text = meta,
-                        style = FluentTheme.typography.bodyMedium,
-                        color = FluentTheme.colors.onSurfaceVariant,
+                        style = HarmonyTheme.typography.bodyMedium,
+                        color = HarmonyTheme.colors.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg, vertical = TechVisionSpacing.Md),
                     )
                 }
@@ -659,35 +659,35 @@ private fun ArticleDetailContent(
                 }
             }.joinToString(" · ")
             if (details.isNotBlank()) {
-                FluentText(
+                HarmonyText(
                     text = details,
-                    style = FluentTheme.typography.bodyMedium,
-                    color = FluentTheme.colors.onSurfaceVariant,
+                    style = HarmonyTheme.typography.bodyMedium,
+                    color = HarmonyTheme.colors.onSurfaceVariant,
                 )
             }
 
             article.excerpt?.takeIf { it.isNotBlank() }?.let { excerpt ->
                 Spacer(modifier = Modifier.size(TechVisionSpacing.Sm))
-                FluentText(
+                HarmonyText(
                     text = excerpt,
-                    style = FluentTheme.typography.bodyLarge,
-                    color = FluentTheme.colors.onSurfaceVariant,
+                    style = HarmonyTheme.typography.bodyLarge,
+                    color = HarmonyTheme.colors.onSurfaceVariant,
                 )
             }
 
             val bodySpanned = htmlBodySpanned(article.body)
             if (bodySpanned != null && bodySpanned.isNotBlank()) {
                 Spacer(modifier = Modifier.size(TechVisionSpacing.Sm))
-                FluentText(
+                HarmonyText(
                     text = spannedToAnnotatedString(
                         spanned = bodySpanned,
-                        linkColor = FluentTheme.colors.primary,
+                        linkColor = HarmonyTheme.colors.primary,
                     ),
-                    style = FluentTheme.typography.bodyLarge.copy(
+                    style = HarmonyTheme.typography.bodyLarge.copy(
                         fontSize = 17.sp,
                         lineHeight = 32.sp,
                     ),
-                    color = FluentTheme.colors.onBackground,
+                    color = HarmonyTheme.colors.onBackground,
                 )
             }
 
@@ -703,16 +703,16 @@ private fun ArticleDetailContent(
                     verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Sm),
                 ) {
                     article.tags.forEach { tag ->
-                        FluentSurface(
+                        HarmonySurface(
                             onClick = if (onTagClick != null) { { onTagClick.invoke(tag.slug) } } else null,
                             shape = TechVisionRadii.Full,
-                            color = FluentTheme.colors.surfaceContainerLow,
-                            border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+                            color = HarmonyTheme.colors.surfaceContainerLow,
+                            border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
                         ) {
-                            FluentText(
+                            HarmonyText(
                                 text = tag.label,
-                                style = FluentTheme.typography.labelMedium,
-                                color = FluentTheme.colors.onSurfaceVariant,
+                                style = HarmonyTheme.typography.labelMedium,
+                                color = HarmonyTheme.colors.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = TechVisionSpacing.Md, vertical = 6.dp),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -771,27 +771,27 @@ private fun ArticleLanguageSelector(
         versions.forEach { version ->
             val selected = version.languageCode == article.languageCode
             val label = stringResource(version.labelRes())
-            FluentSurface(
+            HarmonySurface(
                 onClick = if (!selected && !isSwitching) { { onSelect(version.languageCode) } } else null,
                 shape = TechVisionRadii.Full,
                 color = if (selected) {
-                    FluentTheme.colors.primaryContainer
+                    HarmonyTheme.colors.primaryContainer
                 } else {
-                    FluentTheme.colors.surfaceContainerLow
+                    HarmonyTheme.colors.surfaceContainerLow
                 },
-                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+                border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
                 modifier = Modifier
                     .alpha(if (isSwitching && !selected) 0.5f else 1f)
                     .testTag(version.testTag()),
             ) {
-                FluentText(
+                HarmonyText(
                     text = label,
-                    style = FluentTheme.typography.labelMedium,
+                    style = HarmonyTheme.typography.labelMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                     color = if (selected) {
-                        FluentTheme.colors.primary
+                        HarmonyTheme.colors.primary
                     } else {
-                        FluentTheme.colors.onSurfaceVariant
+                        HarmonyTheme.colors.onSurfaceVariant
                     },
                     modifier = Modifier.padding(horizontal = TechVisionSpacing.Md, vertical = 6.dp),
                     maxLines = 1,

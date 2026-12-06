@@ -1,7 +1,7 @@
 package com.techvisiondz.app.feature.author
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
@@ -81,15 +81,15 @@ private fun AuthorList(authors: List<Author>, onAuthorClick: (String) -> Unit) {
 
 @Composable
 private fun AuthorCard(author: Author, onClick: () -> Unit) {
-    FluentSurface(
+    HarmonySurface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = TechVisionSpacing.Lg, vertical = 5.dp)
             .testTag("author_item_${author.slug}"),
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        color = FluentTheme.colors.surface,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        color = HarmonyTheme.colors.surface,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
         elevation = TechVisionElevation.Flat,
     ) {
         Row(modifier = Modifier.padding(TechVisionSpacing.Md)) {
@@ -103,26 +103,26 @@ private fun AuthorCard(author: Author, onClick: () -> Unit) {
                         .padding(2.dp)
                         .clip(CircleShape),
                     contentScale = ContentScale.Crop,
-                    placeholder = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
-                    error = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
+                    placeholder = ColorPainter(HarmonyTheme.colors.surfaceContainerHighest),
+                    error = ColorPainter(HarmonyTheme.colors.surfaceContainerHighest),
                 )
                 Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
             }
             Column(modifier = Modifier.weight(1f)) {
-                FluentText(
+                HarmonyText(
                     text = author.name,
-                    style = FluentTheme.typography.titleMedium,
+                    style = HarmonyTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = FluentTheme.colors.onSurface,
+                    color = HarmonyTheme.colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 author.bio?.takeIf { it.isNotBlank() }?.let { bio ->
                     Spacer(modifier = Modifier.height(4.dp))
-                    FluentText(
+                    HarmonyText(
                         text = bio,
-                        style = FluentTheme.typography.bodyMedium,
-                        color = FluentTheme.colors.onSurfaceVariant,
+                        style = HarmonyTheme.typography.bodyMedium,
+                        color = HarmonyTheme.colors.onSurfaceVariant,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )

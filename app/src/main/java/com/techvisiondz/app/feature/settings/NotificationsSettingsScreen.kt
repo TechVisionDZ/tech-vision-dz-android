@@ -1,13 +1,13 @@
 package com.techvisiondz.app.feature.settings
-import com.techvisiondz.app.core.ui.fluent2.FluentButton
-import com.techvisiondz.app.core.ui.fluent2.FluentDivider
-import com.techvisiondz.app.core.ui.fluent2.FluentIcon
-import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedButton
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyButton
+import com.techvisiondz.app.core.ui.harmony.HarmonyDivider
+import com.techvisiondz.app.core.ui.harmony.HarmonyIcon
+import com.techvisiondz.app.core.ui.harmony.HarmonyOutlinedButton
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHost
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHostState
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import android.Manifest
 import android.os.Build
@@ -30,7 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
-import com.techvisiondz.app.core.ui.fluent2.FluentSwitch
+import com.techvisiondz.app.core.ui.harmony.HarmonySwitch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -66,7 +66,7 @@ fun NotificationsSettingsScreen(
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsState()
-    val snackbarHostState = remember { FluentSnackbarHostState() }
+    val snackbarHostState = remember { HarmonySnackbarHostState() }
     val scope = rememberCoroutineScope()
     val settingsErrorMessage = stringResource(R.string.notifications_settings_unavailable)
     val permissionGrantedMessage = stringResource(R.string.notifications_permission_granted_snackbar)
@@ -125,7 +125,7 @@ fun NotificationsSettingsScreen(
     BackTopBarScreen(
         title = stringResource(R.string.notifications_title),
         onBack = onBack,
-        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { HarmonySnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -137,55 +137,55 @@ fun NotificationsSettingsScreen(
                 .testTag("notifications_content"),
             verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Lg),
         ) {
-            FluentText(
+            HarmonyText(
                 text = stringResource(R.string.notifications_intro),
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurface,
+                style = HarmonyTheme.typography.bodyMedium,
+                color = HarmonyTheme.colors.onSurface,
             )
 
             // Permission status card
-            FluentSurface(
+            HarmonySurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = FluentTheme.shapes.medium,
+                shape = HarmonyTheme.shapes.medium,
                 color = if (notificationsAllowed) {
-                    FluentTheme.colors.surfaceContainerLow
+                    HarmonyTheme.colors.surfaceContainerLow
                 } else {
-                    FluentTheme.colors.errorContainer.copy(alpha = 0.3f)
+                    HarmonyTheme.colors.errorContainer.copy(alpha = 0.3f)
                 },
                 border = BorderStroke(
                     1.dp,
-                    if (notificationsAllowed) FluentTheme.colors.outlineVariant else FluentTheme.colors.error,
+                    if (notificationsAllowed) HarmonyTheme.colors.outlineVariant else HarmonyTheme.colors.error,
                 ),
             ) {
                 Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        FluentIcon(
+                        HarmonyIcon(
                             imageVector = if (notificationsAllowed) Icons.Filled.CheckCircle else Icons.Filled.Info,
                             contentDescription = null,
-                            tint = if (notificationsAllowed) FluentTheme.colors.primary else FluentTheme.colors.error,
+                            tint = if (notificationsAllowed) HarmonyTheme.colors.primary else HarmonyTheme.colors.error,
                         )
                         Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
-                        FluentText(
+                        HarmonyText(
                             text = if (notificationsAllowed) {
                                 stringResource(R.string.notifications_permission_granted)
                             } else {
                                 stringResource(R.string.notifications_permission_denied)
                             },
-                            style = FluentTheme.typography.titleSmall,
+                            style = HarmonyTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = FluentTheme.colors.onSurface,
+                            color = HarmonyTheme.colors.onSurface,
                         )
                     }
 
                     if (!notificationsAllowed) {
                         Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
-                        FluentText(
+                        HarmonyText(
                             text = stringResource(R.string.notifications_permission_rationale),
-                            style = FluentTheme.typography.bodyMedium,
-                            color = FluentTheme.colors.onSurfaceVariant,
+                            style = HarmonyTheme.typography.bodyMedium,
+                            color = HarmonyTheme.colors.onSurfaceVariant,
                         )
                         Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
-                        FluentButton(
+                        HarmonyButton(
                             text = if (canRequestPermission) {
                                 stringResource(R.string.notifications_request_permission_button)
                             } else {
@@ -207,11 +207,11 @@ fun NotificationsSettingsScreen(
             }
 
             // Master notification toggle
-            FluentSurface(
+            HarmonySurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = FluentTheme.shapes.medium,
-                color = FluentTheme.colors.surfaceContainerLow,
-                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+                shape = HarmonyTheme.shapes.medium,
+                color = HarmonyTheme.colors.surfaceContainerLow,
+                border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
             ) {
                 Row(
                     modifier = Modifier
@@ -221,20 +221,20 @@ fun NotificationsSettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        FluentText(
+                        HarmonyText(
                             text = stringResource(R.string.notifications_master_toggle),
-                            style = FluentTheme.typography.titleSmall,
+                            style = HarmonyTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = FluentTheme.colors.onSurface,
+                            color = HarmonyTheme.colors.onSurface,
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        FluentText(
+                        HarmonyText(
                             text = stringResource(R.string.notifications_master_toggle_desc),
-                            style = FluentTheme.typography.bodySmall,
-                            color = FluentTheme.colors.onSurfaceVariant,
+                            style = HarmonyTheme.typography.bodySmall,
+                            color = HarmonyTheme.colors.onSurfaceVariant,
                         )
                     }
-                    FluentSwitch(
+                    HarmonySwitch(
                         checked = state.notificationsEnabled,
                         onCheckedChange = viewModel::setNotificationsEnabled,
                         modifier = Modifier.testTag("notifications_master_switch"),
@@ -246,11 +246,11 @@ fun NotificationsSettingsScreen(
             if (state.notificationsEnabled) {
                 SectionHeader(title = stringResource(R.string.notifications_categories_header))
 
-                FluentSurface(
+                HarmonySurface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = FluentTheme.shapes.medium,
-                    color = FluentTheme.colors.surfaceContainerLow,
-                    border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+                    shape = HarmonyTheme.shapes.medium,
+                    color = HarmonyTheme.colors.surfaceContainerLow,
+                    border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
                 ) {
                     Column {
                         NotificationChannelRow(
@@ -260,7 +260,7 @@ fun NotificationsSettingsScreen(
                             onCheckedChange = viewModel::setNewsNotificationsEnabled,
                             testTag = "channel_news_switch",
                         )
-                        FluentDivider(thickness = 1.dp, color = FluentTheme.colors.outlineVariant)
+                        HarmonyDivider(thickness = 1.dp, color = HarmonyTheme.colors.outlineVariant)
                         NotificationChannelRow(
                             title = stringResource(R.string.notif_channel_announcements_name),
                             description = stringResource(R.string.notif_channel_announcements_desc),
@@ -268,7 +268,7 @@ fun NotificationsSettingsScreen(
                             onCheckedChange = viewModel::setAnnouncementsNotificationsEnabled,
                             testTag = "channel_announcements_switch",
                         )
-                        FluentDivider(thickness = 1.dp, color = FluentTheme.colors.outlineVariant)
+                        HarmonyDivider(thickness = 1.dp, color = HarmonyTheme.colors.outlineVariant)
                         NotificationChannelRow(
                             title = stringResource(R.string.notif_channel_alerts_name),
                             description = stringResource(R.string.notif_channel_alerts_desc),
@@ -281,44 +281,44 @@ fun NotificationsSettingsScreen(
             }
 
             // FCM Token Status Card
-            FluentSurface(
+            HarmonySurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = FluentTheme.shapes.medium,
-                color = FluentTheme.colors.surfaceContainerLow,
-                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+                shape = HarmonyTheme.shapes.medium,
+                color = HarmonyTheme.colors.surfaceContainerLow,
+                border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
             ) {
                 Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
-                    FluentText(
+                    HarmonyText(
                         text = stringResource(R.string.notifications_fcm_token_title),
-                        style = FluentTheme.typography.titleSmall,
+                        style = HarmonyTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = FluentTheme.colors.primary,
+                        color = HarmonyTheme.colors.primary,
                     )
                     Spacer(modifier = Modifier.height(TechVisionSpacing.Xs))
-                    FluentText(
+                    HarmonyText(
                         text = if (!state.fcmToken.isNullOrBlank()) {
                             stringResource(R.string.notifications_fcm_token_registered)
                         } else {
                             stringResource(R.string.notifications_fcm_token_pending)
                         },
-                        style = FluentTheme.typography.bodySmall,
-                        color = FluentTheme.colors.onSurfaceVariant,
+                        style = HarmonyTheme.typography.bodySmall,
+                        color = HarmonyTheme.colors.onSurfaceVariant,
                     )
                 }
             }
 
-            FluentOutlinedButton(
+            HarmonyOutlinedButton(
                 text = stringResource(R.string.notifications_open_system_settings),
                 onClick = openNotificationSettings,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("open_notification_settings_button"),
                 leadingIcon = {
-                    FluentIcon(
+                    HarmonyIcon(
                         imageVector = Icons.Filled.Notifications,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = FluentTheme.colors.primary,
+                        tint = HarmonyTheme.colors.primary,
                     )
                 },
             )
@@ -342,20 +342,20 @@ private fun NotificationChannelRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            FluentText(
+            HarmonyText(
                 text = title,
-                style = FluentTheme.typography.titleSmall,
+                style = HarmonyTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = FluentTheme.colors.onSurface,
+                color = HarmonyTheme.colors.onSurface,
             )
             Spacer(modifier = Modifier.height(2.dp))
-            FluentText(
+            HarmonyText(
                 text = description,
-                style = FluentTheme.typography.bodySmall,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.bodySmall,
+                color = HarmonyTheme.colors.onSurfaceVariant,
             )
         }
-        FluentSwitch(
+        HarmonySwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             modifier = Modifier.testTag(testTag),

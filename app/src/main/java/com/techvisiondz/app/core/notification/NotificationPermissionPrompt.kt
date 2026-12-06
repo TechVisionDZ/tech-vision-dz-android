@@ -1,6 +1,6 @@
 package com.techvisiondz.app.core.notification
-import com.techvisiondz.app.core.ui.fluent2.FluentAlertDialog
-import com.techvisiondz.app.core.ui.fluent2.FluentText
+import com.techvisiondz.app.core.ui.harmony.HarmonyAlertDialog
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
 
 import android.Manifest
 import android.os.Build
@@ -48,7 +48,7 @@ fun NotificationPermissionPrompt() {
     }
 
     if (showRationale) {
-        FluentAlertDialog(
+        HarmonyAlertDialog(
             title = stringResource(R.string.notifications_permission_rationale_title),
             message = stringResource(R.string.notifications_permission_rationale),
             onDismiss = {

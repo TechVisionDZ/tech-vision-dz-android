@@ -26,10 +26,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.app.R
-import com.techvisiondz.app.core.ui.fluent2.FluentButton
-import com.techvisiondz.app.core.ui.fluent2.FluentChip
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
-import com.techvisiondz.app.core.ui.fluent2.FluentTokens
+import com.techvisiondz.app.core.ui.harmony.HarmonyButton
+import com.techvisiondz.app.core.ui.harmony.HarmonyChip
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyTokens
 
 /**
  * Official TECH VISION DZ logo — the exact asset the website brand uses,
@@ -49,7 +49,7 @@ fun BrandMark(
     size: Dp = 36.dp,
     contentDescription: String? = null,
 ) {
-    val isDarkTheme = FluentTheme.colors.background.luminance() < 0.5f
+    val isDarkTheme = HarmonyTheme.colors.background.luminance() < 0.5f
     val logo = if (isDarkTheme) {
         painterResource(R.drawable.brand_logo_dark)
     } else {
@@ -70,7 +70,7 @@ fun TechGradientButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FluentButton(
+    HarmonyButton(
         text = text,
         onClick = onClick,
         modifier = modifier,
@@ -78,7 +78,7 @@ fun TechGradientButton(
     )
 }
 
-/** Editorial section heading: a short gradient accent bar + bold title. */
+/** Section heading: a glowing gradient accent bar + bold title. */
 @Composable
 fun SectionHeader(
     title: String,
@@ -87,14 +87,14 @@ fun SectionHeader(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .size(width = 4.dp, height = FluentTokens.Spacing.LG)
-                .clip(RoundedCornerShape(FluentTokens.Radii.Sm))
-                .background(FluentTheme.colors.brandGradient()),
+                .size(width = 5.dp, height = 22.dp)
+                .clip(RoundedCornerShape(HarmonyTokens.Radii.Full))
+                .background(HarmonyTheme.colors.brandGradient()),
         )
-        Spacer(modifier = Modifier.width(FluentTokens.Spacing.SM))
+        Spacer(modifier = Modifier.width(HarmonyTokens.Spacing.SM))
         BasicText(
             text = title,
-            style = FluentTheme.typography.titleLarge.copy(color = FluentTheme.colors.onSurface),
+            style = HarmonyTheme.typography.headlineSmall.copy(color = HarmonyTheme.colors.onSurface),
         )
     }
 }
@@ -105,7 +105,7 @@ fun CategoryChip(
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    FluentChip(
+    HarmonyChip(
         label = label,
         selected = true,
         onClick = {},
@@ -124,7 +124,7 @@ fun DottedMetaRow(
     modifier: Modifier = Modifier,
 ) {
     if (parts.isEmpty()) return
-    val color = FluentTheme.colors.onSurfaceVariant
+    val color = HarmonyTheme.colors.onSurfaceVariant
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -134,12 +134,12 @@ fun DottedMetaRow(
             if (index > 0) {
                 BasicText(
                     text = "·",
-                    style = FluentTheme.typography.labelMedium.copy(color = color),
+                    style = HarmonyTheme.typography.labelMedium.copy(color = color),
                 )
             }
             BasicText(
                 text = part,
-                style = FluentTheme.typography.labelMedium.copy(color = color),
+                style = HarmonyTheme.typography.labelMedium.copy(color = color),
                 maxLines = 1,
             )
         }
@@ -154,11 +154,11 @@ fun CenterBrandMark(
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         BrandMark(size = 52.dp, contentDescription = stringResource(R.string.app_name))
-        Spacer(modifier = Modifier.size(FluentTokens.Spacing.LG))
+        Spacer(modifier = Modifier.size(HarmonyTokens.Spacing.LG))
         BasicText(
             text = message,
-            style = FluentTheme.typography.bodyMedium.copy(
-                color = FluentTheme.colors.onSurfaceVariant,
+            style = HarmonyTheme.typography.bodyMedium.copy(
+                color = HarmonyTheme.colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             ),
         )

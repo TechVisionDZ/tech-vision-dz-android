@@ -1,12 +1,12 @@
 package com.techvisiondz.app.feature.sources
-import com.techvisiondz.app.core.ui.fluent2.FluentIcon
-import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedTextField
-import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedTextFieldDefaults
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyIcon
+import com.techvisiondz.app.core.ui.harmony.HarmonyOutlinedTextField
+import com.techvisiondz.app.core.ui.harmony.HarmonyOutlinedTextFieldDefaults
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHost
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHostState
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +51,7 @@ import com.techvisiondz.app.core.data.model.Source
 import com.techvisiondz.app.core.data.model.SourceCategory
 import com.techvisiondz.app.core.ui.components.BackTopBarScreen
 import com.techvisiondz.app.core.ui.components.CategoryChip
-import com.techvisiondz.app.core.ui.fluent2.FluentChip
+import com.techvisiondz.app.core.ui.harmony.HarmonyChip
 import com.techvisiondz.app.core.ui.components.EmptyState
 import com.techvisiondz.app.core.util.DownloadUrlPolicy
 import com.techvisiondz.app.ui.theme.TechVisionSpacing
@@ -64,7 +64,7 @@ fun SourcesScreen(
     viewModel: SourcesViewModel = viewModel(factory = SourcesViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsState()
-    val snackbarHostState = remember { FluentSnackbarHostState() }
+    val snackbarHostState = remember { HarmonySnackbarHostState() }
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val websiteErrorMessage = stringResource(R.string.settings_website_error)
@@ -86,7 +86,7 @@ fun SourcesScreen(
     BackTopBarScreen(
         title = stringResource(R.string.sources_title),
         onBack = onBack,
-        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { HarmonySnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -98,37 +98,37 @@ fun SourcesScreen(
         ) {
             item {
                 Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
-                FluentText(
+                HarmonyText(
                     text = stringResource(R.string.sources_subtitle),
-                    style = FluentTheme.typography.bodyMedium,
-                    color = FluentTheme.colors.onSurfaceVariant,
+                    style = HarmonyTheme.typography.bodyMedium,
+                    color = HarmonyTheme.colors.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
 
-                FluentOutlinedTextField(
+                HarmonyOutlinedTextField(
                     value = state.searchQuery,
                     onValueChange = viewModel::onSearchQueryChanged,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("sources_search_field"),
                     placeholder = {
-                        FluentText(
+                        HarmonyText(
                             text = stringResource(R.string.sources_search_placeholder),
-                            style = FluentTheme.typography.bodyMedium,
+                            style = HarmonyTheme.typography.bodyMedium,
                         )
                     },
                     leadingIcon = {
-                        FluentIcon(
+                        HarmonyIcon(
                             imageVector = Icons.Filled.Search,
                             contentDescription = null,
-                            tint = FluentTheme.colors.primary,
+                            tint = HarmonyTheme.colors.primary,
                         )
                     },
                     singleLine = true,
-                    shape = FluentTheme.shapes.medium,
-                    colors = FluentOutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = FluentTheme.colors.primary,
-                        unfocusedBorderColor = FluentTheme.colors.outlineVariant,
+                    shape = HarmonyTheme.shapes.medium,
+                    colors = HarmonyOutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = HarmonyTheme.colors.primary,
+                        unfocusedBorderColor = HarmonyTheme.colors.outlineVariant,
                     ),
                 )
 
@@ -148,7 +148,7 @@ fun SourcesScreen(
                         } else {
                             category.titleEn
                         }
-                        FluentChip(
+                        HarmonyChip(
                             label = label,
                             selected = isSelected,
                             onClick = { viewModel.onCategorySelected(category) },
@@ -177,15 +177,15 @@ fun SourcesScreen(
 
             item {
                 Spacer(modifier = Modifier.height(TechVisionSpacing.Lg))
-                FluentSurface(
+                HarmonySurface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = FluentTheme.shapes.medium,
-                    color = FluentTheme.colors.surfaceContainerLow,
+                    shape = HarmonyTheme.shapes.medium,
+                    color = HarmonyTheme.colors.surfaceContainerLow,
                 ) {
-                    FluentText(
+                    HarmonyText(
                         text = stringResource(R.string.developer_attribution),
-                        style = FluentTheme.typography.labelMedium,
-                        color = FluentTheme.colors.onSurfaceVariant,
+                        style = HarmonyTheme.typography.labelMedium,
+                        color = HarmonyTheme.colors.onSurfaceVariant,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(TechVisionSpacing.Lg),
                     )
@@ -204,13 +204,13 @@ private fun SourceCard(
 ) {
     val description = if (isArabic) source.descriptionAr else source.descriptionEn
 
-    FluentSurface(
+    HarmonySurface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("source_card_${source.id}"),
-        shape = FluentTheme.shapes.medium,
-        color = FluentTheme.colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
             Row(
@@ -225,25 +225,25 @@ private fun SourceCard(
                             .size(28.dp)
                             .clip(RoundedCornerShape(4.dp)),
                         contentScale = ContentScale.Fit,
-                        placeholder = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
-                        error = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
+                        placeholder = ColorPainter(HarmonyTheme.colors.surfaceContainerHighest),
+                        error = ColorPainter(HarmonyTheme.colors.surfaceContainerHighest),
                     )
                     Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                 } else {
-                    FluentIcon(
+                    HarmonyIcon(
                         imageVector = Icons.Filled.Info,
                         contentDescription = null,
-                        tint = FluentTheme.colors.primary,
+                        tint = HarmonyTheme.colors.primary,
                         modifier = Modifier.size(24.dp),
                     )
                     Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                 }
 
-                FluentText(
+                HarmonyText(
                     text = source.name,
-                    style = FluentTheme.typography.titleMedium,
+                    style = HarmonyTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = FluentTheme.colors.onSurface,
+                    color = HarmonyTheme.colors.onSurface,
                     modifier = Modifier.weight(1f),
                 )
 
@@ -254,35 +254,35 @@ private fun SourceCard(
 
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
 
-            FluentText(
+            HarmonyText(
                 text = description,
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.bodyMedium,
+                color = HarmonyTheme.colors.onSurfaceVariant,
             )
 
             Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
 
-            FluentSurface(
+            HarmonySurface(
                 onClick = onVisitWebsite,
-                shape = FluentTheme.shapes.small,
-                color = FluentTheme.colors.primaryContainer,
+                shape = HarmonyTheme.shapes.small,
+                color = HarmonyTheme.colors.primaryContainer,
                 modifier = Modifier.testTag("source_visit_button_${source.id}"),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg, vertical = TechVisionSpacing.Sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    FluentText(
+                    HarmonyText(
                         text = stringResource(R.string.sources_visit_website),
-                        style = FluentTheme.typography.labelLarge,
-                        color = FluentTheme.colors.onPrimaryContainer,
+                        style = HarmonyTheme.typography.labelLarge,
+                        color = HarmonyTheme.colors.onPrimaryContainer,
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(modifier = Modifier.width(TechVisionSpacing.Xs))
-                    FluentIcon(
+                    HarmonyIcon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = FluentTheme.colors.onPrimaryContainer,
+                        tint = HarmonyTheme.colors.onPrimaryContainer,
                     )
                 }
             }

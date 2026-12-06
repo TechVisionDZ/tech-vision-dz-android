@@ -34,9 +34,6 @@ object NotificationHelper {
     const val EXTRA_ARTICLE_SLUG = "article_slug"
     const val EXTRA_TARGET_ROUTE = "target_route"
 
-    /** In-app route for update notifications (the Update Center). */
-    const val ROUTE_UPDATE_CENTER = "update_center"
-
     /**
      * Returns [channelId] when it matches a channel this app created, otherwise
      * the safe default (news). An invalid FCM `channel_id` must never cause the
@@ -95,10 +92,8 @@ object NotificationHelper {
     /**
      * Posts a notification and reports whether it was actually displayed.
      *
-     * The return value lets update hints mark a release as "notified" only when
-     * the user could really see it; a push suppressed by a disabled category or
-     * missing POST_NOTIFICATIONS permission must not silently consume the
-     * one-notification-per-release slot.
+     * The return value lets callers know whether a push was suppressed by a
+     * disabled category or a missing POST_NOTIFICATIONS permission.
      */
     fun postNotification(
         context: Context,

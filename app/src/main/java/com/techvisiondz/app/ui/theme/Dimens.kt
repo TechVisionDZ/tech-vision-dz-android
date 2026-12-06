@@ -1,26 +1,26 @@
 package com.techvisiondz.app.ui.theme
 
-import com.techvisiondz.app.core.ui.fluent2.FluentTokens
+import com.techvisiondz.app.core.ui.harmony.HarmonyTokens
 
 /**
  * TECH VISION DZ spacing + elevation aliases.
  *
- * Both scales resolve to the Fluent 2 tokens (4 px spacing grid, shadow ramp),
- * so screens that still read the brand names draw exactly the Fluent values.
+ * Both scales resolve to the Harmony tokens (4 px spacing grid, shadow ramp),
+ * so screens that still read the brand names draw exactly the Harmony values.
  */
 object TechVisionSpacing {
-    val Xs = FluentTokens.Spacing.XS
-    val Sm = FluentTokens.Spacing.SM
-    val Md = FluentTokens.Spacing.MD
-    val Lg = FluentTokens.Spacing.LG
-    val Xl = FluentTokens.Spacing.XL
-    val Xxl = FluentTokens.Spacing.XXL
-    val Section = FluentTokens.Spacing.XXXL
+    val Xs = HarmonyTokens.Spacing.XS
+    val Sm = HarmonyTokens.Spacing.SM
+    val Md = HarmonyTokens.Spacing.MD
+    val Lg = HarmonyTokens.Spacing.LG
+    val Xl = HarmonyTokens.Spacing.XL
+    val Xxl = HarmonyTokens.Spacing.XXL
+    val Section = HarmonyTokens.Spacing.XXXL
 }
 
 object TechVisionElevation {
-    val None = FluentTokens.Elevation.None
-    val Flat = FluentTokens.Elevation.Subtle
-    val Card = FluentTokens.Elevation.Card
-    val Floating = FluentTokens.Elevation.Popover
+    val None = HarmonyTokens.Elevation.None
+    val Flat = HarmonyTokens.Elevation.Subtle
+    val Card = HarmonyTokens.Elevation.Card
+    val Floating = HarmonyTokens.Elevation.Popover
 }

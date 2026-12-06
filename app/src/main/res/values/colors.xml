@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Launch window / splash background. Matches the Fluent background token
-         (FluentLightColorScheme.background) so the first frame blends into the
-         Compose surface with no flash of a different color. -->
-    <color name="splash_background">#F5F5F5</color>
+    <!-- Launch window / splash background. Matches the Aurora Glass light
+         backdrop (HarmonyLightColorScheme.background) so the first frame blends
+         into the Compose surface with no flash of a different color. -->
+    <color name="splash_background">#EFF4FD</color>
 </resources>

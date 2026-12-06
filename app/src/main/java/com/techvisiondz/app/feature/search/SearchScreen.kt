@@ -1,13 +1,13 @@
 package com.techvisiondz.app.feature.search
-import com.techvisiondz.app.core.ui.fluent2.FluentIcon
-import com.techvisiondz.app.core.ui.fluent2.FluentIconButton
-import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedTextField
-import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedTextFieldDefaults
-import com.techvisiondz.app.core.ui.fluent2.FluentPullToRefresh
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyIcon
+import com.techvisiondz.app.core.ui.harmony.HarmonyIconButton
+import com.techvisiondz.app.core.ui.harmony.HarmonyOutlinedTextField
+import com.techvisiondz.app.core.ui.harmony.HarmonyOutlinedTextFieldDefaults
+import com.techvisiondz.app.core.ui.harmony.HarmonyPullToRefresh
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHost
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHostState
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,7 +59,7 @@ fun SearchScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val refreshError by viewModel.refreshError.collectAsState()
     val refreshErrorMessage = stringResource(R.string.refresh_error)
-    val snackbarHostState = remember { FluentSnackbarHostState() }
+    val snackbarHostState = remember { HarmonySnackbarHostState() }
 
     LaunchedEffect(refreshError) {
         val message = refreshError
@@ -74,7 +74,7 @@ fun SearchScreen(
     BackTopBarScreen(
         title = stringResource(R.string.search),
         onBack = onBack,
-        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { HarmonySnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             SearchField(
@@ -83,7 +83,7 @@ fun SearchScreen(
                 onSearch = viewModel::onSearchSubmit,
                 onClear = viewModel::onClear,
             )
-            FluentPullToRefresh(
+            HarmonyPullToRefresh(
                 isRefreshing = isRefreshing,
                 onRefresh = viewModel::refresh,
                 modifier = Modifier.fillMaxSize(),
@@ -134,7 +134,7 @@ private fun SearchField(
     onSearch: () -> Unit,
     onClear: () -> Unit,
 ) {
-    FluentOutlinedTextField(
+    HarmonyOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier
@@ -142,21 +142,21 @@ private fun SearchField(
             .padding(horizontal = TechVisionSpacing.Lg, vertical = TechVisionSpacing.Sm)
             .testTag("search_field"),
         shape = RoundedCornerShape(TechVisionRadii.Lg),
-        colors = FluentOutlinedTextFieldDefaults.colors(
-            focusedBorderColor = FluentTheme.colors.primary,
-            unfocusedBorderColor = FluentTheme.colors.outlineVariant,
-            cursorColor = FluentTheme.colors.primary,
-            focusedLeadingIconColor = FluentTheme.colors.primary,
-            unfocusedLeadingIconColor = FluentTheme.colors.onSurfaceVariant,
+        colors = HarmonyOutlinedTextFieldDefaults.colors(
+            focusedBorderColor = HarmonyTheme.colors.primary,
+            unfocusedBorderColor = HarmonyTheme.colors.outlineVariant,
+            cursorColor = HarmonyTheme.colors.primary,
+            focusedLeadingIconColor = HarmonyTheme.colors.primary,
+            unfocusedLeadingIconColor = HarmonyTheme.colors.onSurfaceVariant,
         ),
-        placeholder = { FluentText(text = stringResource(R.string.search_placeholder)) },
+        placeholder = { HarmonyText(text = stringResource(R.string.search_placeholder)) },
         leadingIcon = {
-            FluentIcon(imageVector = Icons.Filled.Search, contentDescription = null)
+            HarmonyIcon(imageVector = Icons.Filled.Search, contentDescription = null)
         },
         trailingIcon = if (value.isNotEmpty()) {
             {
-                FluentIconButton(onClick = onClear, modifier = Modifier.testTag("search_clear")) {
-                    FluentIcon(
+                HarmonyIconButton(onClick = onClear, modifier = Modifier.testTag("search_clear")) {
+                    HarmonyIcon(
                         imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(R.string.search_clear),
                     )

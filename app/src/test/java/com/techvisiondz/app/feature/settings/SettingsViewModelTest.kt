@@ -3,7 +3,6 @@ package com.techvisiondz.app.feature.settings
 import com.techvisiondz.app.core.settings.AppLanguage
 import com.techvisiondz.app.core.settings.SettingsPreferences
 import com.techvisiondz.app.core.settings.ThemeMode
-import com.techvisiondz.app.core.theme.ThemeId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -34,16 +33,6 @@ class SettingsViewModelTest {
         override fun language(): AppLanguage? = language
         override fun setLanguage(language: AppLanguage) {
             this.language = language
-        }
-
-        override fun isAutomaticThemeEnabled(): Boolean = automaticThemeEnabled
-        override fun setAutomaticThemeEnabled(enabled: Boolean) {
-            automaticThemeEnabled = enabled
-        }
-
-        override fun selectedSeasonalTheme(): ThemeId? = selectedTheme
-        override fun setSelectedSeasonalTheme(theme: ThemeId?) {
-            selectedTheme = theme
         }
 
         override fun isNotificationsEnabled(): Boolean = notificationsEnabled
@@ -77,8 +66,6 @@ class SettingsViewModelTest {
         }
 
         private var notificationPermissionRequested = false
-        private var automaticThemeEnabled = true
-        private var selectedTheme: ThemeId? = null
     }
 
     @Test

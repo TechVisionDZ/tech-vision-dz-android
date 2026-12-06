@@ -1,7 +1,7 @@
 package com.techvisiondz.app.feature.tag
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -60,17 +60,17 @@ private fun TagFlow(tags: List<Tag>, onTagClick: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Sm),
     ) {
         tags.forEach { tag ->
-            FluentSurface(
+            HarmonySurface(
                 onClick = { onTagClick(tag.slug) },
                 modifier = Modifier.testTag("tag_item_${tag.slug}"),
                 shape = TechVisionRadii.Full,
-                color = FluentTheme.colors.surfaceContainerLow,
-                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+                color = HarmonyTheme.colors.surfaceContainerLow,
+                border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
             ) {
-                FluentText(
+                HarmonyText(
                     text = tag.name,
-                    style = FluentTheme.typography.labelLarge,
-                    color = FluentTheme.colors.onSurface,
+                    style = HarmonyTheme.typography.labelLarge,
+                    color = HarmonyTheme.colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = TechVisionSpacing.Lg, vertical = 10.dp),

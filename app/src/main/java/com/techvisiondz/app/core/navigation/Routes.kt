@@ -5,8 +5,7 @@ import kotlinx.serialization.Serializable
 /**
  * Type-safe navigation routes for the app.
  *
- * Only routes that are actually implemented are listed. Future screens
- * will be added here as they are built - never defined ahead of implementation.
+ * Only routes that are actually implemented are listed.
  */
 object Routes {
     @Serializable
@@ -53,12 +52,6 @@ object Routes {
 
     @Serializable
     data object Settings
-
-    @Serializable
-    data object Themes
-
-    @Serializable
-    data object UpdateCenter
 
     @Serializable
     data object About

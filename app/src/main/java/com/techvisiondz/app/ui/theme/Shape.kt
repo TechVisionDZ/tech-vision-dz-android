@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Brand radius aliases used by the editorial surfaces. They resolve to the
- * Fluent 2 radius ramp so every screen draws the same corner language.
+ * Harmony radius ramp so every screen draws the same corner language.
  */
 object TechVisionRadii {
     val Sm = 4.dp

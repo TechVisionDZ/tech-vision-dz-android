@@ -1,4 +1,4 @@
-package com.techvisiondz.app.core.ui.fluent2
+package com.techvisiondz.app.core.ui.harmony
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -84,13 +84,13 @@ import kotlin.math.roundToInt
 /* Icon                                                                       */
 /* ------------------------------------------------------------------------- */
 
-/** Fluent 2 icon: a vector painter tinted with the active Fluent color token. */
+/** Harmony icon: a vector painter tinted with the active Harmony color token. */
 @Composable
-fun FluentIcon(
+fun HarmonyIcon(
     imageVector: ImageVector,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    tint: Color = FluentTheme.colors.primary,
+    tint: Color = HarmonyTheme.colors.primary,
 ) {
     Image(
         painter = rememberVectorPainter(imageVector),
@@ -101,21 +101,23 @@ fun FluentIcon(
 }
 
 /**
- * Fluent icon button: a 32 dp square hit area that reveals a subtle neutral
+ * Harmony icon button: a 32 dp square hit area that reveals a subtle neutral
  * layer on hover/press and the accent focus ring on focus — no ripple.
  */
 @Composable
-fun FluentIconButton(
+fun HarmonyIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    FluentSurface(
+    HarmonySurface(
         onClick = if (enabled) onClick else null,
-        shape = FluentTheme.shapes.small,
+        shape = HarmonyTheme.shapes.full,
         color = Color.Transparent,
-        modifier = modifier.size(FluentTokens.Size.TouchTarget),
+        elevation = HarmonyTokens.Elevation.None,
+        sheen = false,
+        modifier = modifier.size(HarmonyTokens.Size.TouchTarget),
         role = Role.Button,
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
@@ -128,22 +130,22 @@ fun FluentIconButton(
 /* Progress                                                                   */
 /* ------------------------------------------------------------------------- */
 
-/** Fluent 2 circular progress indicator (indeterminate). */
+/** Harmony circular progress indicator (indeterminate). */
 @Composable
-fun FluentProgressIndicator(
+fun HarmonyProgressIndicator(
     modifier: Modifier = Modifier,
-    color: Color = FluentTheme.colors.primary,
+    color: Color = HarmonyTheme.colors.primary,
     strokeWidth: Dp = 2.dp,
 ) {
-    val transition = rememberInfiniteTransition(label = "FluentSpinner")
+    val transition = rememberInfiniteTransition(label = "HarmonySpinner")
     val rotation by transition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(FluentTokens.Motion.SpinnerPeriod, easing = LinearEasing),
+            animation = tween(HarmonyTokens.Motion.SpinnerPeriod, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
-        label = "FluentSpinnerRotation",
+        label = "HarmonySpinnerRotation",
     )
     val sweep by transition.animateFloat(
         initialValue = 90f,
@@ -152,7 +154,7 @@ fun FluentProgressIndicator(
             animation = tween(900, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse,
         ),
-        label = "FluentSpinnerSweep",
+        label = "HarmonySpinnerSweep",
     )
 
     Canvas(
@@ -175,11 +177,11 @@ fun FluentProgressIndicator(
 /* ------------------------------------------------------------------------- */
 
 /**
- * Fluent 2 top navigation bar: a flat layer with a hairline bottom rule, a
+ * Harmony top navigation bar: a flat layer with a hairline bottom rule, a
  * 48 dp row, an accent-tinted action cluster and no elevation.
  */
 @Composable
-fun FluentTopBar(
+fun HarmonyTopBar(
     title: String,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable (() -> Unit)? = null,
@@ -188,17 +190,17 @@ fun FluentTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(FluentTokens.Size.TopBar)
-            .padding(horizontal = FluentTokens.Spacing.SM),
+            .height(HarmonyTokens.Size.TopBar)
+            .padding(horizontal = HarmonyTokens.Spacing.SM),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (navigationIcon != null) {
             navigationIcon()
-            Spacer(modifier = Modifier.width(FluentTokens.Spacing.XS))
+            Spacer(modifier = Modifier.width(HarmonyTokens.Spacing.XS))
         }
         BasicText(
             text = title,
-            style = FluentTheme.typography.titleLarge.copy(color = FluentTheme.colors.onSurface),
+            style = HarmonyTheme.typography.headlineSmall.copy(color = HarmonyTheme.colors.onSurface),
             maxLines = 1,
             modifier = Modifier.weight(1f),
         )
@@ -209,15 +211,15 @@ fun FluentTopBar(
 }
 
 /**
- * Fluent 2 page frame: status-bar inset, top bar + hairline rule, content and a
+ * Harmony page frame: status-bar inset, top bar + hairline rule, content and a
  * bottom-anchored snackbar region that respects the navigation-bar inset.
  */
 @Composable
-fun FluentScaffold(
+fun HarmonyScaffold(
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
-    containerColor: Color = FluentTheme.colors.background,
+    containerColor: Color = HarmonyTheme.colors.background,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -228,6 +230,7 @@ fun FluentScaffold(
             .fillMaxSize()
             .background(containerColor),
     ) {
+        HarmonyAmbientBackground(modifier = Modifier.fillMaxSize())
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.height(statusBarPadding))
             topBar()
@@ -250,7 +253,7 @@ fun FluentScaffold(
 /* ------------------------------------------------------------------------- */
 
 private fun Modifier.fieldDecoration(
-    colors: FluentTextFieldColors,
+    colors: HarmonyTextFieldColors,
     focused: Boolean,
     shape: androidx.compose.ui.graphics.Shape,
 ): Modifier = this
@@ -264,8 +267,8 @@ private fun Modifier.fieldDecoration(
         ),
     )
 
-/** Color set for the Fluent text fields, mirroring how Fluent themes controls. */
-data class FluentTextFieldColors(
+/** Color set for the Harmony text fields, mirroring how Harmony themes controls. */
+data class HarmonyTextFieldColors(
     val focusedBorderColor: Color,
     val unfocusedBorderColor: Color,
     val focusedTextColor: Color,
@@ -278,21 +281,21 @@ data class FluentTextFieldColors(
     val backgroundColor: Color,
 )
 
-/** Default Fluent field colors, derived from the active Fluent theme. */
-object FluentOutlinedTextFieldDefaults {
+/** Default Harmony field colors, derived from the active Harmony theme. */
+object HarmonyOutlinedTextFieldDefaults {
     @Composable
     fun colors(
-        focusedBorderColor: Color = FluentTheme.colors.primary,
-        unfocusedBorderColor: Color = FluentTheme.colors.outline,
-        focusedTextColor: Color = FluentTheme.colors.onSurface,
-        unfocusedTextColor: Color = FluentTheme.colors.onSurface,
-        cursorColor: Color = FluentTheme.colors.primary,
-        focusedPlaceholderColor: Color = FluentTheme.colors.onSurfaceVariant,
-        unfocusedPlaceholderColor: Color = FluentTheme.colors.onSurfaceVariant,
-        focusedLeadingIconColor: Color = FluentTheme.colors.primary,
-        unfocusedLeadingIconColor: Color = FluentTheme.colors.onSurfaceVariant,
-        backgroundColor: Color = FluentTheme.colors.surface,
-    ): FluentTextFieldColors = FluentTextFieldColors(
+        focusedBorderColor: Color = HarmonyTheme.colors.primary,
+        unfocusedBorderColor: Color = HarmonyTheme.colors.outline,
+        focusedTextColor: Color = HarmonyTheme.colors.onSurface,
+        unfocusedTextColor: Color = HarmonyTheme.colors.onSurface,
+        cursorColor: Color = HarmonyTheme.colors.primary,
+        focusedPlaceholderColor: Color = HarmonyTheme.colors.onSurfaceVariant,
+        unfocusedPlaceholderColor: Color = HarmonyTheme.colors.onSurfaceVariant,
+        focusedLeadingIconColor: Color = HarmonyTheme.colors.primary,
+        unfocusedLeadingIconColor: Color = HarmonyTheme.colors.onSurfaceVariant,
+        backgroundColor: Color = HarmonyTheme.colors.surface,
+    ): HarmonyTextFieldColors = HarmonyTextFieldColors(
         focusedBorderColor = focusedBorderColor,
         unfocusedBorderColor = unfocusedBorderColor,
         focusedTextColor = focusedTextColor,
@@ -306,15 +309,15 @@ object FluentOutlinedTextFieldDefaults {
     )
 
     @Composable
-    fun defaultColors(): FluentTextFieldColors = colors()
+    fun defaultColors(): HarmonyTextFieldColors = colors()
 }
 
 /**
- * Fluent 2 outlined text field: a 4 px layer with a thin stroke that thickens
+ * Harmony outlined text field: a 4 px layer with a thin stroke that thickens
  * to a 2 px accent stroke while the field holds focus.
  */
 @Composable
-fun FluentOutlinedTextField(
+fun HarmonyOutlinedTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -324,8 +327,8 @@ fun FluentOutlinedTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     singleLine: Boolean = true,
     enabled: Boolean = true,
-    shape: androidx.compose.ui.graphics.Shape = FluentTheme.shapes.small,
-    colors: FluentTextFieldColors = FluentOutlinedTextFieldDefaults.colors(),
+    shape: androidx.compose.ui.graphics.Shape = HarmonyTheme.shapes.small,
+    colors: HarmonyTextFieldColors = HarmonyOutlinedTextFieldDefaults.colors(),
     isPassword: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
@@ -338,7 +341,7 @@ fun FluentOutlinedTextField(
         if (label != null) {
             BasicText(
                 text = label,
-                style = FluentTheme.typography.labelMedium.copy(color = FluentTheme.colors.onSurfaceVariant),
+                style = HarmonyTheme.typography.labelMedium.copy(color = HarmonyTheme.colors.onSurfaceVariant),
                 modifier = Modifier.padding(bottom = 4.dp, start = 2.dp),
             )
         }
@@ -346,12 +349,12 @@ fun FluentOutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .fieldDecoration(colors, focused, shape)
-                .padding(horizontal = FluentTokens.Spacing.MD, vertical = FluentTokens.Spacing.SM),
+                .padding(horizontal = HarmonyTokens.Spacing.MD, vertical = HarmonyTokens.Spacing.SM),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leadingIcon != null) {
                 leadingIcon()
-                Spacer(modifier = Modifier.width(FluentTokens.Spacing.SM))
+                Spacer(modifier = Modifier.width(HarmonyTokens.Spacing.SM))
             }
             Box(modifier = Modifier.weight(1f)) {
                 if (value.isEmpty() && placeholder != null) {
@@ -370,13 +373,13 @@ fun FluentOutlinedTextField(
                     },
                     keyboardOptions = keyboardOptions,
                     keyboardActions = keyboardActions,
-                    textStyle = FluentTheme.typography.bodyMedium.copy(color = textColor),
+                    textStyle = HarmonyTheme.typography.bodyMedium.copy(color = textColor),
                     cursorBrush = SolidColor(colors.cursorColor),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
             if (trailingIcon != null) {
-                Spacer(modifier = Modifier.width(FluentTokens.Spacing.SM))
+                Spacer(modifier = Modifier.width(HarmonyTokens.Spacing.SM))
                 trailingIcon()
             }
         }
@@ -384,11 +387,11 @@ fun FluentOutlinedTextField(
 }
 
 /**
- * Fluent 2 text field used by the authentication forms. Label doubles as the
+ * Harmony text field used by the authentication forms. Label doubles as the
  * placeholder when the field is empty, and the underline thickens on focus.
  */
 @Composable
-fun FluentTextField(
+fun HarmonyTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
@@ -401,14 +404,14 @@ fun FluentTextField(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
 ) {
-    FluentOutlinedTextField(
+    HarmonyOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         placeholder = {
             BasicText(
                 text = label,
-                style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onSurfaceVariant),
+                style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onSurfaceVariant),
             )
         },
         leadingIcon = leadingIcon,
@@ -418,8 +421,8 @@ fun FluentTextField(
         isPassword = isPassword,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
-        shape = FluentTheme.shapes.small,
-        colors = FluentOutlinedTextFieldDefaults.colors(),
+        shape = HarmonyTheme.shapes.small,
+        colors = HarmonyOutlinedTextFieldDefaults.colors(),
     )
 }
 
@@ -428,7 +431,7 @@ fun FluentTextField(
 /* ------------------------------------------------------------------------- */
 
 @Composable
-fun FluentListItem(
+fun HarmonyListItem(
     headline: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
@@ -436,31 +439,31 @@ fun FluentListItem(
     trailingContent: @Composable (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    FluentSurface(
+    HarmonySurface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = FluentTheme.shapes.medium,
-        color = FluentTheme.colors.surface,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.surface,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = FluentTokens.Spacing.LG, vertical = FluentTokens.Spacing.MD),
+                .padding(horizontal = HarmonyTokens.Spacing.LG, vertical = HarmonyTokens.Spacing.MD),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(FluentTokens.Spacing.MD),
+            horizontalArrangement = Arrangement.spacedBy(HarmonyTokens.Spacing.MD),
         ) {
             if (leadingContent != null) leadingContent()
             Column(modifier = Modifier.weight(1f)) {
                 BasicText(
                     text = headline,
-                    style = FluentTheme.typography.titleSmall.copy(color = FluentTheme.colors.onSurface),
+                    style = HarmonyTheme.typography.titleSmall.copy(color = HarmonyTheme.colors.onSurface),
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(2.dp))
                     BasicText(
                         text = subtitle,
-                        style = FluentTheme.typography.bodySmall.copy(color = FluentTheme.colors.onSurfaceVariant),
+                        style = HarmonyTheme.typography.bodySmall.copy(color = HarmonyTheme.colors.onSurfaceVariant),
                     )
                 }
             }
@@ -470,14 +473,14 @@ fun FluentListItem(
 }
 
 @Composable
-fun FluentSettingsItem(
+fun HarmonySettingsItem(
     title: String,
     subtitle: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
-    FluentListItem(
+    HarmonyListItem(
         headline = title,
         subtitle = subtitle,
         trailingContent = trailingContent,
@@ -491,23 +494,23 @@ fun FluentSettingsItem(
 /* ------------------------------------------------------------------------- */
 
 @Composable
-fun FluentLoadingState(
+fun HarmonyLoadingState(
     modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        FluentProgressIndicator(
+        HarmonyProgressIndicator(
             modifier = Modifier.size(36.dp),
-            color = FluentTheme.colors.primary,
+            color = HarmonyTheme.colors.primary,
             strokeWidth = 2.dp,
         )
     }
 }
 
 @Composable
-fun FluentEmptyState(
+fun HarmonyEmptyState(
     message: String,
     modifier: Modifier = Modifier,
 ) {
@@ -517,11 +520,11 @@ fun FluentEmptyState(
     ) {
         BasicText(
             text = message,
-            style = FluentTheme.typography.bodyMedium.copy(
-                color = FluentTheme.colors.onSurfaceVariant,
+            style = HarmonyTheme.typography.bodyMedium.copy(
+                color = HarmonyTheme.colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             ),
-            modifier = Modifier.padding(FluentTokens.Spacing.XL),
+            modifier = Modifier.padding(HarmonyTokens.Spacing.XL),
         )
     }
 }
@@ -531,12 +534,12 @@ fun FluentEmptyState(
 /* ------------------------------------------------------------------------- */
 
 /**
- * Fluent 2 toggle switch: a pill track that fills with the accent when on and a
- * square-ish thumb that glides between the ends with the Fluent fast curve.
+ * Harmony toggle switch: a pill track that fills with the accent when on and a
+ * square-ish thumb that glides between the ends with the Harmony fast curve.
  * Directly maps to `Modifier.toggleable`.
  */
 @Composable
-fun FluentSwitch(
+fun HarmonySwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -544,22 +547,22 @@ fun FluentSwitch(
 ) {
     val trackColor by animateColorAsState(
         targetValue = when {
-            !enabled -> FluentTheme.colors.surfaceContainerHigh
-            checked -> FluentTheme.colors.primary
+            !enabled -> HarmonyTheme.colors.surfaceContainerHigh
+            checked -> HarmonyTheme.colors.primary
             else -> Color.Transparent
         },
-        animationSpec = tween(FluentTokens.Motion.Fast),
-        label = "FluentSwitchTrack",
+        animationSpec = tween(HarmonyTokens.Motion.Fast),
+        label = "HarmonySwitchTrack",
     )
     val thumbOffset by animateDpAsState(
-        targetValue = if (checked) 22.dp else 2.dp,
-        animationSpec = tween(FluentTokens.Motion.Fast),
-        label = "FluentSwitchThumb",
+        targetValue = if (checked) 22.dp else 3.dp,
+        animationSpec = tween(HarmonyTokens.Motion.Fast),
+        label = "HarmonySwitchThumb",
     )
 
-    FluentSurface(
+    HarmonySurface(
         modifier = modifier
-            .size(width = 40.dp, height = 20.dp)
+            .size(width = 46.dp, height = 26.dp)
             .toggleable(
                 value = checked,
                 enabled = enabled,
@@ -572,23 +575,23 @@ fun FluentSwitch(
         border = BorderStroke(
             1.dp,
             when {
-                !enabled -> FluentTheme.colors.outlineVariant
-                checked -> FluentTheme.colors.primary
-                else -> FluentTheme.colors.outline
+                !enabled -> HarmonyTheme.colors.outlineVariant
+                checked -> HarmonyTheme.colors.primary
+                else -> HarmonyTheme.colors.outline
             },
         ),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
-                    .offset(x = thumbOffset, y = 2.dp)
-                    .size(16.dp)
+                    .offset(x = thumbOffset, y = 3.dp)
+                    .size(20.dp)
                     .clip(CircleShape)
                     .background(
                         when {
-                            !enabled -> FluentTheme.colors.onSurfaceVariant
-                            checked -> FluentTheme.colors.onPrimary
-                            else -> FluentTheme.colors.outline
+                            !enabled -> HarmonyTheme.colors.onSurfaceVariant
+                            checked -> HarmonyTheme.colors.onPrimary
+                            else -> HarmonyTheme.colors.outline
                         },
                     ),
             )
@@ -596,20 +599,20 @@ fun FluentSwitch(
     }
 }
 
-/** Fluent 2 radio button: a 20 dp ring with an accent core when selected. */
+/** Harmony radio button: a 20 dp ring with an accent core when selected. */
 @Composable
-fun FluentRadioButton(
+fun HarmonyRadioButton(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FluentSurface(
+    HarmonySurface(
         onClick = onClick,
         shape = CircleShape,
         color = Color.Transparent,
         border = BorderStroke(
             width = if (selected) 1.dp else 1.dp,
-            color = if (selected) FluentTheme.colors.primary else FluentTheme.colors.outline,
+            color = if (selected) HarmonyTheme.colors.primary else HarmonyTheme.colors.outline,
         ),
         modifier = modifier.size(20.dp),
         role = Role.RadioButton,
@@ -619,7 +622,7 @@ fun FluentRadioButton(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(4.dp)
-                    .background(FluentTheme.colors.primary, CircleShape),
+                    .background(HarmonyTheme.colors.primary, CircleShape),
             )
         }
     }
@@ -630,10 +633,10 @@ fun FluentRadioButton(
 /* ------------------------------------------------------------------------- */
 
 /**
- * Fluent 2 snackbar state. Hosts a single transient message, the way Fluent's
+ * Harmony snackbar state. Hosts a single transient message, the way Harmony's
  * "message bar" behaves: showing a new message replaces the current one.
  */
-class FluentSnackbarHostState {
+class HarmonySnackbarHostState {
     var currentMessage: String? by mutableStateOf(null)
         private set
 
@@ -659,30 +662,30 @@ class FluentSnackbarHostState {
 }
 
 /**
- * Fluent 2 snackbar host: a floating layer at the bottom of the frame with a
+ * Harmony snackbar host: a floating layer at the bottom of the frame with a
  * hairline stroke and a low, wide shadow.
  */
 @Composable
-fun FluentSnackbarHost(
-    hostState: FluentSnackbarHostState,
+fun HarmonySnackbarHost(
+    hostState: HarmonySnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
     val message = hostState.currentMessage ?: return
-    FluentSurface(
+    HarmonySurface(
         modifier = modifier
-            .padding(FluentTokens.Spacing.LG)
+            .padding(HarmonyTokens.Spacing.LG)
             .fillMaxWidth(),
-        shape = FluentTheme.shapes.small,
-        color = FluentTheme.colors.surfaceContainerHigh,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
-        elevation = FluentTokens.Elevation.Popover,
+        shape = HarmonyTheme.shapes.small,
+        color = HarmonyTheme.colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
+        elevation = HarmonyTokens.Elevation.Popover,
     ) {
         BasicText(
             text = message,
-            style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onSurface),
+            style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onSurface),
             modifier = Modifier.padding(
-                horizontal = FluentTokens.Spacing.LG,
-                vertical = FluentTokens.Spacing.MD,
+                horizontal = HarmonyTokens.Spacing.LG,
+                vertical = HarmonyTokens.Spacing.MD,
             ),
         )
     }
@@ -692,20 +695,20 @@ fun FluentSnackbarHost(
 /* Dialogs                                                                    */
 /* ------------------------------------------------------------------------- */
 
-/** Fluent 2 dialog frame: dimmed scrim, elevated layer, 12 dp radius. */
+/** Harmony dialog frame: dimmed scrim, elevated layer, 12 dp radius. */
 @Composable
-fun FluentDialog(
+fun HarmonyDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        FluentSurface(
-            modifier = modifier.padding(FluentTokens.Spacing.XL),
-            shape = FluentTheme.shapes.large,
-            color = FluentTheme.colors.surface,
-            border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
-            elevation = FluentTokens.Elevation.Modal,
+        HarmonySurface(
+            modifier = modifier.padding(HarmonyTokens.Spacing.XL),
+            shape = HarmonyTheme.shapes.large,
+            color = HarmonyTheme.colors.surface,
+            border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
+            elevation = HarmonyTokens.Elevation.Modal,
         ) {
             content()
         }
@@ -713,11 +716,11 @@ fun FluentDialog(
 }
 
 /**
- * Fluent 2 dialog: title, body copy, an accent primary action and a quiet
+ * Harmony dialog: title, body copy, an accent primary action and a quiet
  * dismiss action laid out end-aligned.
  */
 @Composable
-fun FluentAlertDialog(
+fun HarmonyAlertDialog(
     title: String,
     message: String,
     onDismiss: () -> Unit,
@@ -726,61 +729,61 @@ fun FluentAlertDialog(
     modifier: Modifier = Modifier,
     dismissLabel: String? = null,
 ) {
-    FluentDialog(onDismiss = onDismiss, modifier = modifier) {
+    HarmonyDialog(onDismiss = onDismiss, modifier = modifier) {
         Column(
-            modifier = Modifier.padding(FluentTokens.Spacing.XL),
-            verticalArrangement = Arrangement.spacedBy(FluentTokens.Spacing.MD),
+            modifier = Modifier.padding(HarmonyTokens.Spacing.XL),
+            verticalArrangement = Arrangement.spacedBy(HarmonyTokens.Spacing.MD),
         ) {
             BasicText(
                 text = title,
-                style = FluentTheme.typography.titleMedium.copy(color = FluentTheme.colors.onSurface),
+                style = HarmonyTheme.typography.titleMedium.copy(color = HarmonyTheme.colors.onSurface),
             )
             BasicText(
                 text = message,
-                style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onSurfaceVariant),
+                style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onSurfaceVariant),
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(
-                    FluentTokens.Spacing.SM,
+                    HarmonyTokens.Spacing.SM,
                     Alignment.End,
                 ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (dismissLabel != null) {
-                    FluentTextButton(text = dismissLabel, onClick = onDismiss)
+                    HarmonyTextButton(text = dismissLabel, onClick = onDismiss)
                 }
-                FluentButton(text = confirmLabel, onClick = onConfirm)
+                HarmonyButton(text = confirmLabel, onClick = onConfirm)
             }
         }
     }
 }
 
-/** Fluent 2 "subtle" button: no fill, no stroke, accent label. */
+/** Harmony "subtle" button: no fill, no stroke, accent label. */
 @Composable
-fun FluentTextButton(
+fun HarmonyTextButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    FluentSurface(
+    HarmonySurface(
         onClick = if (enabled) onClick else null,
-        shape = FluentTheme.shapes.small,
+        shape = HarmonyTheme.shapes.small,
         color = Color.Transparent,
         modifier = modifier,
     ) {
         Box(
             modifier = Modifier.padding(
-                horizontal = FluentTokens.Spacing.MD,
-                vertical = FluentTokens.Spacing.SM,
+                horizontal = HarmonyTokens.Spacing.MD,
+                vertical = HarmonyTokens.Spacing.SM,
             ),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
                 text = text,
-                style = FluentTheme.typography.labelLarge.copy(
-                    color = if (enabled) FluentTheme.colors.primary else FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.labelLarge.copy(
+                    color = if (enabled) HarmonyTheme.colors.primary else HarmonyTheme.colors.onSurfaceVariant,
                 ),
             )
         }
@@ -792,16 +795,16 @@ fun FluentTextButton(
 /* ------------------------------------------------------------------------- */
 
 /**
- * Fluent 2 pull-to-refresh.
+ * Harmony pull-to-refresh.
  *
  * Compose Foundation has no refresh container, so this is built from
  * `nestedScroll`: overscroll at the top of the child is absorbed, dragging the
- * content down and revealing a Fluent spinner in the top gutter. Releasing past
+ * content down and revealing a Harmony spinner in the top gutter. Releasing past
  * the threshold fires [onRefresh]; the indicator stays pinned while
  * [isRefreshing] is true and the content settles back when it completes.
  */
 @Composable
-fun FluentPullToRefresh(
+fun HarmonyPullToRefresh(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
@@ -864,14 +867,14 @@ fun FluentPullToRefresh(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = FluentTokens.Spacing.SM),
+                    .padding(top = HarmonyTokens.Spacing.SM),
                 contentAlignment = Alignment.Center,
             ) {
-                FluentProgressIndicator(
+                HarmonyProgressIndicator(
                     modifier = Modifier
                         .size(22.dp)
                         .alpha((offset.value / threshold).coerceIn(0f, 1f)),
-                    color = FluentTheme.colors.primary,
+                    color = HarmonyTheme.colors.primary,
                     strokeWidth = 2.dp,
                 )
             }

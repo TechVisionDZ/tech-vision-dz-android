@@ -22,9 +22,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.techvisiondz.app.R
-import com.techvisiondz.app.core.ui.fluent2.FluentCard
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
-import com.techvisiondz.app.core.ui.fluent2.FluentTokens
+import com.techvisiondz.app.core.ui.harmony.HarmonyCard
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyTokens
 import com.techvisiondz.app.core.data.model.ArticleCard as ArticleCardData
 
 /** Visual variants of the shared [ArticleCard]: a large editorial hero and a compact row card. */
@@ -56,7 +56,7 @@ private fun HeroArticleCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FluentCard(
+    HarmonyCard(
         onClick = onClick,
         modifier = modifier.testTag("article_card_${article.slug}"),
     ) {
@@ -68,26 +68,26 @@ private fun HeroArticleCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(16f / 9f)
-                        .clip(RoundedCornerShape(topStart = FluentTokens.Radii.Lg, topEnd = FluentTokens.Radii.Lg)),
+                        .clip(RoundedCornerShape(topStart = HarmonyTokens.Radii.Lg, topEnd = HarmonyTokens.Radii.Lg)),
                     contentScale = ContentScale.Crop,
-                    placeholder = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
-                    error = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
+                    placeholder = ColorPainter(HarmonyTheme.colors.surfaceContainerHighest),
+                    error = ColorPainter(HarmonyTheme.colors.surfaceContainerHighest),
                 )
             }
             Column(
-                modifier = Modifier.padding(FluentTokens.Spacing.LG),
-                verticalArrangement = Arrangement.spacedBy(FluentTokens.Spacing.SM),
+                modifier = Modifier.padding(HarmonyTokens.Spacing.LG),
+                verticalArrangement = Arrangement.spacedBy(HarmonyTokens.Spacing.SM),
             ) {
                 article.categoryName?.takeIf { it.isNotBlank() }?.let { CategoryChip(label = it) }
                 BasicText(
                     text = article.title,
-                    style = FluentTheme.typography.headlineSmall.copy(color = FluentTheme.colors.onSurface),
+                    style = HarmonyTheme.typography.headlineSmall.copy(color = HarmonyTheme.colors.onSurface),
                     maxLines = 3,
                 )
                 article.excerpt?.takeIf { it.isNotBlank() }?.let {
                     BasicText(
                         text = it,
-                        style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onSurfaceVariant),
+                        style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onSurfaceVariant),
                         maxLines = 2,
                     )
                 }
@@ -107,14 +107,14 @@ private fun StandardArticleCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FluentCard(
+    HarmonyCard(
         onClick = onClick,
         modifier = modifier.testTag("article_card_${article.slug}"),
     ) {
         Row(
-            modifier = Modifier.padding(FluentTokens.Spacing.MD),
+            modifier = Modifier.padding(HarmonyTokens.Spacing.MD),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(FluentTokens.Spacing.MD),
+            horizontalArrangement = Arrangement.spacedBy(HarmonyTokens.Spacing.MD),
         ) {
             article.coverUrl?.let { coverUrl ->
                 AsyncImage(
@@ -122,10 +122,10 @@ private fun StandardArticleCard(
                     contentDescription = null,
                     modifier = Modifier
                         .size(104.dp)
-                        .clip(RoundedCornerShape(FluentTokens.Radii.Md)),
+                        .clip(RoundedCornerShape(HarmonyTokens.Radii.Md)),
                     contentScale = ContentScale.Crop,
-                    placeholder = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
-                    error = ColorPainter(FluentTheme.colors.surfaceContainerHighest),
+                    placeholder = ColorPainter(HarmonyTheme.colors.surfaceContainerHighest),
+                    error = ColorPainter(HarmonyTheme.colors.surfaceContainerHighest),
                 )
             }
             Column(
@@ -134,13 +134,13 @@ private fun StandardArticleCard(
             ) {
                 BasicText(
                     text = article.title,
-                    style = FluentTheme.typography.titleMedium.copy(color = FluentTheme.colors.onSurface),
+                    style = HarmonyTheme.typography.titleMedium.copy(color = HarmonyTheme.colors.onSurface),
                     maxLines = 2,
                 )
                 article.excerpt?.takeIf { it.isNotBlank() }?.let {
                     BasicText(
                         text = it,
-                        style = FluentTheme.typography.bodySmall.copy(color = FluentTheme.colors.onSurfaceVariant),
+                        style = HarmonyTheme.typography.bodySmall.copy(color = HarmonyTheme.colors.onSurfaceVariant),
                         maxLines = 2,
                     )
                 }

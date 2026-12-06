@@ -1,10 +1,10 @@
 package com.techvisiondz.app.feature.settings
-import com.techvisiondz.app.core.ui.fluent2.FluentIcon
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyIcon
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHost
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHostState
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -23,8 +23,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
-import com.techvisiondz.app.core.ui.fluent2.FluentButton
-import com.techvisiondz.app.core.ui.fluent2.FluentOutlinedButton
+import com.techvisiondz.app.core.ui.harmony.HarmonyButton
+import com.techvisiondz.app.core.ui.harmony.HarmonyOutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -57,7 +57,7 @@ fun PermissionsDetailsScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val snackbarHostState = remember { FluentSnackbarHostState() }
+    val snackbarHostState = remember { HarmonySnackbarHostState() }
     val scope = rememberCoroutineScope()
     val settingsErrorMessage = stringResource(R.string.permissions_settings_unavailable)
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -105,7 +105,7 @@ fun PermissionsDetailsScreen(
     BackTopBarScreen(
         title = stringResource(R.string.permissions_title),
         onBack = onBack,
-        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { HarmonySnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -117,10 +117,10 @@ fun PermissionsDetailsScreen(
                 .testTag("permissions_content"),
             verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Lg),
         ) {
-            FluentText(
+            HarmonyText(
                 text = stringResource(R.string.permissions_intro),
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurface,
+                style = HarmonyTheme.typography.bodyMedium,
+                color = HarmonyTheme.colors.onSurface,
             )
 
             PermissionCard(
@@ -143,7 +143,7 @@ fun PermissionsDetailsScreen(
 
             Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
 
-            FluentButton(
+            HarmonyButton(
                 text = stringResource(R.string.permissions_open_settings),
                 onClick = openAppSettings,
                 modifier = Modifier
@@ -169,54 +169,54 @@ private fun PermissionCard(
     actionTestTag: String,
     onAction: () -> Unit,
 ) {
-    FluentSurface(
+    HarmonySurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = FluentTheme.shapes.medium,
-        color = FluentTheme.colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
-            FluentText(
+            HarmonyText(
                 text = name,
-                style = FluentTheme.typography.titleSmall,
+                style = HarmonyTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = FluentTheme.colors.primary,
+                color = HarmonyTheme.colors.primary,
             )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
-            FluentText(
+            HarmonyText(
                 text = description,
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.bodyMedium,
+                color = HarmonyTheme.colors.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FluentIcon(
+                HarmonyIcon(
                     imageVector = if (isAllowed) Icons.Filled.CheckCircle else Icons.Filled.Close,
                     contentDescription = null,
                     tint = if (isAllowed) {
-                        FluentTheme.colors.primary
+                        HarmonyTheme.colors.primary
                     } else {
-                        FluentTheme.colors.error
+                        HarmonyTheme.colors.error
                     },
                 )
                 Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
-                FluentText(
+                HarmonyText(
                     text = if (isAllowed) {
                         stringResource(R.string.permissions_status_allowed)
                     } else {
                         stringResource(R.string.permissions_status_not_allowed)
                     },
-                    style = FluentTheme.typography.bodyMedium,
+                    style = HarmonyTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (isAllowed) {
-                        FluentTheme.colors.primary
+                        HarmonyTheme.colors.primary
                     } else {
-                        FluentTheme.colors.error
+                        HarmonyTheme.colors.error
                     },
                 )
             }
             Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
-            FluentOutlinedButton(
+            HarmonyOutlinedButton(
                 text = actionLabel,
                 onClick = onAction,
                 modifier = Modifier

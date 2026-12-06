@@ -30,12 +30,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.app.R
 import com.techvisiondz.app.core.ui.components.BrandMark
-import com.techvisiondz.app.core.ui.fluent2.FluentButton
-import com.techvisiondz.app.core.ui.fluent2.FluentProgressIndicator
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentTextField
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
-import com.techvisiondz.app.core.ui.fluent2.FluentTokens
+import com.techvisiondz.app.core.ui.harmony.HarmonyButton
+import com.techvisiondz.app.core.ui.harmony.HarmonyProgressIndicator
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyTextField
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyTokens
 
 // Same deep-navy label used by the brand gradient CTAs so WCAG contrast is kept.
 private val BrandOnGradient = Color(0xFF06121F)
@@ -54,35 +54,35 @@ fun AuthScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(FluentTheme.colors.background),
+            .background(HarmonyTheme.colors.background),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = FluentTokens.Spacing.LG)
-                .padding(vertical = FluentTokens.Spacing.XL),
+                .padding(horizontal = HarmonyTokens.Spacing.LG)
+                .padding(vertical = HarmonyTokens.Spacing.XL),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(FluentTokens.Spacing.MD),
+            verticalArrangement = Arrangement.spacedBy(HarmonyTokens.Spacing.MD),
         ) {
             BrandMark(size = 44.dp, contentDescription = stringResource(R.string.app_name))
             Spacer(modifier = Modifier.height(4.dp))
             BasicText(
                 text = title,
-                style = FluentTheme.typography.displaySmall.copy(
+                style = HarmonyTheme.typography.displaySmall.copy(
                     fontWeight = FontWeight.Bold,
-                    color = FluentTheme.colors.onBackground,
+                    color = HarmonyTheme.colors.onBackground,
                     textAlign = TextAlign.Center,
                 ),
             )
             BasicText(
                 text = subtitle,
-                style = FluentTheme.typography.bodyMedium.copy(
-                    color = FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.bodyMedium.copy(
+                    color = HarmonyTheme.colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 ),
             )
-            Spacer(modifier = Modifier.height(FluentTokens.Spacing.SM))
+            Spacer(modifier = Modifier.height(HarmonyTokens.Spacing.SM))
             content()
         }
     }
@@ -105,7 +105,7 @@ fun AuthField(
     isPassword: Boolean = false,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        FluentTextField(
+        HarmonyTextField(
             value = value,
             onValueChange = onValueChange,
             label = label,
@@ -123,8 +123,8 @@ fun AuthField(
             Spacer(modifier = Modifier.height(4.dp))
             BasicText(
                 text = stringResource(error.messageRes),
-                style = FluentTheme.typography.bodySmall.copy(color = FluentTheme.colors.error),
-                modifier = Modifier.padding(start = FluentTokens.Spacing.SM),
+                style = HarmonyTheme.typography.bodySmall.copy(color = HarmonyTheme.colors.error),
+                modifier = Modifier.padding(start = HarmonyTokens.Spacing.SM),
             )
         }
     }
@@ -147,13 +147,13 @@ fun AuthPrimaryButton(
             modifier = modifier
                 .fillMaxWidth()
                 .background(
-                    brush = FluentTheme.colors.brandGradient(),
-                    shape = FluentTheme.shapes.medium,
+                    brush = HarmonyTheme.colors.brandGradient(),
+                    shape = HarmonyTheme.shapes.medium,
                 )
-                .padding(horizontal = FluentTokens.Spacing.XL, vertical = FluentTokens.Spacing.MD),
+                .padding(horizontal = HarmonyTokens.Spacing.XL, vertical = HarmonyTokens.Spacing.MD),
             contentAlignment = Alignment.Center,
         ) {
-            FluentProgressIndicator(
+            HarmonyProgressIndicator(
                 modifier = Modifier
                     .size(24.dp)
                     .semantics { contentDescription = loadingContentDescription },
@@ -162,7 +162,7 @@ fun AuthPrimaryButton(
             )
         }
     } else {
-        FluentButton(
+        HarmonyButton(
             text = text,
             onClick = onClick,
             modifier = modifier.fillMaxWidth(),
@@ -178,15 +178,15 @@ fun AuthFormError(
     modifier: Modifier = Modifier,
 ) {
     if (error == null) return
-    FluentSurface(
+    HarmonySurface(
         modifier = modifier.fillMaxWidth(),
-        shape = FluentTheme.shapes.medium,
-        color = FluentTheme.colors.errorContainer,
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.errorContainer,
     ) {
         BasicText(
             text = stringResource(error.messageRes),
-            style = FluentTheme.typography.bodyMedium.copy(color = FluentTheme.colors.onErrorContainer),
-            modifier = Modifier.padding(FluentTokens.Spacing.MD),
+            style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onErrorContainer),
+            modifier = Modifier.padding(HarmonyTokens.Spacing.MD),
         )
     }
 }
@@ -198,21 +198,21 @@ fun AuthLinkAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FluentSurface(
+    HarmonySurface(
         onClick = onClick,
-        shape = FluentTheme.shapes.medium,
+        shape = HarmonyTheme.shapes.medium,
         color = Color.Transparent,
         modifier = modifier.fillMaxWidth(),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = FluentTokens.Spacing.MD),
+                .padding(vertical = HarmonyTokens.Spacing.MD),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
                 text = label,
-                style = FluentTheme.typography.labelLarge.copy(color = FluentTheme.colors.primary),
+                style = HarmonyTheme.typography.labelLarge.copy(color = HarmonyTheme.colors.primary),
             )
         }
     }

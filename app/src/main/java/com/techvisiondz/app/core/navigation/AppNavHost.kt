@@ -57,13 +57,11 @@ import com.techvisiondz.app.feature.settings.PrivacyPolicyScreen
 import com.techvisiondz.app.feature.settings.SettingsScreen
 import com.techvisiondz.app.feature.settings.SettingsViewModel
 import com.techvisiondz.app.feature.sources.SourcesScreen
-import com.techvisiondz.app.feature.themes.ThemesScreen
-import com.techvisiondz.app.feature.update.UpdateCenterScreen
-import com.techvisiondz.app.feature.update.UpdateViewModel
 import com.techvisiondz.app.feature.tag.TagArticlesScreen
 import com.techvisiondz.app.feature.tag.TagArticlesViewModel
 import com.techvisiondz.app.feature.tag.TagListScreen
 import com.techvisiondz.app.feature.tag.TagViewModel
+
 /**
  * Root navigation graph for the app.
  */
@@ -74,7 +72,6 @@ fun AppNavHost(
     profileRepository: ProfileRepository = remember { SupabaseProfileRepository() },
     savedArticleRepository: SavedArticleRepository = remember { SupabaseSavedArticleRepository() },
     settingsViewModel: SettingsViewModel? = null,
-    updateViewModel: UpdateViewModel? = null,
     deepLinkTarget: DeepLinkTarget? = null,
 ) {
     val navController = rememberNavController()
@@ -105,18 +102,11 @@ fun AppNavHost(
         val target = deepLinkTarget ?: return@LaunchedEffect
         when (target) {
             is DeepLinkTarget.Article -> navigateToArticle(target.slug)
-            DeepLinkTarget.UpdateCenter -> {
-                val alreadyOpen = navController.currentBackStackEntry?.destination
-                    ?.hasRoute(Routes.UpdateCenter::class) == true
-                if (!alreadyOpen) navController.navigate(Routes.UpdateCenter)
-            }
         }
     }
 
     val effectiveSettingsViewModel = settingsViewModel
         ?: viewModel(factory = SettingsViewModel.Factory)
-    val effectiveUpdateViewModel = updateViewModel
-        ?: viewModel(factory = UpdateViewModel.Factory)
 
     NavHost(
         navController = navController,
@@ -184,21 +174,7 @@ fun AppNavHost(
                 onPermissionsClick = { navController.navigate(Routes.PermissionsDetails) },
                 onNotificationsClick = { navController.navigate(Routes.Notifications) },
                 onSourcesClick = { navController.navigate(Routes.Sources) },
-                onThemesClick = { navController.navigate(Routes.Themes) },
-                onUpdatesClick = { navController.navigate(Routes.UpdateCenter) },
                 viewModel = effectiveSettingsViewModel,
-            )
-        }
-        composable<Routes.Themes> {
-            ThemesScreen(
-                viewModel = effectiveSettingsViewModel,
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable<Routes.UpdateCenter> {
-            UpdateCenterScreen(
-                viewModel = effectiveUpdateViewModel,
-                onBack = { navController.popBackStack() },
             )
         }
         composable<Routes.About> {

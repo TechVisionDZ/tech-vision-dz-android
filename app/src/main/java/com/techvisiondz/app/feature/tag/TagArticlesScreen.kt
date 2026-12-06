@@ -1,7 +1,7 @@
 package com.techvisiondz.app.feature.tag
-import com.techvisiondz.app.core.ui.fluent2.FluentPullToRefresh
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
+import com.techvisiondz.app.core.ui.harmony.HarmonyPullToRefresh
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHost
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHostState
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,7 +33,7 @@ fun TagArticlesScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val refreshError by viewModel.refreshError.collectAsState()
     val refreshErrorMessage = stringResource(R.string.refresh_error)
-    val snackbarHostState = remember { FluentSnackbarHostState() }
+    val snackbarHostState = remember { HarmonySnackbarHostState() }
 
     LaunchedEffect(refreshError) {
         val message = refreshError
@@ -48,9 +48,9 @@ fun TagArticlesScreen(
     BackTopBarScreen(
         title = stringResource(R.string.tags_articles),
         onBack = onBack,
-        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { HarmonySnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
-        FluentPullToRefresh(
+        HarmonyPullToRefresh(
             isRefreshing = isRefreshing,
             onRefresh = viewModel::refresh,
             modifier = Modifier.fillMaxSize().padding(innerPadding),

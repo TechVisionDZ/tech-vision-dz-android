@@ -1,9 +1,9 @@
 package com.techvisiondz.app.feature.account
-import com.techvisiondz.app.core.ui.fluent2.FluentIcon
-import com.techvisiondz.app.core.ui.fluent2.FluentProgressIndicator
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyIcon
+import com.techvisiondz.app.core.ui.harmony.HarmonyProgressIndicator
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -110,11 +110,11 @@ private fun AccountContent(
         )
         Spacer(modifier = Modifier.height(TechVisionSpacing.Lg))
 
-        FluentText(
+        HarmonyText(
             text = displayName,
-            style = FluentTheme.typography.headlineSmall,
+            style = HarmonyTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            color = FluentTheme.colors.onBackground,
+            color = HarmonyTheme.colors.onBackground,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -122,23 +122,23 @@ private fun AccountContent(
         Spacer(modifier = Modifier.height(4.dp))
 
         profile.email?.takeIf { it.isNotBlank() }?.let { email ->
-            FluentText(
+            HarmonyText(
                 text = email,
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.bodyMedium,
+                color = HarmonyTheme.colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
         }
 
-        FluentText(
+        HarmonyText(
             text = stringResource(
                 R.string.account_member_since,
                 formatPublishedAt(profile.createdAt.orEmpty()),
             ),
-            style = FluentTheme.typography.bodySmall,
-            color = FluentTheme.colors.onSurfaceVariant,
+            style = HarmonyTheme.typography.bodySmall,
+            color = HarmonyTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
 
@@ -153,15 +153,15 @@ private fun AccountContent(
         Spacer(modifier = Modifier.weight(1f))
 
         if (signOutError != null) {
-            FluentSurface(
+            HarmonySurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = FluentTheme.shapes.medium,
-                color = FluentTheme.colors.errorContainer,
+                shape = HarmonyTheme.shapes.medium,
+                color = HarmonyTheme.colors.errorContainer,
             ) {
-                FluentText(
+                HarmonyText(
                     text = stringResource(signOutError.messageRes),
-                    color = FluentTheme.colors.onErrorContainer,
-                    style = FluentTheme.typography.bodyMedium,
+                    color = HarmonyTheme.colors.onErrorContainer,
+                    style = HarmonyTheme.typography.bodyMedium,
                     modifier = Modifier.padding(TechVisionSpacing.Md),
                 )
             }
@@ -179,14 +179,14 @@ private fun AccountContent(
 /** Navigation row opening the Saved Articles screen. */
 @Composable
 private fun SavedArticlesRow(onClick: () -> Unit) {
-    FluentSurface(
+    HarmonySurface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("account_saved_articles"),
         onClick = onClick,
-        shape = FluentTheme.shapes.medium,
-        color = FluentTheme.colors.surfaceContainerHigh,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
     ) {
         Row(
             modifier = Modifier
@@ -198,22 +198,22 @@ private fun SavedArticlesRow(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TechVisionSpacing.Md),
         ) {
-            FluentIcon(
+            HarmonyIcon(
                 imageVector = TechVisionIcons.Bookmark,
                 contentDescription = null,
-                tint = FluentTheme.colors.primary,
+                tint = HarmonyTheme.colors.primary,
             )
-            FluentText(
+            HarmonyText(
                 text = stringResource(R.string.saved_articles_menu),
-                style = FluentTheme.typography.bodyLarge,
+                style = HarmonyTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = FluentTheme.colors.onSurface,
+                color = HarmonyTheme.colors.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            FluentIcon(
+            HarmonyIcon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = FluentTheme.colors.onSurfaceVariant,
+                tint = HarmonyTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -222,14 +222,14 @@ private fun SavedArticlesRow(onClick: () -> Unit) {
 /** Navigation row opening the Settings screen. */
 @Composable
 private fun SettingsRow(onClick: () -> Unit) {
-    FluentSurface(
+    HarmonySurface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("account_settings"),
         onClick = onClick,
-        shape = FluentTheme.shapes.medium,
-        color = FluentTheme.colors.surfaceContainerHigh,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
     ) {
         Row(
             modifier = Modifier
@@ -241,22 +241,22 @@ private fun SettingsRow(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TechVisionSpacing.Md),
         ) {
-            FluentIcon(
+            HarmonyIcon(
                 imageVector = Icons.Filled.Settings,
                 contentDescription = null,
-                tint = FluentTheme.colors.primary,
+                tint = HarmonyTheme.colors.primary,
             )
-            FluentText(
+            HarmonyText(
                 text = stringResource(R.string.settings),
-                style = FluentTheme.typography.bodyLarge,
+                style = HarmonyTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = FluentTheme.colors.onSurface,
+                color = HarmonyTheme.colors.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            FluentIcon(
+            HarmonyIcon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = FluentTheme.colors.onSurfaceVariant,
+                tint = HarmonyTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -270,11 +270,11 @@ private fun Avatar(
     avatarUrl: String?,
     contentDescription: String,
 ) {
-    FluentSurface(
+    HarmonySurface(
         modifier = Modifier.size(84.dp),
         shape = CircleShape,
-        color = FluentTheme.colors.surfaceContainerHigh,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        color = HarmonyTheme.colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
     ) {
         val url = avatarUrl?.takeIf { it.startsWith("http") }
         Box(
@@ -289,10 +289,10 @@ private fun Avatar(
                     contentScale = ContentScale.Crop,
                 )
             } else {
-                FluentIcon(
+                HarmonyIcon(
                     imageVector = Icons.Filled.Person,
                     contentDescription = null,
-                    tint = FluentTheme.colors.primary,
+                    tint = HarmonyTheme.colors.primary,
                     modifier = Modifier.size(40.dp),
                 )
             }
@@ -305,13 +305,13 @@ private fun SignOutButton(
     isLoading: Boolean,
     onSignOut: () -> Unit,
 ) {
-    FluentSurface(
+    HarmonySurface(
         onClick = if (!isLoading) onSignOut else null,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("account_sign_out"),
-        shape = FluentTheme.shapes.medium,
-        color = FluentTheme.colors.errorContainer,
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.errorContainer,
     ) {
         Row(
             modifier = Modifier.padding(vertical = TechVisionSpacing.Md),
@@ -319,19 +319,19 @@ private fun SignOutButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isLoading) {
-                FluentProgressIndicator(
+                HarmonyProgressIndicator(
                     modifier = Modifier.size(18.dp),
                     strokeWidth = 2.dp,
-                    color = FluentTheme.colors.onErrorContainer,
+                    color = HarmonyTheme.colors.onErrorContainer,
                 )
                 Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
             }
-            FluentText(
+            HarmonyText(
                 text = stringResource(
                     if (isLoading) R.string.account_sign_out_loading else R.string.account_sign_out,
                 ),
-                color = FluentTheme.colors.onErrorContainer,
-                style = FluentTheme.typography.labelLarge,
+                color = HarmonyTheme.colors.onErrorContainer,
+                style = HarmonyTheme.typography.labelLarge,
             )
         }
     }

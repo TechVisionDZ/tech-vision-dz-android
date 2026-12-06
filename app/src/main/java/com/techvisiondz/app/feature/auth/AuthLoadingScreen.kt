@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.techvisiondz.app.core.ui.components.LoadingState
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 /**
  * Full-screen branded loading state shown while the persisted session is being
@@ -18,7 +18,7 @@ fun AuthLoadingScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(FluentTheme.colors.background),
+            .background(HarmonyTheme.colors.background),
     ) {
         LoadingState(modifier = Modifier.fillMaxSize())
     }

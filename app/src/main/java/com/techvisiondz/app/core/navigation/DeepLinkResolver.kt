@@ -8,22 +8,13 @@ import java.net.URLDecoder
  * A deep link the app understands how to route.
  *
  * Only destinations backed by an existing [Routes] entry are modeled. The
- * canonical web structure is reused as-is (no invented URL format), so today
- * this is exactly the article URL built by [ArticleUrlBuilder]. Tag and video
- * links are intentionally absent: the site/app have no such canonical URL and
- * no dedicated destination.
+ * canonical web structure is reused as-is (no invented URL format), so this is
+ * exactly the article URL built by [ArticleUrlBuilder].
  */
 sealed interface DeepLinkTarget {
 
     /** `https://techvisiondz.com/article/{slug}` → [Routes.ArticleDetail]. */
     data class Article(val slug: String) : DeepLinkTarget
-
-    /**
-     * A push notification asking the user to open the in-app Update Center.
-     * This is an internal route, not a public URL, so it is never produced by
-     * [DeepLinkResolver].
-     */
-    data object UpdateCenter : DeepLinkTarget
 }
 
 /**

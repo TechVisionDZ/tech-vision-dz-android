@@ -1,7 +1,7 @@
 package com.techvisiondz.app.feature.settings
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -39,10 +39,10 @@ fun PrivacyPolicyScreen(
                 .padding(top = TechVisionSpacing.Xl, bottom = TechVisionSpacing.Xl)
                 .testTag("privacy_policy_content"),
         ) {
-            FluentText(
+            HarmonyText(
                 text = stringResource(R.string.privacy_policy_intro),
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurface,
+                style = HarmonyTheme.typography.bodyMedium,
+                color = HarmonyTheme.colors.onSurface,
             )
 
             Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
@@ -85,24 +85,24 @@ fun PrivacyPolicyScreen(
 
 @Composable
 private fun PrivacySection(title: String, body: String) {
-    FluentSurface(
+    HarmonySurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = FluentTheme.shapes.medium,
-        color = FluentTheme.colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
-            FluentText(
+            HarmonyText(
                 text = title,
-                style = FluentTheme.typography.titleSmall,
+                style = HarmonyTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = FluentTheme.colors.primary,
+                color = HarmonyTheme.colors.primary,
             )
             Spacer(modifier = Modifier.height(TechVisionSpacing.Sm))
-            FluentText(
+            HarmonyText(
                 text = body,
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = HarmonyTheme.typography.bodyMedium,
+                color = HarmonyTheme.colors.onSurfaceVariant,
             )
         }
     }

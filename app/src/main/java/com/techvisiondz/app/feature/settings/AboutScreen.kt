@@ -1,10 +1,10 @@
 package com.techvisiondz.app.feature.settings
-import com.techvisiondz.app.core.ui.fluent2.FluentIcon
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHost
-import com.techvisiondz.app.core.ui.fluent2.FluentSnackbarHostState
-import com.techvisiondz.app.core.ui.fluent2.FluentSurface
-import com.techvisiondz.app.core.ui.fluent2.FluentText
-import com.techvisiondz.app.core.ui.fluent2.FluentTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyIcon
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHost
+import com.techvisiondz.app.core.ui.harmony.HarmonySnackbarHostState
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyText
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -43,7 +43,7 @@ private const val OFFICIAL_WEBSITE_URL = "https://techvisiondz.com"
 fun AboutScreen(
     onBack: () -> Unit,
 ) {
-    val snackbarHostState = remember { FluentSnackbarHostState() }
+    val snackbarHostState = remember { HarmonySnackbarHostState() }
     val websiteFailureMessage = stringResource(R.string.settings_website_error)
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
@@ -64,7 +64,7 @@ fun AboutScreen(
     BackTopBarScreen(
         title = stringResource(R.string.about_title),
         onBack = onBack,
-        snackbarHost = { FluentSnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { HarmonySnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -74,42 +74,42 @@ fun AboutScreen(
                 .padding(horizontal = TechVisionSpacing.Lg)
                 .padding(top = TechVisionSpacing.Xl, bottom = TechVisionSpacing.Xl),
         ) {
-            FluentSurface(
+            HarmonySurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("about_card"),
-                shape = FluentTheme.shapes.medium,
-                color = FluentTheme.colors.surfaceContainerHigh,
-                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+                shape = HarmonyTheme.shapes.medium,
+                color = HarmonyTheme.colors.surfaceContainerHigh,
+                border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
             ) {
                 Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         BrandMark(size = 56.dp)
                         Spacer(modifier = Modifier.width(TechVisionSpacing.Md))
                         Column {
-                            FluentText(
+                            HarmonyText(
                                 text = stringResource(R.string.app_name),
-                                style = FluentTheme.typography.titleMedium,
+                                style = HarmonyTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
-                            FluentText(
+                            HarmonyText(
                                 text = stringResource(R.string.home_tagline),
-                                style = FluentTheme.typography.bodySmall,
-                                color = FluentTheme.colors.onSurfaceVariant,
+                                style = HarmonyTheme.typography.bodySmall,
+                                color = HarmonyTheme.colors.onSurfaceVariant,
                             )
                         }
                     }
                     Spacer(modifier = Modifier.height(TechVisionSpacing.Lg))
-                    FluentText(
+                    HarmonyText(
                         text = stringResource(R.string.about_description),
-                        style = FluentTheme.typography.bodyMedium,
-                        color = FluentTheme.colors.onSurface,
+                        style = HarmonyTheme.typography.bodyMedium,
+                        color = HarmonyTheme.colors.onSurface,
                     )
                     Spacer(modifier = Modifier.height(TechVisionSpacing.Lg))
-                    FluentText(
+                    HarmonyText(
                         text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-                        style = FluentTheme.typography.bodySmall,
-                        color = FluentTheme.colors.onSurfaceVariant,
+                        style = HarmonyTheme.typography.bodySmall,
+                        color = HarmonyTheme.colors.onSurfaceVariant,
                     )
                 }
             }
@@ -117,26 +117,26 @@ fun AboutScreen(
             Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
 
             // Developer attribution
-            FluentSurface(
+            HarmonySurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("about_developer_attribution"),
-                shape = FluentTheme.shapes.medium,
-                color = FluentTheme.colors.surfaceContainerLow,
-                border = BorderStroke(1.dp, FluentTheme.colors.outlineVariant),
+                shape = HarmonyTheme.shapes.medium,
+                color = HarmonyTheme.colors.surfaceContainerLow,
+                border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
             ) {
                 Column(modifier = Modifier.padding(TechVisionSpacing.Lg)) {
-                    FluentText(
+                    HarmonyText(
                         text = stringResource(R.string.developer_attribution),
-                        style = FluentTheme.typography.titleSmall,
+                        style = HarmonyTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = FluentTheme.colors.primary,
+                        color = HarmonyTheme.colors.primary,
                     )
                     Spacer(modifier = Modifier.height(TechVisionSpacing.Xs))
-                    FluentText(
+                    HarmonyText(
                         text = "Designed & Engineered for Tech Vision DZ Algeria.",
-                        style = FluentTheme.typography.bodySmall,
-                        color = FluentTheme.colors.onSurfaceVariant,
+                        style = HarmonyTheme.typography.bodySmall,
+                        color = HarmonyTheme.colors.onSurfaceVariant,
                     )
                 }
             }
@@ -144,14 +144,14 @@ fun AboutScreen(
             Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
 
             if (safeWebsiteUrl != null) {
-                FluentSurface(
+                HarmonySurface(
                     onClick = openWebsite,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("about_website_button"),
-                    shape = FluentTheme.shapes.medium,
-                    color = FluentTheme.colors.primaryContainer,
-                    border = BorderStroke(1.dp, FluentTheme.colors.primary),
+                    shape = HarmonyTheme.shapes.medium,
+                    color = HarmonyTheme.colors.primaryContainer,
+                    border = BorderStroke(1.dp, HarmonyTheme.colors.primary),
                 ) {
                     Row(
                         modifier = Modifier.padding(
@@ -161,21 +161,21 @@ fun AboutScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            FluentText(
+                            HarmonyText(
                                 text = stringResource(R.string.about_website),
-                                style = FluentTheme.typography.labelLarge,
-                                color = FluentTheme.colors.onPrimaryContainer,
+                                style = HarmonyTheme.typography.labelLarge,
+                                color = HarmonyTheme.colors.onPrimaryContainer,
                             )
-                            FluentText(
+                            HarmonyText(
                                 text = OFFICIAL_WEBSITE_URL,
-                                style = FluentTheme.typography.bodySmall,
-                                color = FluentTheme.colors.onPrimaryContainer.copy(alpha = 0.8f),
+                                style = HarmonyTheme.typography.bodySmall,
+                                color = HarmonyTheme.colors.onPrimaryContainer.copy(alpha = 0.8f),
                             )
                         }
-                        FluentIcon(
+                        HarmonyIcon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
-                            tint = FluentTheme.colors.onPrimaryContainer,
+                            tint = HarmonyTheme.colors.onPrimaryContainer,
                         )
                     }
                 }

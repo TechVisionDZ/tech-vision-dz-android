@@ -1,7 +1,7 @@
 # TECH VISION DZ — Android App
 
 [![GitHub Release](https://img.shields.io/github/v/release/TechVisionDZ/tech-vision-dz-android?include_prereleases&style=flat-square)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/latest)
-[![Min Android](https://img.shields.io/badge/Min%20SDK-26%20%28Android%208.0%29-blue?style=flat-square)](https://developer.android.com/about/versions/oreo)
+[![Min Android](https://img.shields.io/badge/Min%20SDK-36%20%28Android%2016%29-blue?style=flat-square)](https://developer.android.com/about/versions/16)
 [![Target SDK](https://img.shields.io/badge/Target%20SDK-37-success?style=flat-square)](https://developer.android.com/)
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red?style=flat-square)](LICENSE)
 [![Copyright](https://img.shields.io/badge/Copyright-%C2%A9%202026%20TECH%20VISION%20DZ-blue?style=flat-square)](COPYRIGHT.md)
@@ -23,13 +23,13 @@ The official Android application for **TECH VISION DZ**, an Algerian technology 
 
 | Metric | Details |
 |---|---|
-| **Latest Stable Version** | `v1.2.18` |
-| **Version Code** | `29` |
-| **Minimum Android Version** | Android 8.0 Oreo (API 26) |
+| **Latest Stable Version** | `v1.2.19` |
+| **Version Code** | `30` |
+| **Minimum Android Version** | Android 16 (API 36) |
 | **Compile SDK** | 37 |
 | **Target SDK** | 37 |
 | **Package Name** | `com.techvisiondz.app` |
-| **GitHub Release** | [View v1.2.18 Release](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/tag/v1.2.18) |
+| **GitHub Release** | [View v1.2.19 Release](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/tag/v1.2.19) |
 | **Official Website Download** | [techvisiondz.com/app](https://techvisiondz.com/app) |
 
 ---
@@ -58,20 +58,21 @@ Visit the official website at **[techvisiondz.com](https://techvisiondz.com)**.
 - **Account Management** — Secure sign in, registration, and password recovery.
 - **Saved Articles / Bookmarks** — Save articles to your library for offline reading or quick reference.
 - **Deep Linking** — Direct article navigation via shared HTTPS links (`https://techvisiondz.com/article/{slug}`).
-- **Theme Customization** — System, Light, and Dark mode support with instant switching.
-- **Themes Center** — Calendar-driven seasonal and event themes (national, religious, international, technology, and seasonal) layered as accent and surface-tint changes over Fluent 2, with manual or automatic selection and refresh at local midnight.
-- **In-app Update Center** — GitHub-Releases-driven updates read from verified `update-manifest.json` metadata, with resumable APK download, SHA-256/package/version/signing-certificate verification, installer hand-off, and a mandatory-update gate for security or data-loss releases.
+- **Appearance** — System, Light, and Dark mode support with instant switching.
+- **Share App** — One tap opens the native Android sharesheet with the official TECH VISION DZ website.
+- **Aurora Glass interface** — A complete blue glass design language with layered translucent surfaces, ambient light, soft gradients and calm motion.
 
 ---
 
 ## Design System
 
-The interface is built on **Jetpack Compose** with a **custom, Fluent 2-inspired design system** maintained inside the app itself. The application UI does not use Material 3.
+The interface is built on **Jetpack Compose** with the **TECH VISION DZ “Aurora Glass” design system** maintained inside the app itself. The application UI does not use Material 3 and ships no alternative design system.
 
 - **Kotlin** and **Jetpack Compose**, using Compose UI and Foundation APIs directly.
-- A **Fluent 2-inspired design system** implemented in `core/ui/fluent2` (custom color schemes, type ramp, shapes, spacing, elevation, and surface primitives).
-- **Custom Fluent components** shared across screens instead of Material components, so every surface, control, and dialog follows the same visual language.
-- **Light and Dark theme support**, driven by a Fluent token bundle rather than dynamic Material color. Dynamic color is intentionally disabled so the TECH VISION DZ identity is consistent on every device.
+- The design language lives in `core/ui/harmony` (custom color schemes, type ramp, soft shapes, spacing, elevation, glass surfaces and ambient backdrop).
+- **Glassmorphism** — translucent panes with bright top-edge highlights, brand-tinted shadows, blurred ambient light orbs and a blue → violet → aqua brand gradient.
+- **Custom Harmony components** shared across screens instead of Material components, so every surface, control, and dialog follows the same visual language.
+- **Light and Dark appearances**, driven by a design-token bundle rather than dynamic Material color. Dynamic color is intentionally disabled so the TECH VISION DZ identity is consistent on every device.
 
 ---
 
@@ -100,14 +101,13 @@ The website and the Android application share the same **brand identity**; they 
 
 - **Language**: [Kotlin](https://kotlinlang.org/) `2.2.10`
 - **UI Toolkit**: [Jetpack Compose](https://developer.android.com/jetpack/compose) (Compose BOM `2026.08.00`) with Compose UI and Foundation APIs
-- **Design System**: Custom Fluent 2-inspired design system and components (light & dark themes)
+- **Design System**: Custom Harmony-inspired design system and components (light & dark themes)
 - **Architecture**: MVVM with a repository layer, unidirectional data flow, and Kotlin coroutines/Flow
 - **Navigation**: [Jetpack Navigation Compose](https://developer.android.com/jetpack/compose/navigation)
 - **Backend & Database**: [Supabase](https://supabase.com/) (Auth, PostgREST, Storage) — Supabase Kotlin SDK `3.2.0`
 - **Networking**: [Ktor Client](https://ktor.io/) (OkHttp engine, `3.2.3`) with Kotlin Serialization (`1.8.1`)
 - **Image Loading**: [Coil](https://coil-kt.github.io/coil/) `3.3.0`
 - **Notifications**: Firebase Cloud Messaging (Firebase BOM `33.10.0`)
-- **Background Work**: AndroidX WorkManager (periodic, constraint-aware update checks scheduled by the OS)
 - **Build System**: Gradle Kotlin DSL with a version catalog (`gradle/libs.versions.toml`), Android Gradle Plugin `9.5.3`
 - **Release Optimization**: R8 code/resource shrinking (`optimization { enable = true }`) with explicit keep rules in `app/src/main/keepRules/rules.keep`
 - **CI/CD**: GitHub Actions automated release workflow (build, sign, verify, publish)
@@ -125,15 +125,13 @@ app/
 │   │   ├── navigation/        # Navigation graph, routes, deep-link resolution
 │   │   ├── network/           # Supabase client provider
 │   │   ├── notification/      # FCM service, notification payloads and permissions
-│   │   ├── settings/          # Persisted theme, language and notification preferences
-│   │   ├── theme/             # Seasonal/event theme catalogue, schedule and activation
+│   │   ├── settings/          # Persisted appearance, language and notification preferences
 │   │   ├── ui/                # Shared state, formatters, icons, shared components
-│   │   │   └── fluent2/       # Fluent 2-inspired design system (tokens, theme, components)
-│   │   ├── update/            # GitHub Releases updater (check, download, verify, install)
-│   │   └── util/              # Article text/URL/share, download & video URL policies
+│   │   │   └── harmony/       # Aurora Glass design system (tokens, theme, glass components)
+│   │   └── util/              # Article & app share, download & video URL policies
 │   ├── feature/               # Feature modules: home, article, search, category, tag,
-│   │                          # author, account, auth, saved, settings, sources, themes, update
-│   └── ui/theme/              # Root theme wrapper that selects the Fluent color scheme
+│   │                          # author, account, auth, saved, settings, sources
+│   └── ui/theme/              # Root theme wrapper that selects the Harmony color scheme
 ├── src/main/keepRules/        # Explicit R8 keep rules (Room databases, Firebase registrars)
 ├── src/main/res/
 │   ├── drawable/, drawable-nodpi/   # Brand logo, launcher foreground/monochrome, splash art
@@ -159,13 +157,13 @@ There are two official download channels for the TECH VISION DZ Android app:
 1. **Official website** — [techvisiondz.com/app](https://techvisiondz.com/app)
 2. **GitHub Releases** — [github.com/TechVisionDZ/tech-vision-dz-android/releases](https://github.com/TechVisionDZ/tech-vision-dz-android/releases)
 
-### Direct APK (v1.2.18)
+### Direct APK (v1.2.19)
 
-- [Download `app-release.apk` for v1.2.18 (Version Code 29)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/download/v1.2.18/app-release.apk)
+- [Download `app-release.apk` for v1.2.19 (Version Code 30)](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/download/v1.2.19/app-release.apk)
 
 Production APKs are signed with the project's production signing key and verified through the existing GitHub Actions release workflow before publication. The workflow also publishes an `update-manifest.json` asset that the in-app updater uses to validate version, download URL, and APK SHA-256.
 
-**Minimum supported version:** Android 8.0 Oreo (API 26).
+**Minimum supported version:** Android 16 (API 36). Android 15 and earlier are not supported.
 
 ---
 
@@ -174,7 +172,7 @@ Production APKs are signed with the project's production signing key and verifie
 ### Requirements
 - Android Studio (Koala / Ladybug or newer recommended)
 - JDK 17 or higher (the release workflow uses JDK 21)
-- Android SDK (Compile SDK 37, Min SDK 26)
+- Android SDK (Compile SDK 37, Min SDK 36)
 
 ### Building the Project
 1. Clone the repository:
@@ -194,14 +192,13 @@ Production APKs are signed with the project's production signing key and verifie
 
 Releases are produced by the GitHub Actions workflow in `.github/workflows/release.yml`:
 
-- **Version tags** follow `vMAJOR.MINOR.PATCH` (for example `v1.2.18`). Pushing such a tag is the only path that publishes a production release; ordinary pushes to `main` do not.
+- **Version tags** follow `vMAJOR.MINOR.PATCH` (for example `v1.2.19`). Pushing such a tag is the only path that publishes a production release; ordinary pushes to `main` do not.
 - **Version validation** — the workflow checks that the tag/release version is a semantic `X.Y.Z` version and matches `versionName` in `app/build.gradle.kts`, then reads `versionCode`/`versionName` back from the built APK.
 - **Build and sign** — the APK is built and signed using keystore credentials supplied through protected repository secrets. Secrets are injected only at step scope, the keystore is materialized in the runner's temporary directory, and signing material is deleted afterwards. No secret or signing credential is stored in the repository.
 - **Verification** — the `verifyReleaseApk` task inspects the freshly built APK: application ID, version code/name, install permission, FileProvider configuration, structure, SHA-256, and the **production signing certificate** against a pinned public digest. A different certificate fails the release.
 - **Monotonic versioning** — the new `versionCode` must be greater than the previous published release's `versionCode`.
 - **Publish** — on a successful tag build, the GitHub Release is created with two assets: `app-release.apk` and `update-manifest.json`.
-- **Mandatory production updates** — every official tag-push release publishes `"mandatory": true` in `update-manifest.json`, so safety and data-loss updates cannot be postponed. The `mandatory` input only affects `workflow_dispatch` dry runs.
-- **Optional update push** — after publishing, the workflow sends a data-only FCM update notification when the FCM service-account secret is configured. Without it the release still publishes and the in-app Update Center still works.
+- **Release metadata** — every official tag-push release publishes `update-manifest.json` alongside the APK for distribution tooling. The app itself no longer checks for or installs updates; releases are distributed manually during this development period.
 
 Manual `workflow_dispatch` runs execute the same validation pipeline as a dry run and never create a tag or publish a release.
 
