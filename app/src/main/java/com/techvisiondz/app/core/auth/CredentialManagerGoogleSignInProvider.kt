@@ -52,8 +52,10 @@ class CredentialManagerGoogleSignInProvider(
             throw GoogleSignInException.Cancelled
         } catch (e: NoCredentialException) {
             throw GoogleSignInException.NoCredential
-        } catch (e: GetCredentialException) {
+        } catch (e: androidx.credentials.exceptions.GetCredentialProviderConfigurationException) {
             throw GoogleSignInException.Unavailable
+        } catch (e: GetCredentialException) {
+            throw GoogleSignInException.Failed(e)
         }
 
         val credential = response.credential
