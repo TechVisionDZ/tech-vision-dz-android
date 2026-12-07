@@ -13,10 +13,8 @@ import com.techvisiondz.app.R
 /**
  * Sign In screen — the entry point of the authentication flow whenever no
  * active session exists. Fills the TECH VISION DZ identity: brand mark, title,
- * email + password fields, a gradient submit button, and dismissal to
- * password recovery / sign-up. Navigation out of this screen happens through
- * the callbacks; the navigation host reacts to
- * [com.techvisiondz.app.core.data.AuthState.Authenticated] once sign-in succeeds.
+ * quick authentication options (Google, Passkey), email + password fields,
+ * a gradient submit button, and links to password recovery / sign-up.
  */
 @Composable
 fun SignInScreen(
@@ -31,6 +29,45 @@ fun SignInScreen(
         subtitle = stringResource(R.string.auth_sign_in_subtitle),
     ) {
         AuthFormError(error = uiState.authError)
+
+        if (uiState.googleSignInAvailable) {
+            AuthSecondaryButton(
+                text = stringResource(
+                    if (uiState.isGoogleSigningIn) {
+                        R.string.auth_google_loading
+                    } else {
+                        R.string.auth_continue_with_google
+                    },
+                ),
+                onClick = viewModel::signInWithGoogle,
+                loadingContentDescription = stringResource(R.string.auth_google_loading),
+                isLoading = uiState.isGoogleSigningIn,
+                enabled = !uiState.isLoading && !uiState.isPasskeySigningIn,
+                modifier = Modifier.testTag("sign_in_google"),
+            )
+        }
+
+        if (uiState.passkeySignInAvailable) {
+            AuthSecondaryButton(
+                text = stringResource(
+                    if (uiState.isPasskeySigningIn) {
+                        R.string.auth_passkey_loading
+                    } else {
+                        R.string.auth_continue_with_passkey
+                    },
+                ),
+                onClick = viewModel::signInWithPasskey,
+                loadingContentDescription = stringResource(R.string.auth_passkey_loading),
+                isLoading = uiState.isPasskeySigningIn,
+                enabled = !uiState.isLoading && !uiState.isGoogleSigningIn,
+                modifier = Modifier.testTag("sign_in_passkey"),
+            )
+        }
+
+        if (uiState.googleSignInAvailable || uiState.passkeySignInAvailable) {
+            AuthDivider(label = stringResource(R.string.auth_or_divider))
+        }
+
         AuthField(
             value = uiState.email,
             onValueChange = viewModel::onEmailChange,

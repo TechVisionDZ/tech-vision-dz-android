@@ -18,5 +18,13 @@ data class UserProfile(
     val email: String? = null,
     @SerialName("display_name") val displayName: String? = null,
     @SerialName("avatar_url") val avatarUrl: String? = null,
+    @SerialName("date_of_birth") val dateOfBirth: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
-)
+    @SerialName("account_status") val accountStatus: String? = null,
+    @SerialName("deletion_requested_at") val deletionRequestedAt: String? = null,
+    @SerialName("deletion_scheduled_for") val deletionScheduledFor: String? = null,
+) {
+    /** True when the server has the account scheduled for permanent deletion. */
+    val isPendingDeletion: Boolean
+        get() = accountStatus == AccountDeletionStatus.PENDING_DELETION
+}

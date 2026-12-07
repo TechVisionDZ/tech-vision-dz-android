@@ -32,9 +32,11 @@ data class SignUpUiState(
     val email: String = "",
     val password: String = "",
     val confirmPassword: String = "",
+    val dateOfBirth: String = "",
     val emailError: FieldError? = null,
     val passwordError: FieldError? = null,
     val confirmPasswordError: FieldError? = null,
+    val dateOfBirthError: FieldError? = null,
     val authError: AuthError? = null,
     val isLoading: Boolean = false,
     val signUpSucceeded: Boolean = false,
@@ -67,6 +69,10 @@ class SignUpViewModel(
         _uiState.update { it.copy(confirmPassword = value, confirmPasswordError = null, authError = null) }
     }
 
+    fun onDateOfBirthChange(value: String) {
+        _uiState.update { it.copy(dateOfBirth = value, dateOfBirthError = null, authError = null) }
+    }
+
     fun clearAuthError() {
         _uiState.update { it.copy(authError = null) }
     }
@@ -78,12 +84,14 @@ class SignUpViewModel(
         val emailError = validateEmail(state.email)
         val passwordError = validatePassword(state.password)
         val confirmPasswordError = validateConfirmPassword(state.password, state.confirmPassword)
-        if (emailError != null || passwordError != null || confirmPasswordError != null) {
+        val dateOfBirthError = validateDateOfBirth(state.dateOfBirth)
+        if (emailError != null || passwordError != null || confirmPasswordError != null || dateOfBirthError != null) {
             _uiState.update {
                 it.copy(
                     emailError = emailError,
                     passwordError = passwordError,
                     confirmPasswordError = confirmPasswordError,
+                    dateOfBirthError = dateOfBirthError,
                     authError = null,
                 )
             }
@@ -94,7 +102,7 @@ class SignUpViewModel(
         viewModelScope.launch {
             try {
                 val signedUpEmail = state.email.trim()
-                repository.signUpWithEmail(signedUpEmail, state.password)
+                repository.signUpWithEmail(signedUpEmail, state.password, state.dateOfBirth.trim())
                 _uiState.update {
                     it.copy(isLoading = false, signUpSucceeded = true, signedUpEmail = signedUpEmail)
                 }

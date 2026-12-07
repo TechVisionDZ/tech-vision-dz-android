@@ -1,5 +1,6 @@
 package com.techvisiondz.app.core.data.repository
 
+import com.techvisiondz.app.core.config.AppConfig
 import com.techvisiondz.app.core.data.AuthenticatedUserInfo
 import com.techvisiondz.app.core.data.AuthException
 import com.techvisiondz.app.core.data.AuthState
@@ -8,18 +9,32 @@ import com.techvisiondz.app.core.network.SupabaseClientProvider
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.exception.AuthErrorCode
 import io.github.jan.supabase.auth.exception.AuthRestException
+import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.user.UserInfo
+import io.github.jan.supabase.auth.user.UserSession
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.exceptions.RestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.request.headers
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.io.IOException
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
 
 /**
  * Supabase-backed [AuthRepository] for the existing TECH VISION DZ project.
@@ -58,11 +73,105 @@ class SupabaseAuthRepository(
         }
     }
 
-    override suspend fun signUpWithEmail(email: String, password: String) {
+    override suspend fun signInWithGoogleIdToken(idToken: String) {
+        runAuth {
+            auth.signInWith(IDToken) {
+                this.idToken = idToken
+                provider = Google
+            }
+        }
+    }
+
+    override suspend fun getPasskeyAuthenticationChallenge(): PasskeyAuthenticationChallenge {
+        return try {
+            val url = AppConfig.SUPABASE_URL.trim()
+            val key = AppConfig.SUPABASE_ANON_KEY.trim()
+            if (url.isBlank() || key.isBlank()) {
+                throw AuthException.Unknown(IllegalStateException("Supabase configuration is missing"))
+            }
+            val response = SupabaseClientProvider.client.httpClient.post("$url/auth/v1/passkeys/authentication/options") {
+                headers {
+                    append("apikey", key)
+                    append("Content-Type", "application/json")
+                }
+            }
+            if (response.status.value in 200..299) {
+                val responseBody = response.bodyAsText()
+                val jsonElement = Json.parseToJsonElement(responseBody)
+                val jsonObject = jsonElement.jsonObject
+                val challengeId = jsonObject["challenge_id"]?.jsonPrimitive?.content
+                    ?: throw AuthException.Unknown(IllegalStateException("Missing challenge_id"))
+                val optionsElement = jsonObject["options"]
+                    ?: throw AuthException.Unknown(IllegalStateException("Missing passkey options"))
+                val optionsJson = when {
+                    optionsElement is JsonObject -> optionsElement.toString()
+                    optionsElement is JsonPrimitive -> optionsElement.content
+                    else -> optionsElement.toString()
+                }
+                val expiresAt = jsonObject["expires_at"]?.jsonPrimitive?.longOrNull
+                PasskeyAuthenticationChallenge(
+                    challengeId = challengeId,
+                    optionsJson = optionsJson,
+                    expiresAt = expiresAt,
+                )
+            } else {
+                throw AuthException.Server()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: AuthException) {
+            throw e
+        } catch (e: Exception) {
+            throw e.toAuthException()
+        }
+    }
+
+    override suspend fun signInWithPasskeyResponse(challengeId: String, credentialJson: String) {
+        runAuth {
+            if (challengeId.isBlank() || credentialJson.isBlank()) {
+                throw AuthException.InvalidCredentials()
+            }
+            try {
+                val url = AppConfig.SUPABASE_URL.trim()
+                val key = AppConfig.SUPABASE_ANON_KEY.trim()
+                val credentialElement = Json.parseToJsonElement(credentialJson)
+                val requestBody = buildJsonObject {
+                    put("challenge_id", challengeId)
+                    put("credential", credentialElement)
+                }
+                val response = SupabaseClientProvider.client.httpClient.post("$url/auth/v1/passkeys/authentication/verify") {
+                    headers {
+                        append("apikey", key)
+                        append("Content-Type", "application/json")
+                    }
+                    setBody(requestBody.toString())
+                }
+                if (response.status.value in 200..299) {
+                    val sessionJson = response.bodyAsText()
+                    val json = Json { ignoreUnknownKeys = true }
+                    val session = json.decodeFromString<UserSession>(sessionJson)
+                    auth.importSession(session)
+                } else {
+                    throw AuthException.InvalidCredentials()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: AuthException) {
+                throw e
+            } catch (e: Exception) {
+                throw e.toAuthException()
+            }
+        }
+    }
+
+    override suspend fun signUpWithEmail(email: String, password: String, dateOfBirth: String) {
         runAuth {
             auth.signUpWith(Email) {
                 this.email = email.trim()
                 this.password = password
+                data = buildJsonObject {
+                    put("date_of_birth", dateOfBirth.trim())
+                }
             }
         }
     }

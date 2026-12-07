@@ -14,6 +14,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.techvisiondz.app.R
+import com.techvisiondz.app.core.auth.CredentialManagerGoogleSignInProvider
+import com.techvisiondz.app.core.auth.CredentialManagerPasskeySignInProvider
 import com.techvisiondz.app.core.config.AppConfig
 import com.techvisiondz.app.core.data.AuthState
 import com.techvisiondz.app.core.data.repository.ArticleRepository
@@ -77,6 +79,19 @@ fun AppNavHost(
     val navController = rememberNavController()
     val context = LocalContext.current
     val shareArticleLabel = stringResource(R.string.share_article)
+    val googleWebClientId = AppConfig.GOOGLE_WEB_CLIENT_ID.trim()
+    // Only expose Google sign-in when the public OAuth client is configured;
+    // an unconfigured build never shows a button that cannot work.
+    val googleSignInProvider = remember(context, googleWebClientId) {
+        if (googleWebClientId.isEmpty()) {
+            null
+        } else {
+            CredentialManagerGoogleSignInProvider(context, googleWebClientId)
+        }
+    }
+    val passkeySignInProvider = remember(context) {
+        CredentialManagerPasskeySignInProvider(context)
+    }
     val authState by authRepository.authState.collectAsState(initial = AuthState.Loading)
     val isAuthenticated = authState is AuthState.Authenticated
 
@@ -114,7 +129,13 @@ fun AppNavHost(
     ) {
         composable<Routes.SignIn> {
             SignInScreen(
-                viewModel = viewModel(factory = SignInViewModel.factory(authRepository)),
+                viewModel = viewModel(
+                    factory = SignInViewModel.factory(
+                        repository = authRepository,
+                        googleSignInProvider = googleSignInProvider,
+                        passkeySignInProvider = passkeySignInProvider,
+                    ),
+                ),
                 onForgotPasswordClick = { navController.navigate(Routes.ForgotPassword) },
                 onSignUpClick = { navController.navigate(Routes.SignUp) },
             )

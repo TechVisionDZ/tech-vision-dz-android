@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -38,6 +39,26 @@ fun SignUpScreen(
         return
     }
 
+    val context = LocalContext.current
+    val showDatePicker = {
+        val calendar = java.util.Calendar.getInstance()
+        val initialYear = calendar.get(java.util.Calendar.YEAR) - 18
+        val initialMonth = calendar.get(java.util.Calendar.MONTH)
+        val initialDay = calendar.get(java.util.Calendar.DAY_OF_MONTH)
+        android.app.DatePickerDialog(
+            context,
+            { _, year, month, dayOfMonth ->
+                val formatted = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth)
+                viewModel.onDateOfBirthChange(formatted)
+            },
+            initialYear,
+            initialMonth,
+            initialDay,
+        ).apply {
+            datePicker.maxDate = System.currentTimeMillis()
+        }.show()
+    }
+
     AuthScreen(
         title = stringResource(R.string.auth_sign_up_title),
         subtitle = stringResource(R.string.auth_sign_up_subtitle),
@@ -61,6 +82,13 @@ fun SignUpScreen(
             imeAction = ImeAction.Next,
             isPassword = true,
             modifier = Modifier.testTag("sign_up_password"),
+        )
+        AuthDateField(
+            value = uiState.dateOfBirth,
+            onClick = showDatePicker,
+            label = stringResource(R.string.auth_date_of_birth),
+            errorMessage = uiState.dateOfBirthError,
+            modifier = Modifier.testTag("sign_up_dob"),
         )
         AuthField(
             value = uiState.confirmPassword,

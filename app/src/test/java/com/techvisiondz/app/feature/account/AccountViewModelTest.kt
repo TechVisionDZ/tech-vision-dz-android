@@ -207,4 +207,209 @@ class AccountViewModelTest {
         assertNull(state.profile)
         assertNull(state.error)
     }
+
+    @Test
+    fun `administrator flag is loaded and hides the deletion section`() = runTest(dispatcher) {
+        val profileRepository = FakeProfileRepository().apply { admin = true }
+        val viewModel = AccountViewModel(authenticatedAuthRepository(), profileRepository)
+
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.isAdmin)
+        assertEquals(1, profileRepository.adminCalls)
+    }
+
+    @Test
+    fun `failed admin check leaves the deletion section available`() = runTest(dispatcher) {
+        val profileRepository = FakeProfileRepository().apply {
+            adminError = DataException.Network()
+        }
+        val viewModel = AccountViewModel(authenticatedAuthRepository(), profileRepository)
+
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.isAdmin)
+        assertFalse(viewModel.uiState.value.isLoading)
+    }
+
+    @Test
+    fun `requesting deletion opens the confirmation without calling the server`() = runTest(dispatcher) {
+        val profileRepository = FakeProfileRepository()
+        val viewModel = AccountViewModel(authenticatedAuthRepository(), profileRepository)
+        advanceUntilIdle()
+
+        viewModel.requestDeletionConfirmation()
+
+        assertTrue(viewModel.uiState.value.showDeletionConfirmation)
+        assertEquals(0, profileRepository.requestDeletionCalls)
+    }
+
+    @Test
+    fun `administrators cannot open the deletion confirmation`() = runTest(dispatcher) {
+        val viewModel = AccountViewModel(
+            authenticatedAuthRepository(),
+            FakeProfileRepository().apply { admin = true },
+        )
+        advanceUntilIdle()
+
+        viewModel.requestDeletionConfirmation()
+
+        assertFalse(viewModel.uiState.value.showDeletionConfirmation)
+    }
+
+    @Test
+    fun `confirming deletion schedules it and shows the new status`() = runTest(dispatcher) {
+        val profileRepository = FakeProfileRepository()
+        val viewModel = AccountViewModel(authenticatedAuthRepository(), profileRepository)
+        advanceUntilIdle()
+
+        viewModel.requestDeletionConfirmation()
+        viewModel.confirmDeletionRequest()
+        runCurrent()
+        assertTrue(viewModel.uiState.value.isDeletionBusy)
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isDeletionBusy)
+        assertFalse(state.showDeletionConfirmation)
+        assertTrue(state.isPendingDeletion)
+        assertEquals(
+            "2026-12-22T10:00:00Z",
+            state.deletionScheduledFor,
+        )
+        assertEquals(AccountDeletionNotice.Scheduled, state.deletionNotice)
+        assertEquals(1, profileRepository.requestDeletionCalls)
+    }
+
+    @Test
+    fun `deletion request failure surfaces an error and does not mark pending`() = runTest(dispatcher) {
+        val profileRepository = FakeProfileRepository().apply {
+            deletionError = DataException.Network()
+        }
+        val viewModel = AccountViewModel(authenticatedAuthRepository(), profileRepository)
+        advanceUntilIdle()
+
+        viewModel.confirmDeletionRequest()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isDeletionBusy)
+        assertFalse(state.isPendingDeletion)
+        assertEquals(AccountActionError.Network, state.deletionError)
+        assertNull(state.deletionNotice)
+    }
+
+    @Test
+    fun `server rejection of an administrator maps to not allowed`() = runTest(dispatcher) {
+        val profileRepository = FakeProfileRepository().apply {
+            deletionError = DataException.Authorization()
+        }
+        val viewModel = AccountViewModel(authenticatedAuthRepository(), profileRepository)
+        advanceUntilIdle()
+
+        viewModel.confirmDeletionRequest()
+        advanceUntilIdle()
+
+        assertEquals(AccountActionError.NotAllowed, viewModel.uiState.value.deletionError)
+    }
+
+    @Test
+    fun `pending profile exposes the scheduled deletion date`() = runTest(dispatcher) {
+        val viewModel = AccountViewModel(
+            authenticatedAuthRepository(),
+            FakeProfileRepository(
+                profile = sampleUserProfile(
+                    id = "user-1",
+                    accountStatus = "pending_deletion",
+                    deletionScheduledFor = "2026-12-22T10:00:00Z",
+                ),
+            ),
+        )
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.isPendingDeletion)
+        assertEquals("2026-12-22T10:00:00Z", state.deletionScheduledFor)
+    }
+
+    @Test
+    fun `cancelling a deletion returns the account to active`() = runTest(dispatcher) {
+        val profileRepository = FakeProfileRepository(
+            profile = sampleUserProfile(
+                id = "user-1",
+                accountStatus = "pending_deletion",
+                deletionScheduledFor = "2026-12-22T10:00:00Z",
+            ),
+        )
+        val viewModel = AccountViewModel(authenticatedAuthRepository(), profileRepository)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isPendingDeletion)
+
+        viewModel.cancelDeletionRequest()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isDeletionBusy)
+        assertFalse(state.isPendingDeletion)
+        assertNull(state.deletionScheduledFor)
+        assertEquals(AccountDeletionNotice.Cancelled, state.deletionNotice)
+        assertEquals(1, profileRepository.cancelDeletionCalls)
+    }
+
+    @Test
+    fun `deletion cancellation failure surfaces an error and keeps pending state`() = runTest(dispatcher) {
+        val profileRepository = FakeProfileRepository(
+            profile = sampleUserProfile(
+                id = "user-1",
+                accountStatus = "pending_deletion",
+                deletionScheduledFor = "2026-12-22T10:00:00Z",
+            ),
+        ).apply {
+            cancelDeletionError = DataException.Network()
+        }
+        val viewModel = AccountViewModel(authenticatedAuthRepository(), profileRepository)
+        advanceUntilIdle()
+
+        viewModel.cancelDeletionRequest()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.isPendingDeletion)
+        assertEquals(AccountActionError.Network, state.deletionError)
+    }
+
+    @Test
+    fun `clear deletion feedback removes the notice and error`() = runTest(dispatcher) {
+        val viewModel = AccountViewModel(
+            authenticatedAuthRepository(),
+            FakeProfileRepository().apply { deletionError = DataException.Network() },
+        )
+        advanceUntilIdle()
+        viewModel.confirmDeletionRequest()
+        advanceUntilIdle()
+        assertEquals(AccountActionError.Network, viewModel.uiState.value.deletionError)
+
+        viewModel.clearDeletionFeedback()
+
+        assertNull(viewModel.uiState.value.deletionError)
+        assertNull(viewModel.uiState.value.deletionNotice)
+    }
+
+    @Test
+    fun `requesting password reset triggers reset email and surfaces notice`() = runTest(dispatcher) {
+        val authRepository = authenticatedAuthRepository()
+        val viewModel = AccountViewModel(authRepository, FakeProfileRepository())
+
+        advanceUntilIdle()
+
+        viewModel.requestPasswordReset()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(AccountDeletionNotice.PasswordResetSent, state.deletionNotice)
+        assertEquals(1, authRepository.resetPasswordCalls)
+        assertEquals("reader@example.com", authRepository.lastResetEmail)
+    }
 }

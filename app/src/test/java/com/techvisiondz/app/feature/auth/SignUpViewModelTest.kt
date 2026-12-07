@@ -102,6 +102,7 @@ class SignUpViewModelTest {
         viewModel.onEmailChange("new@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
+        viewModel.onDateOfBirthChange("2000-01-01")
 
         viewModel.signUp()
         advanceUntilIdle()
@@ -113,6 +114,7 @@ class SignUpViewModelTest {
         assertEquals("new@example.com", state.signedUpEmail)
         assertEquals(1, repository.signUpCalls)
         assertEquals("new@example.com", repository.lastSignUpEmail)
+        assertEquals("2000-01-01", repository.lastSignUpDateOfBirth)
     }
 
     @Test
@@ -124,6 +126,7 @@ class SignUpViewModelTest {
         viewModel.onEmailChange("taken@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
+        viewModel.onDateOfBirthChange("2000-01-01")
 
         viewModel.signUp()
         advanceUntilIdle()
@@ -142,6 +145,7 @@ class SignUpViewModelTest {
         viewModel.onEmailChange("new@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
+        viewModel.onDateOfBirthChange("2000-01-01")
 
         viewModel.signUp()
         advanceUntilIdle()
@@ -156,6 +160,7 @@ class SignUpViewModelTest {
         viewModel.onEmailChange("new@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
+        viewModel.onDateOfBirthChange("2000-01-01")
 
         viewModel.signUp()
         runCurrent()
@@ -185,5 +190,41 @@ class SignUpViewModelTest {
 
         assertNull(viewModel.uiState.value.passwordError)
         assertNull(viewModel.uiState.value.confirmPasswordError)
+    }
+
+    @Test
+    fun `under age date of birth is flagged without calling repository`() = runTest(dispatcher) {
+        val repository = FakeAuthRepository()
+        val viewModel = SignUpViewModel(repository)
+        viewModel.onEmailChange("reader@example.com")
+        viewModel.onPasswordChange("password123")
+        viewModel.onConfirmPasswordChange("password123")
+        val youngCalendar = java.util.Calendar.getInstance().apply { add(java.util.Calendar.YEAR, -10) }
+        val youngStr = String.format(java.util.Locale.US, "%04d-%02d-%02d", youngCalendar.get(java.util.Calendar.YEAR), youngCalendar.get(java.util.Calendar.MONTH) + 1, youngCalendar.get(java.util.Calendar.DAY_OF_MONTH))
+        viewModel.onDateOfBirthChange(youngStr)
+
+        viewModel.signUp()
+        advanceUntilIdle()
+
+        assertEquals(FieldError.UnderAge, viewModel.uiState.value.dateOfBirthError)
+        assertEquals(0, repository.signUpCalls)
+    }
+
+    @Test
+    fun `valid registration with date of birth passes and submits to repository`() = runTest(dispatcher) {
+        val repository = FakeAuthRepository()
+        val viewModel = SignUpViewModel(repository)
+        viewModel.onEmailChange("adult@example.com")
+        viewModel.onPasswordChange("password123")
+        viewModel.onConfirmPasswordChange("password123")
+        viewModel.onDateOfBirthChange("2000-01-01")
+
+        viewModel.signUp()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.signUpSucceeded)
+        assertEquals(1, repository.signUpCalls)
+        assertEquals("2000-01-01", repository.lastSignUpDateOfBirth)
     }
 }

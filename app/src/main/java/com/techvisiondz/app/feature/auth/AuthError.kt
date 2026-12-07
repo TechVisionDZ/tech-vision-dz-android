@@ -19,6 +19,12 @@ enum class AuthError(@StringRes val messageRes: Int) {
     Network(R.string.auth_error_network),
     Server(R.string.auth_error_server),
     Unknown(R.string.auth_error_unknown),
+    GoogleNoAccount(R.string.auth_error_google_no_account),
+    GoogleUnavailable(R.string.auth_error_google_unavailable),
+    GoogleFailed(R.string.auth_error_google_failed),
+    PasskeyNoAccount(R.string.auth_error_passkey_no_account),
+    PasskeyUnavailable(R.string.auth_error_passkey_unavailable),
+    PasskeyFailed(R.string.auth_error_passkey_failed),
 }
 
 /** Converts a domain-level [AuthException] into the user-facing [AuthError]. */

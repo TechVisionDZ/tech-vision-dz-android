@@ -55,6 +55,8 @@ class FakeAuthRepository(
         private set
     var lastSignUpPassword: String? = null
         private set
+    var lastSignUpDateOfBirth: String? = null
+        private set
     var lastResetEmail: String? = null
         private set
 
@@ -63,6 +65,28 @@ class FakeAuthRepository(
         private set
     var resetPasswordCalls: Int = 0
         private set
+
+    /** Number of times [signInWithGoogleIdToken] was called. */
+    var googleSignInCalls: Int = 0
+        private set
+
+    /** Last Google ID token observed, for assertions. */
+    var lastGoogleIdToken: String? = null
+        private set
+
+    /** When set, [signInWithGoogleIdToken] throws it. */
+    var googleSignInError: Exception? = null
+
+    /** Number of times [signInWithPasskeyResponse] was called. */
+    var passkeySignInCalls: Int = 0
+        private set
+
+    /** Last passkey response observed, for assertions. */
+    var lastPasskeyResponse: String? = null
+        private set
+
+    /** When set, [signInWithPasskeyResponse] throws it. */
+    var passkeySignInError: Exception? = null
 
     /** Simulates the SDK settling without a session (initial Loading → Unauth). */
     fun completeInitializationNotAuthenticated() {
@@ -101,11 +125,54 @@ class FakeAuthRepository(
         )
     }
 
-    override suspend fun signUpWithEmail(email: String, password: String) {
+    override suspend fun signInWithGoogleIdToken(idToken: String) {
+        delay(1)
+        googleSignInCalls++
+        lastGoogleIdToken = idToken
+        googleSignInError?.let { throw it }
+        setSession(
+            sampleAuthenticatedUser(
+                id = "google-user-$googleSignInCalls",
+                email = "google@example.com",
+                displayName = "Google User",
+            ),
+        )
+    }
+
+    var passkeyChallengeId: String = "test-challenge-id"
+    var passkeyOptionsJson: String = """{"rpId":"techvisiondz.com","challenge":"test-challenge"}"""
+    var lastChallengeIdObserved: String? = null
+        private set
+
+    override suspend fun getPasskeyAuthenticationChallenge(): PasskeyAuthenticationChallenge {
+        delay(1)
+        return PasskeyAuthenticationChallenge(
+            challengeId = passkeyChallengeId,
+            optionsJson = passkeyOptionsJson,
+        )
+    }
+
+    override suspend fun signInWithPasskeyResponse(challengeId: String, credentialJson: String) {
+        delay(1)
+        passkeySignInCalls++
+        lastChallengeIdObserved = challengeId
+        lastPasskeyResponse = credentialJson
+        passkeySignInError?.let { throw it }
+        setSession(
+            sampleAuthenticatedUser(
+                id = "passkey-user-$passkeySignInCalls",
+                email = "passkey@example.com",
+                displayName = "Passkey User",
+            ),
+        )
+    }
+
+    override suspend fun signUpWithEmail(email: String, password: String, dateOfBirth: String) {
         delay(1)
         signUpCalls++
         lastSignUpEmail = email
         lastSignUpPassword = password
+        lastSignUpDateOfBirth = dateOfBirth
         signUpError?.let { throw it }
     }
 

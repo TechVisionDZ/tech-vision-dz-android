@@ -20,6 +20,13 @@ object AppConfig {
     const val SOURCES_MANIFEST_URL: String = BuildConfig.SOURCES_MANIFEST_URL
 
     /**
+     * Public Google OAuth web client ID of the existing Supabase Google
+     * provider. Used as the Credential Manager `serverClientId` so the returned
+     * ID token is accepted by Supabase. Empty disables Google sign-in.
+     */
+    const val GOOGLE_WEB_CLIENT_ID: String = BuildConfig.GOOGLE_WEB_CLIENT_ID
+
+    /**
      * Official TECH VISION DZ website, used as the Share App destination
      * because no separate official APK download URL is configured.
      */

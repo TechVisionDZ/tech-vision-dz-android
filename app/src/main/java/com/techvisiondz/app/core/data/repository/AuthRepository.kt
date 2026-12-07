@@ -6,6 +6,16 @@ import com.techvisiondz.app.core.data.AuthState
 import kotlinx.coroutines.flow.Flow
 
 /**
+ * Encapsulated challenge options for Passkey authentication, containing the
+ * server-issued [challengeId] and WebAuthn options JSON required by Credential Manager.
+ */
+data class PasskeyAuthenticationChallenge(
+    val challengeId: String,
+    val optionsJson: String,
+    val expiresAt: Long? = null,
+)
+
+/**
  * Abstraction over the Supabase Auth (GoTrue) session for the TECH VISION DZ app.
  *
  * Exposes session observation, the current identity, email/password sign-in,
@@ -36,12 +46,36 @@ interface AuthRepository {
     suspend fun signInWithEmail(email: String, password: String)
 
     /**
+     * Signs the user in with a Google ID token obtained from Android Credential
+     * Manager. Supabase verifies the token, then either links the Google
+     * identity to an existing account with the same verified email or creates a
+     * new user — it never creates a duplicate for an email that already exists.
+     * Throws [AuthException] on an invalid token, cancellation, network or
+     * backend failure.
+     */
+    suspend fun signInWithGoogleIdToken(idToken: String)
+
+    /**
+     * Fetches WebAuthn authentication challenge options from Supabase Auth
+     * (`POST /auth/v1/passkeys/authentication/options`) before prompting Credential Manager.
+     */
+    suspend fun getPasskeyAuthenticationChallenge(): PasskeyAuthenticationChallenge
+
+    /**
+     * Verifies the WebAuthn passkey assertion with Supabase Auth
+     * (`POST /auth/v1/passkeys/authentication/verify`) using [challengeId] and [credentialJson].
+     * Throws [AuthException] on an invalid assertion, cancellation, network or
+     * backend failure.
+     */
+    suspend fun signInWithPasskeyResponse(challengeId: String, credentialJson: String)
+
+    /**
      * Registers a new account with email + password. When email confirmation is
      * enabled the user stays unauthenticated until they confirm the email. Throws
      * [AuthException] on already-registered email, weak password, invalid email,
      * rate limiting, network or backend failure.
      */
-    suspend fun signUpWithEmail(email: String, password: String)
+    suspend fun signUpWithEmail(email: String, password: String, dateOfBirth: String)
 
     /**
      * Requests a password-reset email. To avoid account enumeration the backend

@@ -18,6 +18,13 @@ plugins {
 private val productionSigningCertSha256 =
     "1fbf843195367e3895d1bb614481f7a3d7f0db1da8ffe69eba3ce4716be20d33"
 
+// Public OAuth web client ID of the Supabase Google provider for this project.
+// OAuth client IDs are not secrets; the value is also shipped in the website
+// bundle. It can be overridden per environment via local.properties
+// (TECHVISION_GOOGLE_WEB_CLIENT_ID) without touching source.
+private val defaultGoogleWebClientId =
+    "319162234609-7ii40pdo0492462svurtasp3i3fm7noe.apps.googleusercontent.com"
+
 // Local (untracked) configuration such as Supabase URL / anon key.
 // Read from local.properties only (gitignored), so secrets are never committed.
 val localProps = Properties().apply {
@@ -48,8 +55,8 @@ android {
         // Android 16 is the absolute minimum: earlier releases are unsupported.
         minSdk = 36
         targetSdk = 37
-        versionCode = 31
-        versionName = "1.2.20"
+        versionCode = 32
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -60,6 +67,13 @@ android {
         // Public article website base used to build canonical share URLs. Public,
         // not a secret — kept here to follow the same config architecture.
         buildConfigField("String", "ARTICLE_BASE_URL", "\"${secret("TECHVISION_ARTICLE_BASE_URL")}\"")
+        // Public Google OAuth web client ID used as the Credential Manager
+        // server client ID. Empty means the Google button is not shown.
+        buildConfigField(
+            "String",
+            "GOOGLE_WEB_CLIENT_ID",
+            "\"${secret("TECHVISION_GOOGLE_WEB_CLIENT_ID").ifBlank { defaultGoogleWebClientId }}\"",
+        )
         // Public directory manifest generated from the website's own source
         // data. Pinned to one HTTPS host so a manifest cannot redirect the app
         // to an arbitrary origin.
@@ -147,6 +161,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
     testImplementation(libs.junit)

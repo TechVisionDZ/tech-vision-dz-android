@@ -85,6 +85,10 @@
     <string name="auth_error_invalid_email">Saisissez une adresse e-mail valide</string>
     <string name="auth_error_password_too_short">Le mot de passe doit contenir au moins 8 caractères</string>
     <string name="auth_error_passwords_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="auth_date_of_birth">Date de naissance</string>
+    <string name="auth_error_invalid_date">Entrez une date valide</string>
+    <string name="auth_error_future_date">La date de naissance ne peut pas être dans le futur</string>
+    <string name="auth_error_under_age">Vous devez avoir au moins 13 ans pour vous inscrire</string>
     <string name="auth_error_invalid_credentials">E-mail ou mot de passe incorrect</string>
     <string name="auth_error_weak_password">Ce mot de passe est trop faible</string>
     <string name="auth_error_email_already_registered">Un compte avec cet e-mail existe déjà</string>
@@ -209,4 +213,40 @@
     <string name="share_app">Partager l\'application</string>
     <string name="share_app_subtitle">Envoyez TECH VISION DZ à un ami</string>
     <string name="share_app_chooser">Partager TECH VISION DZ</string>
+    <!-- Google sign-in -->
+    <string name="auth_or_divider">ou</string>
+    <string name="auth_continue_with_google">Continuer avec Google</string>
+    <string name="auth_google_loading">Connexion avec Google…</string>
+    <string name="auth_error_google_no_account">Aucun compte Google n\'a été trouvé sur cet appareil. Ajoutez-en un dans les paramètres Android, puis réessayez.</string>
+    <string name="auth_error_google_unavailable">La connexion avec Google n\'est pas disponible pour le moment. Réessayez plus tard.</string>
+    <string name="auth_error_google_failed">La connexion avec Google a échoué. Réessayez.</string>
+
+    <!-- Passkey sign-in -->
+    <string name="auth_continue_with_passkey">Continuer avec une clé d\'accès</string>
+    <string name="auth_passkey_loading">Connexion avec une clé d\'accès…</string>
+    <string name="auth_error_passkey_no_account">Aucune clé d\'accès n\'a été trouvée pour votre compte sur cet appareil.</string>
+    <string name="auth_error_passkey_unavailable">La connexion avec clé d\'accès n\'est pas disponible pour le moment.</string>
+    <string name="auth_error_passkey_failed">La connexion avec clé d\'accès a échoué. Réessayez.</string>
+
+    <!-- Account management -->
+    <string name="account_change_password">Changer le mot de passe</string>
+    <string name="account_change_password_sent">Un lien de réinitialisation de mot de passe a été envoyé à votre e-mail.</string>
+
+    <!-- Account deletion -->
+    <string name="account_deletion_title">Supprimer le compte</string>
+    <string name="account_deletion_description">Vous pouvez demander la suppression de votre compte. Il reste programmé pour suppression pendant 15 jours. Si vous vous connectez pendant cette période, la demande est annulée automatiquement. À l\'issue de cette période sans connexion, le compte est définitivement supprimé et la même adresse e-mail ne pourra plus être utilisée pour s\'inscrire.</string>
+    <string name="account_deletion_request">Demander la suppression du compte</string>
+    <string name="account_deletion_confirm_title">Supprimer votre compte ?</string>
+    <string name="account_deletion_confirm_message">La suppression de votre compte sera programmée dans 15 jours. Vous pouvez annuler la demande en vous reconnectant pendant cette période.</string>
+    <string name="account_deletion_confirm">Oui, supprimer mon compte</string>
+    <string name="account_deletion_keep">Conserver mon compte</string>
+    <string name="account_deletion_pending_title">Compte programmé pour suppression</string>
+    <string name="account_deletion_pending_message">Votre compte est programmé pour une suppression définitive le %1$s.</string>
+    <string name="account_deletion_pending_hint">Si vous vous reconnectez pendant le délai de grâce de 15 jours, la demande de suppression est annulée automatiquement et votre compte redevient normal.</string>
+    <string name="account_deletion_cancel">Annuler la demande de suppression</string>
+    <string name="account_deletion_success">Suppression du compte programmée. Reconnectez-vous dans les 15 jours pour l\'annuler.</string>
+    <string name="account_deletion_cancelled">Demande de suppression annulée. Votre compte est actif.</string>
+    <string name="account_deletion_error">Impossible de mettre à jour votre demande de suppression. Réessayez.</string>
+    <string name="account_deletion_admin_blocked">Les comptes administrateurs ne peuvent pas être supprimés.</string>
+    <string name="account_deletion_loading">Mise à jour…</string>
 </resources>

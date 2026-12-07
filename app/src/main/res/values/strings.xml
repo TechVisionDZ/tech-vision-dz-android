@@ -86,6 +86,10 @@
     <string name="auth_error_invalid_email">Enter a valid email address</string>
     <string name="auth_error_password_too_short">Password must be at least 8 characters</string>
     <string name="auth_error_passwords_mismatch">Passwords don\'t match</string>
+    <string name="auth_date_of_birth">Date of birth</string>
+    <string name="auth_error_invalid_date">Enter a valid date</string>
+    <string name="auth_error_future_date">Date of birth cannot be in the future</string>
+    <string name="auth_error_under_age">You must be at least 13 years old to register</string>
     <string name="auth_error_invalid_credentials">Incorrect email or password</string>
     <string name="auth_error_weak_password">That password is too weak</string>
     <string name="auth_error_email_already_registered">An account with this email already exists</string>
@@ -224,4 +228,40 @@
     <string name="share_app">Share app</string>
     <string name="share_app_subtitle">Send TECH VISION DZ to a friend</string>
     <string name="share_app_chooser">Share TECH VISION DZ</string>
+    <!-- Google sign-in -->
+    <string name="auth_or_divider">or</string>
+    <string name="auth_continue_with_google">Continue with Google</string>
+    <string name="auth_google_loading">Signing in with Google</string>
+    <string name="auth_error_google_no_account">No Google account was found on this device. Add one in Android settings and try again.</string>
+    <string name="auth_error_google_unavailable">Google sign-in is not available right now. Please try again later.</string>
+    <string name="auth_error_google_failed">Google sign-in failed. Please try again.</string>
+
+    <!-- Passkey sign-in -->
+    <string name="auth_continue_with_passkey">Continue with Passkey</string>
+    <string name="auth_passkey_loading">Signing in with Passkey</string>
+    <string name="auth_error_passkey_no_account">No passkey was found on this device for your account.</string>
+    <string name="auth_error_passkey_unavailable">Passkey sign-in is not available right now. Please try again later.</string>
+    <string name="auth_error_passkey_failed">Passkey sign-in failed. Please try again.</string>
+
+    <!-- Account management -->
+    <string name="account_change_password">Change password</string>
+    <string name="account_change_password_sent">Password reset link sent to your email address.</string>
+
+    <!-- Account deletion -->
+    <string name="account_deletion_title">Delete account</string>
+    <string name="account_deletion_description">You can request deletion of your account. It stays scheduled for deletion for 15 days. If you sign in during this period, the request is cancelled automatically. After the period ends without signing in, the account is permanently deleted and the same email address can no longer be used to register.</string>
+    <string name="account_deletion_request">Request account deletion</string>
+    <string name="account_deletion_confirm_title">Delete your account?</string>
+    <string name="account_deletion_confirm_message">Your account will be scheduled for deletion in 15 days. You can cancel the request by signing in again during this period.</string>
+    <string name="account_deletion_confirm">Yes, delete my account</string>
+    <string name="account_deletion_keep">Keep my account</string>
+    <string name="account_deletion_pending_title">Account scheduled for deletion</string>
+    <string name="account_deletion_pending_message">Your account is scheduled for permanent deletion on %1$s.</string>
+    <string name="account_deletion_pending_hint">If you sign in again within the 15-day grace period, the deletion request is cancelled automatically and your account returns to normal.</string>
+    <string name="account_deletion_cancel">Cancel deletion request</string>
+    <string name="account_deletion_success">Account deletion scheduled. Sign in again within 15 days to cancel it.</string>
+    <string name="account_deletion_cancelled">Deletion request cancelled. Your account is active.</string>
+    <string name="account_deletion_error">Could not update your deletion request. Please try again.</string>
+    <string name="account_deletion_admin_blocked">Administrator accounts cannot be deleted.</string>
+    <string name="account_deletion_loading">Updating…</string>
 </resources>

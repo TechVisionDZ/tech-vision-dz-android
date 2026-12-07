@@ -60,9 +60,43 @@ class FakeAuthRepository(
         )
     }
 
-    override suspend fun signUpWithEmail(email: String, password: String) {
+    override suspend fun signInWithGoogleIdToken(idToken: String) {
+        delay(1)
+        _authState.value = AuthState.Authenticated(
+            AuthenticatedUserInfo(
+                id = "google-test-user",
+                email = "google@example.com",
+                displayName = "Google User",
+            ),
+        )
+    }
+
+    override suspend fun getPasskeyAuthenticationChallenge(): PasskeyAuthenticationChallenge {
+        delay(1)
+        return PasskeyAuthenticationChallenge(
+            challengeId = "test-challenge-id",
+            optionsJson = """{"rpId":"techvisiondz.com","challenge":"test-challenge"}""",
+        )
+    }
+
+    override suspend fun signInWithPasskeyResponse(challengeId: String, credentialJson: String) {
+        delay(1)
+        _authState.value = AuthState.Authenticated(
+            AuthenticatedUserInfo(
+                id = "passkey-test-user",
+                email = "passkey@example.com",
+                displayName = "Passkey User",
+            ),
+        )
+    }
+
+    var lastSignUpDateOfBirth: String? = null
+        private set
+
+    override suspend fun signUpWithEmail(email: String, password: String, dateOfBirth: String) {
         delay(1)
         signUpCalls++
+        lastSignUpDateOfBirth = dateOfBirth
         signUpError?.let { throw it }
     }
 

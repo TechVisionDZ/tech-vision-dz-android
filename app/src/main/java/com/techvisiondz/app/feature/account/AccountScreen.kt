@@ -17,9 +17,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
@@ -43,6 +46,7 @@ import com.techvisiondz.app.core.ui.components.ErrorState
 import com.techvisiondz.app.core.ui.components.LoadingState
 import com.techvisiondz.app.core.ui.TechVisionIcons
 import com.techvisiondz.app.core.ui.formatPublishedAt
+import com.techvisiondz.app.core.ui.harmony.HarmonyAlertDialog
 import com.techvisiondz.app.feature.auth.AuthError
 import com.techvisiondz.app.ui.theme.TechVisionSpacing
 
@@ -52,6 +56,12 @@ import com.techvisiondz.app.ui.theme.TechVisionSpacing
  * branded sign-out action. The screen is only reachable while authenticated;
  * the navigation host reacts to sign-out via
  * [com.techvisiondz.app.core.data.AuthState.Unauthenticated].
+ *
+ * Account deletion mirrors the website: the user sees the 15-day grace-period
+ * warning, explicitly confirms, and the app calls only the existing server-side
+ * RPCs. Administrators do not see the option, and the backend rejects them
+ * regardless. A pending request shows its scheduled date and an explicit
+ * cancellation action.
  */
 @Composable
 fun AccountScreen(
@@ -72,9 +82,18 @@ fun AccountScreen(
                     profile = profile,
                     isLoggingOut = uiState.isLoggingOut,
                     signOutError = uiState.error,
+                    isAdmin = uiState.isAdmin,
+                    isPendingDeletion = uiState.isPendingDeletion,
+                    deletionScheduledFor = uiState.deletionScheduledFor,
+                    isDeletionBusy = uiState.isDeletionBusy,
+                    deletionError = uiState.deletionError,
+                    deletionNotice = uiState.deletionNotice,
                     onSignOut = viewModel::signOut,
                     onSavedArticlesClick = onSavedArticlesClick,
                     onSettingsClick = onSettingsClick,
+                    onRequestPasswordReset = viewModel::requestPasswordReset,
+                    onRequestDeletion = viewModel::requestDeletionConfirmation,
+                    onCancelDeletion = viewModel::cancelDeletionRequest,
                 )
 
                 else -> ErrorState(
@@ -84,6 +103,17 @@ fun AccountScreen(
             }
         }
     }
+
+    if (uiState.showDeletionConfirmation) {
+        HarmonyAlertDialog(
+            title = stringResource(R.string.account_deletion_confirm_title),
+            message = stringResource(R.string.account_deletion_confirm_message),
+            confirmLabel = stringResource(R.string.account_deletion_confirm),
+            onConfirm = viewModel::confirmDeletionRequest,
+            dismissLabel = stringResource(R.string.account_deletion_keep),
+            onDismiss = viewModel::dismissDeletionConfirmation,
+        )
+    }
 }
 
 @Composable
@@ -91,15 +121,25 @@ private fun AccountContent(
     profile: UserProfile,
     isLoggingOut: Boolean,
     signOutError: AuthError?,
+    isAdmin: Boolean,
+    isPendingDeletion: Boolean,
+    deletionScheduledFor: String?,
+    isDeletionBusy: Boolean,
+    deletionError: AccountActionError?,
+    deletionNotice: AccountDeletionNotice?,
     onSignOut: () -> Unit,
     onSavedArticlesClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onRequestPasswordReset: () -> Unit,
+    onRequestDeletion: () -> Unit,
+    onCancelDeletion: () -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = TechVisionSpacing.Lg)
-            .padding(top = TechVisionSpacing.Xl),
+            .padding(top = TechVisionSpacing.Xl, bottom = TechVisionSpacing.Xl),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val displayName = profile.displayName?.takeIf { it.isNotBlank() }
@@ -150,7 +190,24 @@ private fun AccountContent(
 
         SettingsRow(onClick = onSettingsClick)
 
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(TechVisionSpacing.Md))
+
+        ChangePasswordRow(onClick = onRequestPasswordReset)
+
+        if (!isAdmin) {
+            Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
+            AccountDeletionSection(
+                isPendingDeletion = isPendingDeletion,
+                deletionScheduledFor = deletionScheduledFor,
+                isBusy = isDeletionBusy,
+                error = deletionError,
+                notice = deletionNotice,
+                onRequestDeletion = onRequestDeletion,
+                onCancelDeletion = onCancelDeletion,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
 
         if (signOutError != null) {
             HarmonySurface(
@@ -172,7 +229,143 @@ private fun AccountContent(
             isLoading = isLoggingOut,
             onSignOut = onSignOut,
         )
-        Spacer(modifier = Modifier.height(TechVisionSpacing.Xl))
+    }
+}
+
+/**
+ * Danger-zone card for account deletion. Shows either the 15-day warning with
+ * the request action, or the pending schedule with a cancellation action.
+ */
+@Composable
+private fun AccountDeletionSection(
+    isPendingDeletion: Boolean,
+    deletionScheduledFor: String?,
+    isBusy: Boolean,
+    error: AccountActionError?,
+    notice: AccountDeletionNotice?,
+    onRequestDeletion: () -> Unit,
+    onCancelDeletion: () -> Unit,
+) {
+    HarmonySurface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("account_deletion_section"),
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(TechVisionSpacing.Md),
+            verticalArrangement = Arrangement.spacedBy(TechVisionSpacing.Sm),
+        ) {
+            HarmonyText(
+                text = stringResource(R.string.account_deletion_title),
+                style = HarmonyTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = HarmonyTheme.colors.error,
+            )
+
+            if (isPendingDeletion) {
+                val scheduledDate = formatPublishedAt(deletionScheduledFor.orEmpty())
+                    .takeIf { it.isNotBlank() }
+                    ?: "—"
+                HarmonyText(
+                    text = stringResource(
+                        R.string.account_deletion_pending_message,
+                        scheduledDate,
+                    ),
+                    style = HarmonyTheme.typography.bodyMedium,
+                    color = HarmonyTheme.colors.onSurface,
+                )
+                HarmonyText(
+                    text = stringResource(R.string.account_deletion_pending_hint),
+                    style = HarmonyTheme.typography.bodySmall,
+                    color = HarmonyTheme.colors.onSurfaceVariant,
+                )
+                AccountDangerButton(
+                    text = stringResource(
+                        if (isBusy) {
+                            R.string.account_deletion_loading
+                        } else {
+                            R.string.account_deletion_cancel
+                        },
+                    ),
+                    onClick = onCancelDeletion,
+                    isLoading = isBusy,
+                    modifier = Modifier.testTag("account_delete_cancel_request"),
+                )
+            } else {
+                HarmonyText(
+                    text = stringResource(R.string.account_deletion_description),
+                    style = HarmonyTheme.typography.bodySmall,
+                    color = HarmonyTheme.colors.onSurfaceVariant,
+                )
+                AccountDangerButton(
+                    text = stringResource(
+                        if (isBusy) {
+                            R.string.account_deletion_loading
+                        } else {
+                            R.string.account_deletion_request
+                        },
+                    ),
+                    onClick = onRequestDeletion,
+                    isLoading = isBusy,
+                    modifier = Modifier.testTag("account_delete_request"),
+                )
+            }
+
+            notice?.let {
+                HarmonyText(
+                    text = stringResource(it.messageRes),
+                    style = HarmonyTheme.typography.bodySmall,
+                    color = HarmonyTheme.colors.primary,
+                )
+            }
+            error?.let {
+                HarmonyText(
+                    text = stringResource(it.messageRes),
+                    style = HarmonyTheme.typography.bodySmall,
+                    color = HarmonyTheme.colors.error,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountDangerButton(
+    text: String,
+    onClick: () -> Unit,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    HarmonySurface(
+        onClick = if (!isLoading) onClick else null,
+        modifier = modifier.fillMaxWidth(),
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.errorContainer,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = TechVisionSpacing.Md),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isLoading) {
+                HarmonyProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = HarmonyTheme.colors.onErrorContainer,
+                )
+                Spacer(modifier = Modifier.width(TechVisionSpacing.Sm))
+            }
+            HarmonyText(
+                text = text,
+                color = HarmonyTheme.colors.onErrorContainer,
+                style = HarmonyTheme.typography.labelLarge,
+            )
+        }
     }
 }
 
@@ -248,6 +441,49 @@ private fun SettingsRow(onClick: () -> Unit) {
             )
             HarmonyText(
                 text = stringResource(R.string.settings),
+                style = HarmonyTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = HarmonyTheme.colors.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            HarmonyIcon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = HarmonyTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Action row for requesting a password reset email. */
+@Composable
+private fun ChangePasswordRow(onClick: () -> Unit) {
+    HarmonySurface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("account_change_password"),
+        onClick = onClick,
+        shape = HarmonyTheme.shapes.medium,
+        color = HarmonyTheme.colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, HarmonyTheme.colors.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = TechVisionSpacing.Md,
+                    vertical = TechVisionSpacing.Md,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TechVisionSpacing.Md),
+        ) {
+            HarmonyIcon(
+                imageVector = Icons.Filled.Lock,
+                contentDescription = null,
+                tint = HarmonyTheme.colors.primary,
+            )
+            HarmonyText(
+                text = stringResource(R.string.account_change_password),
                 style = HarmonyTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 color = HarmonyTheme.colors.onSurface,

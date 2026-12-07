@@ -86,6 +86,10 @@
     <string name="auth_error_invalid_email">Введите корректный адрес электронной почты</string>
     <string name="auth_error_password_too_short">Пароль должен содержать не менее 8 символов</string>
     <string name="auth_error_passwords_mismatch">Пароли не совпадают</string>
+    <string name="auth_date_of_birth">Дата рождения</string>
+    <string name="auth_error_invalid_date">Введите действительную дату</string>
+    <string name="auth_error_future_date">Дата рождения не может быть в будущем</string>
+    <string name="auth_error_under_age">Для регистрации вам должно быть не менее 13 лет</string>
     <string name="auth_error_invalid_credentials">Неверный адрес электронной почты или пароль</string>
     <string name="auth_error_weak_password">Слишком простой пароль</string>
     <string name="auth_error_email_already_registered">Аккаунт с такой электронной почтой уже существует</string>
@@ -210,4 +214,40 @@
     <string name="share_app">Поделиться приложением</string>
     <string name="share_app_subtitle">Отправьте TECH VISION DZ другу</string>
     <string name="share_app_chooser">Поделиться TECH VISION DZ</string>
+    <!-- Google sign-in -->
+    <string name="auth_or_divider">или</string>
+    <string name="auth_continue_with_google">Продолжить с Google</string>
+    <string name="auth_google_loading">Вход через Google…</string>
+    <string name="auth_error_google_no_account">На этом устройстве не найден аккаунт Google. Добавьте его в настройках Android и повторите попытку.</string>
+    <string name="auth_error_google_unavailable">Вход через Google сейчас недоступен. Повторите попытку позже.</string>
+    <string name="auth_error_google_failed">Не удалось войти через Google. Повторите попытку.</string>
+
+    <!-- Passkey sign-in -->
+    <string name="auth_continue_with_passkey">Продолжить с ключом доступа</string>
+    <string name="auth_passkey_loading">Вход с помощью ключа доступа…</string>
+    <string name="auth_error_passkey_no_account">На этом устройстве не найден ключ доступа для вашего аккаунта.</string>
+    <string name="auth_error_passkey_unavailable">Вход по ключу доступа сейчас недоступен. Повторите попытку позже.</string>
+    <string name="auth_error_passkey_failed">Не удалось войти по ключу доступа. Повторите попытку.</string>
+
+    <!-- Account management -->
+    <string name="account_change_password">Сменить пароль</string>
+    <string name="account_change_password_sent">Ссылка для сброса пароля отправлена на вашу почту.</string>
+
+    <!-- Account deletion -->
+    <string name="account_deletion_title">Удаление аккаунта</string>
+    <string name="account_deletion_description">Вы можете запросить удаление аккаунта. Он остаётся запланированным к удалению на 15 дней. Если вы войдёте в течение этого периода, запрос будет отменён автоматически. Если за это время вы не войдёте, аккаунт будет удалён безвозвратно, и этот адрес электронной почты больше нельзя будет использовать для регистрации.</string>
+    <string name="account_deletion_request">Запросить удаление аккаунта</string>
+    <string name="account_deletion_confirm_title">Удалить аккаунт?</string>
+    <string name="account_deletion_confirm_message">Удаление вашего аккаунта будет запланировано через 15 дней. Вы можете отменить запрос, войдя снова в течение этого периода.</string>
+    <string name="account_deletion_confirm">Да, удалить мой аккаунт</string>
+    <string name="account_deletion_keep">Оставить аккаунт</string>
+    <string name="account_deletion_pending_title">Аккаунт запланирован к удалению</string>
+    <string name="account_deletion_pending_message">Ваш аккаунт запланирован к безвозвратному удалению %1$s.</string>
+    <string name="account_deletion_pending_hint">Если вы войдёте снова в течение 15-дневного льготного периода, запрос на удаление будет отменён автоматически, и аккаунт вернётся в обычное состояние.</string>
+    <string name="account_deletion_cancel">Отменить запрос на удаление</string>
+    <string name="account_deletion_success">Удаление аккаунта запланировано. Войдите снова в течение 15 дней, чтобы отменить его.</string>
+    <string name="account_deletion_cancelled">Запрос на удаление отменён. Ваш аккаунт активен.</string>
+    <string name="account_deletion_error">Не удалось обновить запрос на удаление. Повторите попытку.</string>
+    <string name="account_deletion_admin_blocked">Аккаунты администраторов нельзя удалить.</string>
+    <string name="account_deletion_loading">Обновление…</string>
 </resources>

@@ -91,6 +91,10 @@
     <string name="auth_error_invalid_email">أدخل بريداً إلكترونياً صحيحاً</string>
     <string name="auth_error_password_too_short">يجب أن تكون كلمة المرور ٨ أحرف على الأقل</string>
     <string name="auth_error_passwords_mismatch">كلمتا المرور غير متطابقتين</string>
+    <string name="auth_date_of_birth">تاريخ الميلاد</string>
+    <string name="auth_error_invalid_date">أدخل تاريخاً صحيحاً</string>
+    <string name="auth_error_future_date">لا يمكن أن يكون تاريخ الميلاد في المستقبل</string>
+    <string name="auth_error_under_age">يجب أن يكون عمرك 13 عاماً على الأقل للتسجيل</string>
     <string name="auth_error_invalid_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة</string>
     <string name="auth_error_weak_password">كلمة المرور ضعيفة جداً</string>
     <string name="auth_error_email_already_registered">يوجد حساب مسجّل بهذا البريد الإلكتروني مسبقاً</string>
@@ -229,4 +233,40 @@
     <string name="share_app">شارك التطبيق</string>
     <string name="share_app_subtitle">أرسل TECH VISION DZ إلى صديق</string>
     <string name="share_app_chooser">شارك TECH VISION DZ</string>
+    <!-- Google sign-in -->
+    <string name="auth_or_divider">أو</string>
+    <string name="auth_continue_with_google">المتابعة باستخدام Google</string>
+    <string name="auth_google_loading">جارٍ تسجيل الدخول باستخدام Google</string>
+    <string name="auth_error_google_no_account">لم يتم العثور على حساب Google على هذا الجهاز. أضف حسابًا من إعدادات Android ثم حاول مجددًا.</string>
+    <string name="auth_error_google_unavailable">تسجيل الدخول باستخدام Google غير متاح حاليًا. حاول لاحقًا.</string>
+    <string name="auth_error_google_failed">تعذّر تسجيل الدخول باستخدام Google. حاول مجددًا.</string>
+
+    <!-- Passkey sign-in -->
+    <string name="auth_continue_with_passkey">المتابعة باستخدام مفتاح المرور</string>
+    <string name="auth_passkey_loading">جارٍ تسجيل الدخول بمفتاح المرور</string>
+    <string name="auth_error_passkey_no_account">لم يتم العثور على مفتاح مرور لحسابك على هذا الجهاز.</string>
+    <string name="auth_error_passkey_unavailable">تسجيل الدخول بمفتاح المرور غير متاح حاليًا. حاول لاحقًا.</string>
+    <string name="auth_error_passkey_failed">تعذّر تسجيل الدخول بمفتاح المرور. حاول مجددًا.</string>
+
+    <!-- Account management -->
+    <string name="account_change_password">تغيير كلمة المرور</string>
+    <string name="account_change_password_sent">تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.</string>
+
+    <!-- Account deletion -->
+    <string name="account_deletion_title">حذف الحساب</string>
+    <string name="account_deletion_description">يمكنك طلب حذف حسابك. سيبقى الحساب مجدولًا للحذف لمدة 15 يومًا. إذا سجّلت الدخول خلال هذه المدة فسيُلغى الطلب تلقائيًا. بعد انتهاء المدة دون تسجيل دخول، سيُحذف الحساب نهائيًا ولن يمكن استخدام البريد الإلكتروني نفسه للتسجيل مرة أخرى.</string>
+    <string name="account_deletion_request">طلب حذف الحساب</string>
+    <string name="account_deletion_confirm_title">حذف حسابك؟</string>
+    <string name="account_deletion_confirm_message">سيُجدول حذف حسابك بعد 15 يومًا. يمكنك إلغاء الطلب بتسجيل الدخول مرة أخرى خلال هذه المدة.</string>
+    <string name="account_deletion_confirm">نعم، احذف حسابي</string>
+    <string name="account_deletion_keep">الاحتفاظ بحسابي</string>
+    <string name="account_deletion_pending_title">الحساب مجدول للحذف</string>
+    <string name="account_deletion_pending_message">حسابك مجدول للحذف النهائي في %1$s.</string>
+    <string name="account_deletion_pending_hint">إذا سجّلت الدخول مرة أخرى خلال فترة السماح البالغة 15 يومًا، فسيُلغى طلب الحذف تلقائيًا ويعود حسابك إلى وضعه الطبيعي.</string>
+    <string name="account_deletion_cancel">إلغاء طلب الحذف</string>
+    <string name="account_deletion_success">تم جدولة حذف الحساب. سجّل الدخول مرة أخرى خلال 15 يومًا لإلغاء الطلب.</string>
+    <string name="account_deletion_cancelled">تم إلغاء طلب الحذف. حسابك نشط الآن.</string>
+    <string name="account_deletion_error">تعذّر تحديث طلب الحذف. حاول مجددًا.</string>
+    <string name="account_deletion_admin_blocked">لا يمكن حذف حسابات المسؤولين.</string>
+    <string name="account_deletion_loading">جارٍ التحديث…</string>
 </resources>
