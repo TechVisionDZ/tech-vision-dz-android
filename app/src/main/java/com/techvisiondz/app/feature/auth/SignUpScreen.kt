@@ -40,32 +40,44 @@ import com.techvisiondz.app.R
 import com.techvisiondz.app.core.ui.harmony.HarmonySurface
 import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 import com.techvisiondz.app.core.ui.harmony.HarmonyTokens
+import java.util.Locale
 
-private val countries = listOf(
-    "DZ" to R.string.auth_country_algeria,
-    "FR" to R.string.auth_country_france,
-    "TN" to R.string.auth_country_tunisia,
-    "EG" to R.string.auth_country_egypt,
-    "SA" to R.string.auth_country_saudi_arabia,
-    "PS" to R.string.auth_country_palestine,
-    "US" to R.string.auth_country_usa,
-    "GB" to R.string.auth_country_uk,
-    "CA" to R.string.auth_country_canada,
-    "DE" to R.string.auth_country_germany,
+private val ALL_COUNTRY_CODES = listOf(
+    "AD", "AF", "AG", "AL", "AM", "AO", "AR", "AT", "AU", "AZ",
+    "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BN", "BO", "BR", "BS", "BT", "BW", "BY", "BZ",
+    "CA", "CD", "CF", "CG", "CH", "CI", "CL", "CM", "CN", "CO", "CR", "CU", "CV", "CY", "CZ",
+    "DE", "DJ", "DK", "DM", "DO", "DZ",
+    "EC", "EE", "EG", "ER", "ES", "ET",
+    "FI", "FJ", "FM", "FR",
+    "GA", "GB", "GD", "GE", "GH", "GM", "GN", "GQ", "GR", "GT", "GW", "GY",
+    "HN", "HR", "HT", "HU",
+    "ID", "IE", "IN", "IQ", "IR", "IS", "IT",
+    "JM", "JO", "JP",
+    "KE", "KG", "KH", "KI", "KM", "KN", "KR", "KW", "KZ",
+    "LA", "LB", "LC", "LI", "LK", "LR", "LS", "LT", "LU", "LV", "LY",
+    "MC", "MD", "ME", "MG", "MH", "MK", "ML", "MM", "MN", "MR", "MT", "MU", "MV", "MW", "MX", "MY", "MZ",
+    "NA", "NE", "NG", "NI", "NL", "NO", "NP", "NR", "NZ",
+    "OM",
+    "PA", "PE", "PG", "PH", "PK", "PL", "PS",
+    "PT", "PW", "PY",
+    "QA",
+    "RO", "RS", "RU", "RW",
+    "SA", "SB", "SC", "SD", "SE", "SG", "SI", "SK", "SL", "SM", "SN", "SO", "SR", "SS", "ST", "SV", "SY",
+    "SZ",
+    "TD", "TG", "TH", "TJ", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TZ",
+    "UA", "UG", "US", "UY", "UZ",
+    "VA", "VC", "VE", "VN",
+    "WS",
+    "YE",
+    "ZA", "ZM", "ZW"
+    // Excluded: IL, AE, MA, EH. Included: PS.
 )
 
-fun getCountryNameRes(code: String): Int = when (code) {
-    "DZ" -> R.string.auth_country_algeria
-    "FR" -> R.string.auth_country_france
-    "TN" -> R.string.auth_country_tunisia
-    "EG" -> R.string.auth_country_egypt
-    "SA" -> R.string.auth_country_saudi_arabia
-    "PS" -> R.string.auth_country_palestine
-    "US" -> R.string.auth_country_usa
-    "GB" -> R.string.auth_country_uk
-    "CA" -> R.string.auth_country_canada
-    "DE" -> R.string.auth_country_germany
-    else -> R.string.auth_country_algeria
+fun getCountryLocalizedName(code: String): String {
+    val currentLocale = Locale.getDefault()
+    val resolved = Locale.Builder().setLanguage(currentLocale.language).setRegion(code).build().displayCountry
+    if (resolved.isNotBlank()) return resolved
+    return Locale("", code).displayCountry.ifBlank { code }
 }
 
 @Composable
@@ -101,7 +113,7 @@ fun SignUpScreen(
         android.app.DatePickerDialog(
             context,
             { _, year, month, dayOfMonth ->
-                val formatted = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth)
+                val formatted = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth)
                 viewModel.onDateOfBirthChange(formatted)
             },
             initialYear,
@@ -134,6 +146,7 @@ fun SignUpScreen(
     }
 
     var showCountryDialog by remember { mutableStateOf(false) }
+    var countrySearchQuery by remember { mutableStateOf("") }
 
     AuthScreen(
         title = stringResource(R.string.auth_sign_up_title),
@@ -283,8 +296,11 @@ fun SignUpScreen(
 
         // Country selector field
         AuthDateField(
-            value = stringResource(getCountryNameRes(uiState.country)),
-            onClick = { showCountryDialog = true },
+            value = getCountryLocalizedName(uiState.country),
+            onClick = {
+                countrySearchQuery = ""
+                showCountryDialog = true
+            },
             label = stringResource(R.string.auth_country),
             errorMessage = uiState.countryError,
             modifier = Modifier.testTag("sign_up_country"),
@@ -306,14 +322,30 @@ fun SignUpScreen(
                             style = HarmonyTheme.typography.titleMedium.copy(color = HarmonyTheme.colors.onSurface),
                         )
                         Spacer(modifier = Modifier.height(4.dp))
+                        AuthField(
+                            value = countrySearchQuery,
+                            onValueChange = { countrySearchQuery = it },
+                            label = stringResource(R.string.search),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        val filteredCountries = remember(countrySearchQuery) {
+                            ALL_COUNTRY_CODES.map { code ->
+                                code to getCountryLocalizedName(code)
+                            }.filter { (code, name) ->
+                                countrySearchQuery.isBlank() ||
+                                    name.contains(countrySearchQuery, ignoreCase = true) ||
+                                    code.contains(countrySearchQuery, ignoreCase = true)
+                            }.sortedBy { it.second }
+                        }
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(max = 350.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            items(countries.size) { index ->
-                                val (code, nameRes) = countries[index]
+                            items(filteredCountries.size) { index ->
+                                val (code, name) = filteredCountries[index]
                                 val selected = uiState.country == code
                                 HarmonySurface(
                                     onClick = {
@@ -326,7 +358,7 @@ fun SignUpScreen(
                                 ) {
                                     Box(modifier = Modifier.fillMaxWidth().padding(HarmonyTokens.Spacing.MD)) {
                                         BasicText(
-                                            text = stringResource(nameRes),
+                                            text = name,
                                             style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onSurface),
                                         )
                                     }

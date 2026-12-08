@@ -23,13 +23,13 @@ The official Android application for **TECH VISION DZ**, an Algerian technology 
 
 | Metric | Details |
 |---|---|
-| **Latest Stable Version** | `v1.3.2` |
-| **Version Code** | `34` |
+| **Latest Stable Version** | `v1.3.3` |
+| **Version Code** | `35` |
 | **Minimum Android Version** | Android 16 (API 36) |
 | **Compile SDK** | 37 |
 | **Target SDK** | 37 |
 | **Package Name** | `com.techvisiondz.app` |
-| **GitHub Release** | [View v1.3.2 Release](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/tag/v1.3.2) |
+| **GitHub Release** | [View v1.3.3 Release](https://github.com/TechVisionDZ/tech-vision-dz-android/releases/tag/v1.3.3) |
 | **Official Website Download** | [techvisiondz.com/app](https://techvisiondz.com/app) |
 
 ---
