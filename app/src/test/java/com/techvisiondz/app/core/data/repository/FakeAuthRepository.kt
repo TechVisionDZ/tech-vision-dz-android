@@ -55,6 +55,12 @@ class FakeAuthRepository(
         private set
     var lastSignUpPassword: String? = null
         private set
+    var lastSignUpDisplayName: String? = null
+        private set
+    var lastSignUpGender: String? = null
+        private set
+    var lastSignUpCountry: String? = null
+        private set
     var lastSignUpDateOfBirth: String? = null
         private set
     var lastResetEmail: String? = null
@@ -167,11 +173,23 @@ class FakeAuthRepository(
         )
     }
 
-    override suspend fun signUpWithEmail(email: String, password: String, dateOfBirth: String) {
+    override suspend fun signUpWithEmail(
+        email: String,
+        password: String,
+        displayName: String,
+        gender: String,
+        country: String,
+        dateOfBirth: String,
+        avatarBytes: ByteArray?,
+        avatarFileName: String?,
+    ) {
         delay(1)
         signUpCalls++
         lastSignUpEmail = email
         lastSignUpPassword = password
+        lastSignUpDisplayName = displayName
+        lastSignUpGender = gender
+        lastSignUpCountry = country
         lastSignUpDateOfBirth = dateOfBirth
         signUpError?.let { throw it }
     }

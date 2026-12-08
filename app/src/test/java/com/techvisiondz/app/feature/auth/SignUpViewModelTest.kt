@@ -42,6 +42,7 @@ class SignUpViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
+        assertEquals(FieldError.Required, state.displayNameError)
         assertEquals(FieldError.Required, state.emailError)
         assertEquals(FieldError.Required, state.passwordError)
         assertEquals(FieldError.Required, state.confirmPasswordError)
@@ -53,6 +54,7 @@ class SignUpViewModelTest {
     fun `password mismatch is flagged without calling the repository`() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val viewModel = SignUpViewModel(repository)
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("reader@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password124")
@@ -69,6 +71,7 @@ class SignUpViewModelTest {
     fun `short password is flagged before any request`() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val viewModel = SignUpViewModel(repository)
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("reader@example.com")
         viewModel.onPasswordChange("12345")
         viewModel.onConfirmPasswordChange("12345")
@@ -84,6 +87,7 @@ class SignUpViewModelTest {
     fun `malformed email is flagged before any request`() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val viewModel = SignUpViewModel(repository)
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("not-an-email")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
@@ -99,6 +103,7 @@ class SignUpViewModelTest {
     fun `successful sign up reports confirmation pending`() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val viewModel = SignUpViewModel(repository)
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("new@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
@@ -123,6 +128,7 @@ class SignUpViewModelTest {
             signUpError = AuthException.EmailAlreadyRegistered()
         }
         val viewModel = SignUpViewModel(repository)
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("taken@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
@@ -142,6 +148,7 @@ class SignUpViewModelTest {
             signUpError = AuthException.WeakPassword()
         }
         val viewModel = SignUpViewModel(repository)
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("new@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
@@ -157,6 +164,7 @@ class SignUpViewModelTest {
     fun `loading is reported while the request is in flight`() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val viewModel = SignUpViewModel(repository)
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("new@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
@@ -177,6 +185,7 @@ class SignUpViewModelTest {
         val repository = FakeAuthRepository()
         val viewModel = SignUpViewModel(repository)
 
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("new@example.com")
         viewModel.onPasswordChange("short")
         viewModel.onConfirmPasswordChange("short")
@@ -196,6 +205,7 @@ class SignUpViewModelTest {
     fun `under age date of birth is flagged without calling repository`() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val viewModel = SignUpViewModel(repository)
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("reader@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")
@@ -214,6 +224,7 @@ class SignUpViewModelTest {
     fun `valid registration with date of birth passes and submits to repository`() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val viewModel = SignUpViewModel(repository)
+        viewModel.onDisplayNameChange("Younes")
         viewModel.onEmailChange("adult@example.com")
         viewModel.onPasswordChange("password123")
         viewModel.onConfirmPasswordChange("password123")

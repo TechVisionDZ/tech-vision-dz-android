@@ -17,6 +17,8 @@ data class UserProfile(
     val id: String,
     val email: String? = null,
     @SerialName("display_name") val displayName: String? = null,
+    val gender: String? = null,
+    val country: String? = null,
     @SerialName("avatar_url") val avatarUrl: String? = null,
     @SerialName("date_of_birth") val dateOfBirth: String? = null,
     @SerialName("created_at") val createdAt: String? = null,

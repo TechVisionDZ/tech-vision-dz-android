@@ -93,7 +93,16 @@ class FakeAuthRepository(
     var lastSignUpDateOfBirth: String? = null
         private set
 
-    override suspend fun signUpWithEmail(email: String, password: String, dateOfBirth: String) {
+    override suspend fun signUpWithEmail(
+        email: String,
+        password: String,
+        displayName: String,
+        gender: String,
+        country: String,
+        dateOfBirth: String,
+        avatarBytes: ByteArray?,
+        avatarFileName: String?,
+    ) {
         delay(1)
         signUpCalls++
         lastSignUpDateOfBirth = dateOfBirth

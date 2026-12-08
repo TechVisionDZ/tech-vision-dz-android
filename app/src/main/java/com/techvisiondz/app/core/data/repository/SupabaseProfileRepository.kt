@@ -78,6 +78,8 @@ class SupabaseProfileRepository(
             "id",
             "email",
             "display_name",
+            "gender",
+            "country",
             "avatar_url",
             "date_of_birth",
             "created_at",

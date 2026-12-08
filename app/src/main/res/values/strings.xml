@@ -264,4 +264,28 @@
     <string name="account_deletion_error">Could not update your deletion request. Please try again.</string>
     <string name="account_deletion_admin_blocked">Administrator accounts cannot be deleted.</string>
     <string name="account_deletion_loading">Updating…</string>
+    <!-- Registration website parity fields -->
+    <string name="auth_display_name">Display name</string>
+    <string name="auth_gender">Gender</string>
+    <string name="auth_gender_male">Male</string>
+    <string name="auth_gender_female">Female</string>
+    <string name="auth_gender_other">Other</string>
+    <string name="auth_country">Country</string>
+    <string name="auth_country_algeria">Algeria</string>
+    <string name="auth_country_france">France</string>
+    <string name="auth_country_tunisia">Tunisia</string>
+    <string name="auth_country_morocco">Morocco</string>
+    <string name="auth_country_egypt">Egypt</string>
+    <string name="auth_country_uae">United Arab Emirates</string>
+    <string name="auth_country_saudi_arabia">Saudi Arabia</string>
+    <string name="auth_country_usa">United States</string>
+    <string name="auth_country_uk">United Kingdom</string>
+    <string name="auth_country_canada">Canada</string>
+    <string name="auth_country_germany">Germany</string>
+    <string name="auth_profile_picture">Profile picture (Optional)</string>
+    <string name="auth_avatar_select">Select profile picture</string>
+    <string name="auth_avatar_change">Change picture</string>
+    <string name="auth_avatar_remove">Remove picture</string>
+    <string name="auth_error_avatar_too_large">Profile picture must be under 2 MB</string>
+    <string name="auth_error_invalid_avatar">Could not read the selected image</string>
 </resources>

@@ -75,7 +75,16 @@ interface AuthRepository {
      * [AuthException] on already-registered email, weak password, invalid email,
      * rate limiting, network or backend failure.
      */
-    suspend fun signUpWithEmail(email: String, password: String, dateOfBirth: String)
+    suspend fun signUpWithEmail(
+        email: String,
+        password: String,
+        displayName: String,
+        gender: String,
+        country: String,
+        dateOfBirth: String,
+        avatarBytes: ByteArray?,
+        avatarFileName: String?,
+    )
 
     /**
      * Requests a password-reset email. To avoid account enumeration the backend

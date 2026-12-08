@@ -16,6 +16,8 @@ enum class FieldError(@StringRes val messageRes: Int) {
     InvalidDate(R.string.auth_error_invalid_date),
     FutureDate(R.string.auth_error_future_date),
     UnderAge(R.string.auth_error_under_age),
+    AvatarTooLarge(R.string.auth_error_avatar_too_large),
+    InvalidAvatar(R.string.auth_error_invalid_avatar),
 }
 
 /**
@@ -104,3 +106,17 @@ fun validateDateOfBirth(dateString: String): FieldError? {
 
     return null
 }
+
+fun validateDisplayName(name: String): FieldError? =
+    if (name.isBlank()) FieldError.Required else null
+
+fun validateGender(gender: String): FieldError? =
+    if (gender.isBlank()) FieldError.Required else null
+
+fun validateCountry(country: String): FieldError? =
+    if (country.isBlank()) FieldError.Required else null
+
+const val MAX_AVATAR_SIZE_BYTES = 2 * 1024 * 1024L // 2 MB
+
+fun validateAvatarSize(size: Long): FieldError? =
+    if (size > MAX_AVATAR_SIZE_BYTES) FieldError.AvatarTooLarge else null

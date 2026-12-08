@@ -164,14 +164,59 @@ class SupabaseAuthRepository(
         }
     }
 
-    override suspend fun signUpWithEmail(email: String, password: String, dateOfBirth: String) {
+    override suspend fun signUpWithEmail(
+        email: String,
+        password: String,
+        displayName: String,
+        gender: String,
+        country: String,
+        dateOfBirth: String,
+        avatarBytes: ByteArray?,
+        avatarFileName: String?,
+    ) {
         runAuth {
+            var avatarUrl: String? = null
+            if (avatarBytes != null) {
+                val fileName = avatarFileName.takeIf { !it.isNullOrBlank() } ?: "avatar.png"
+                val storagePath = "avatars/${System.currentTimeMillis()}_${fileName}"
+                try {
+                    SupabaseClientProvider.storage.from("avatars").upload(storagePath, avatarBytes) {
+                        upsert = true
+                    }
+                    avatarUrl = SupabaseClientProvider.publicMediaUrl("avatars", storagePath)
+                } catch (e: Exception) {
+                    // Storage upload might require auth session; if unauthenticated due to pending email confirmation,
+                    // we catch and proceed with metadata.
+                }
+            }
+
             auth.signUpWith(Email) {
                 this.email = email.trim()
                 this.password = password
                 data = buildJsonObject {
+                    put("display_name", displayName.trim())
+                    put("gender", gender.trim())
+                    put("country", country.trim())
                     put("date_of_birth", dateOfBirth.trim())
+                    if (!avatarUrl.isNullOrBlank()) {
+                        put("avatar_url", avatarUrl.trim())
+                    }
                 }
+            }
+
+            try {
+                SupabaseClientProvider.postgrest.rpc(
+                    "complete_user_registration",
+                    buildJsonObject {
+                        put("p_display_name", displayName.trim())
+                        put("p_gender", gender.trim())
+                        put("p_country", country.trim())
+                        put("p_date_of_birth", dateOfBirth.trim())
+                        put("p_avatar_url", avatarUrl?.trim() ?: "")
+                    }
+                )
+            } catch (e: Exception) {
+                // Safe to ignore if session is pending email confirmation; backend trigger will process raw_user_meta_data
             }
         }
     }

@@ -1,20 +1,47 @@
 package com.techvisiondz.app.feature.auth
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.techvisiondz.app.R
+import com.techvisiondz.app.core.ui.harmony.HarmonySurface
+import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
+import com.techvisiondz.app.core.ui.harmony.HarmonyTokens
 
-/**
- * Sign Up screen. When email confirmation is enabled the screen swaps to a
- * success panel explaining the confirmation step instead of signing the user in.
- */
 @Composable
 fun SignUpScreen(
     viewModel: SignUpViewModel,
@@ -59,11 +86,110 @@ fun SignUpScreen(
         }.show()
     }
 
+    val avatarLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val inputStream = context.contentResolver.openInputStream(uri)
+                val bytes = inputStream?.readBytes()
+                inputStream?.close()
+                if (bytes != null) {
+                    if (bytes.size > 2 * 1024 * 1024) {
+                        viewModel.onAvatarError(FieldError.AvatarTooLarge)
+                    } else {
+                        viewModel.onAvatarSelected(uri, bytes, "avatar.png")
+                    }
+                }
+            } catch (e: Exception) {
+                viewModel.onAvatarError(FieldError.InvalidAvatar)
+            }
+        }
+    }
+
+    var showCountryDialog by remember { mutableStateOf(false) }
+    val countries = listOf(
+        "Algeria", "France", "Tunisia", "Morocco", "Egypt",
+        "United Arab Emirates", "Saudi Arabia", "United States",
+        "United Kingdom", "Canada", "Germany"
+    )
+
     AuthScreen(
         title = stringResource(R.string.auth_sign_up_title),
         subtitle = stringResource(R.string.auth_sign_up_subtitle),
     ) {
         AuthFormError(error = uiState.authError)
+
+        // Profile picture picker section
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(HarmonyTokens.Spacing.SM),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(CircleShape)
+                    .background(HarmonyTheme.colors.surfaceVariant)
+                    .clickable {
+                        avatarLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (uiState.avatarUri != null) {
+                    AsyncImage(
+                        model = uiState.avatarUri,
+                        contentDescription = stringResource(R.string.auth_profile_picture),
+                        modifier = Modifier.fillMaxWidth().height(80.dp),
+                    )
+                } else {
+                    BasicText(
+                        text = "📷",
+                        style = HarmonyTheme.typography.titleLarge,
+                    )
+                }
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(HarmonyTokens.Spacing.MD),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AuthLinkAction(
+                    label = stringResource(if (uiState.avatarUri != null) R.string.auth_avatar_change else R.string.auth_avatar_select),
+                    onClick = {
+                        avatarLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                if (uiState.avatarUri != null) {
+                    AuthLinkAction(
+                        label = stringResource(R.string.auth_avatar_remove),
+                        onClick = viewModel::onAvatarRemoved,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            uiState.avatarError?.let { err ->
+                BasicText(
+                    text = stringResource(err.messageRes),
+                    style = HarmonyTheme.typography.bodySmall.copy(color = HarmonyTheme.colors.error),
+                )
+            }
+        }
+
+        AuthField(
+            value = uiState.displayName,
+            onValueChange = viewModel::onDisplayNameChange,
+            label = stringResource(R.string.auth_display_name),
+            errorMessage = uiState.displayNameError,
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Next,
+            modifier = Modifier.testTag("sign_up_display_name"),
+        )
         AuthField(
             value = uiState.email,
             onValueChange = viewModel::onEmailChange,
@@ -83,6 +209,113 @@ fun SignUpScreen(
             isPassword = true,
             modifier = Modifier.testTag("sign_up_password"),
         )
+        AuthField(
+            value = uiState.confirmPassword,
+            onValueChange = viewModel::onConfirmPasswordChange,
+            label = stringResource(R.string.auth_confirm_password),
+            errorMessage = uiState.confirmPasswordError,
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Next,
+            isPassword = true,
+            modifier = Modifier.testTag("sign_up_confirm_password"),
+        )
+
+        // Gender selector
+        Column(modifier = Modifier.fillMaxWidth()) {
+            BasicText(
+                text = stringResource(R.string.auth_gender),
+                style = HarmonyTheme.typography.labelLarge.copy(color = HarmonyTheme.colors.onSurfaceVariant),
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(HarmonyTokens.Spacing.SM),
+            ) {
+                val genders = listOf("Male", "Female", "Other")
+                genders.forEach { g ->
+                    val selected = uiState.gender.equals(g, ignoreCase = true)
+                    HarmonySurface(
+                        onClick = { viewModel.onGenderChange(g) },
+                        shape = HarmonyTheme.shapes.medium,
+                        color = if (selected) HarmonyTheme.colors.primary.copy(alpha = 0.15f) else HarmonyTheme.colors.glassFill,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) HarmonyTheme.colors.primary else HarmonyTheme.colors.glassStroke,
+                        ),
+                        modifier = Modifier.weight(1f).height(44.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            BasicText(
+                                text = g,
+                                style = HarmonyTheme.typography.labelMedium.copy(
+                                    color = if (selected) HarmonyTheme.colors.primary else HarmonyTheme.colors.onSurface,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Country selector field
+        AuthDateField(
+            value = uiState.country,
+            onClick = { showCountryDialog = true },
+            label = stringResource(R.string.auth_country),
+            errorMessage = uiState.countryError,
+            modifier = Modifier.testTag("sign_up_country"),
+        )
+
+        if (showCountryDialog) {
+            androidx.compose.ui.window.Dialog(onDismissRequest = { showCountryDialog = false }) {
+                HarmonySurface(
+                    shape = HarmonyTheme.shapes.large,
+                    color = HarmonyTheme.colors.surface,
+                    modifier = Modifier.fillMaxWidth().padding(HarmonyTokens.Spacing.MD),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(HarmonyTokens.Spacing.MD),
+                        verticalArrangement = Arrangement.spacedBy(HarmonyTokens.Spacing.SM),
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.auth_country),
+                            style = HarmonyTheme.typography.titleMedium.copy(color = HarmonyTheme.colors.onSurface),
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(300.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            countries.forEach { c ->
+                                HarmonySurface(
+                                    onClick = {
+                                        viewModel.onCountryChange(c)
+                                        showCountryDialog = false
+                                    },
+                                    shape = HarmonyTheme.shapes.small,
+                                    color = if (uiState.country == c) HarmonyTheme.colors.primary.copy(alpha = 0.15f) else Color.Transparent,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Box(modifier = Modifier.fillMaxWidth().padding(HarmonyTokens.Spacing.MD)) {
+                                        BasicText(
+                                            text = c,
+                                            style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onSurface),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         AuthDateField(
             value = uiState.dateOfBirth,
             onClick = showDatePicker,
@@ -90,17 +323,7 @@ fun SignUpScreen(
             errorMessage = uiState.dateOfBirthError,
             modifier = Modifier.testTag("sign_up_dob"),
         )
-        AuthField(
-            value = uiState.confirmPassword,
-            onValueChange = viewModel::onConfirmPasswordChange,
-            label = stringResource(R.string.auth_confirm_password),
-            errorMessage = uiState.confirmPasswordError,
-            keyboardType = KeyboardType.Password,
-            imeAction = ImeAction.Done,
-            onImeAction = viewModel::signUp,
-            isPassword = true,
-            modifier = Modifier.testTag("sign_up_confirm_password"),
-        )
+
         AuthPrimaryButton(
             text = stringResource(R.string.auth_sign_up),
             onClick = viewModel::signUp,
