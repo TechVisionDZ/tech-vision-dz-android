@@ -20,7 +20,7 @@ data class SignUpUiState(
     val password: String = "",
     val confirmPassword: String = "",
     val gender: String = "Male",
-    val country: String = "Algeria",
+    val country: String = "DZ",
     val dateOfBirth: String = "",
     val avatarUri: Uri? = null,
     val avatarBytes: ByteArray? = null,

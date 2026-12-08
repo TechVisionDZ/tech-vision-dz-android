@@ -249,4 +249,15 @@
     <string name="account_deletion_error">Impossible de mettre à jour votre demande de suppression. Réessayez.</string>
     <string name="account_deletion_admin_blocked">Les comptes administrateurs ne peuvent pas être supprimés.</string>
     <string name="account_deletion_loading">Mise à jour…</string>
+    <string name="auth_country">Pays</string>
+    <string name="auth_country_algeria">Algérie</string>
+    <string name="auth_country_france">France</string>
+    <string name="auth_country_tunisia">Tunisie</string>
+    <string name="auth_country_egypt">Égypte</string>
+    <string name="auth_country_saudi_arabia">Arabie saoudite</string>
+    <string name="auth_country_palestine">Palestine</string>
+    <string name="auth_country_usa">États-Unis</string>
+    <string name="auth_country_uk">Royaume-Uni</string>
+    <string name="auth_country_canada">Canada</string>
+    <string name="auth_country_germany">Allemagne</string>
 </resources>

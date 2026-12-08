@@ -55,8 +55,8 @@ android {
         // Android 16 is the absolute minimum: earlier releases are unsupported.
         minSdk = 36
         targetSdk = 37
-        versionCode = 33
-        versionName = "1.3.1"
+        versionCode = 34
+        versionName = "1.3.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

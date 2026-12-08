@@ -250,4 +250,15 @@
     <string name="account_deletion_error">Не удалось обновить запрос на удаление. Повторите попытку.</string>
     <string name="account_deletion_admin_blocked">Аккаунты администраторов нельзя удалить.</string>
     <string name="account_deletion_loading">Обновление…</string>
+    <string name="auth_country">Страна</string>
+    <string name="auth_country_algeria">Алжир</string>
+    <string name="auth_country_france">Франция</string>
+    <string name="auth_country_tunisia">Тунис</string>
+    <string name="auth_country_egypt">Египет</string>
+    <string name="auth_country_saudi_arabia">Саудовская Аравия</string>
+    <string name="auth_country_palestine">Палестина</string>
+    <string name="auth_country_usa">США</string>
+    <string name="auth_country_uk">Великобритания</string>
+    <string name="auth_country_canada">Канада</string>
+    <string name="auth_country_germany">Германия</string>
 </resources>

@@ -269,4 +269,15 @@
     <string name="account_deletion_error">تعذّر تحديث طلب الحذف. حاول مجددًا.</string>
     <string name="account_deletion_admin_blocked">لا يمكن حذف حسابات المسؤولين.</string>
     <string name="account_deletion_loading">جارٍ التحديث…</string>
+    <string name="auth_country">الدولة</string>
+    <string name="auth_country_algeria">الجزائر</string>
+    <string name="auth_country_france">فرنسا</string>
+    <string name="auth_country_tunisia">تونس</string>
+    <string name="auth_country_egypt">مصر</string>
+    <string name="auth_country_saudi_arabia">المملكة العربية السعودية</string>
+    <string name="auth_country_palestine">فلسطين</string>
+    <string name="auth_country_usa">الولايات المتحدة</string>
+    <string name="auth_country_uk">المملكة المتحدة</string>
+    <string name="auth_country_canada">كندا</string>
+    <string name="auth_country_germany">ألمانيا</string>
 </resources>

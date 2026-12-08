@@ -274,10 +274,9 @@
     <string name="auth_country_algeria">Algeria</string>
     <string name="auth_country_france">France</string>
     <string name="auth_country_tunisia">Tunisia</string>
-    <string name="auth_country_morocco">Morocco</string>
     <string name="auth_country_egypt">Egypt</string>
-    <string name="auth_country_uae">United Arab Emirates</string>
     <string name="auth_country_saudi_arabia">Saudi Arabia</string>
+    <string name="auth_country_palestine">Palestine</string>
     <string name="auth_country_usa">United States</string>
     <string name="auth_country_uk">United Kingdom</string>
     <string name="auth_country_canada">Canada</string>

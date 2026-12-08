@@ -13,13 +13,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,6 +40,33 @@ import com.techvisiondz.app.R
 import com.techvisiondz.app.core.ui.harmony.HarmonySurface
 import com.techvisiondz.app.core.ui.harmony.HarmonyTheme
 import com.techvisiondz.app.core.ui.harmony.HarmonyTokens
+
+private val countries = listOf(
+    "DZ" to R.string.auth_country_algeria,
+    "FR" to R.string.auth_country_france,
+    "TN" to R.string.auth_country_tunisia,
+    "EG" to R.string.auth_country_egypt,
+    "SA" to R.string.auth_country_saudi_arabia,
+    "PS" to R.string.auth_country_palestine,
+    "US" to R.string.auth_country_usa,
+    "GB" to R.string.auth_country_uk,
+    "CA" to R.string.auth_country_canada,
+    "DE" to R.string.auth_country_germany,
+)
+
+fun getCountryNameRes(code: String): Int = when (code) {
+    "DZ" -> R.string.auth_country_algeria
+    "FR" -> R.string.auth_country_france
+    "TN" -> R.string.auth_country_tunisia
+    "EG" -> R.string.auth_country_egypt
+    "SA" -> R.string.auth_country_saudi_arabia
+    "PS" -> R.string.auth_country_palestine
+    "US" -> R.string.auth_country_usa
+    "GB" -> R.string.auth_country_uk
+    "CA" -> R.string.auth_country_canada
+    "DE" -> R.string.auth_country_germany
+    else -> R.string.auth_country_algeria
+}
 
 @Composable
 fun SignUpScreen(
@@ -108,11 +134,6 @@ fun SignUpScreen(
     }
 
     var showCountryDialog by remember { mutableStateOf(false) }
-    val countries = listOf(
-        "Algeria", "France", "Tunisia", "Morocco", "Egypt",
-        "United Arab Emirates", "Saudi Arabia", "United States",
-        "United Kingdom", "Canada", "Germany"
-    )
 
     AuthScreen(
         title = stringResource(R.string.auth_sign_up_title),
@@ -262,7 +283,7 @@ fun SignUpScreen(
 
         // Country selector field
         AuthDateField(
-            value = uiState.country,
+            value = stringResource(getCountryNameRes(uiState.country)),
             onClick = { showCountryDialog = true },
             label = stringResource(R.string.auth_country),
             errorMessage = uiState.countryError,
@@ -285,26 +306,27 @@ fun SignUpScreen(
                             style = HarmonyTheme.typography.titleMedium.copy(color = HarmonyTheme.colors.onSurface),
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Column(
+                        LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(300.dp)
-                                .verticalScroll(rememberScrollState()),
+                                .heightIn(max = 350.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            countries.forEach { c ->
+                            items(countries.size) { index ->
+                                val (code, nameRes) = countries[index]
+                                val selected = uiState.country == code
                                 HarmonySurface(
                                     onClick = {
-                                        viewModel.onCountryChange(c)
+                                        viewModel.onCountryChange(code)
                                         showCountryDialog = false
                                     },
                                     shape = HarmonyTheme.shapes.small,
-                                    color = if (uiState.country == c) HarmonyTheme.colors.primary.copy(alpha = 0.15f) else Color.Transparent,
+                                    color = if (selected) HarmonyTheme.colors.primary.copy(alpha = 0.15f) else Color.Transparent,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Box(modifier = Modifier.fillMaxWidth().padding(HarmonyTokens.Spacing.MD)) {
                                         BasicText(
-                                            text = c,
+                                            text = stringResource(nameRes),
                                             style = HarmonyTheme.typography.bodyMedium.copy(color = HarmonyTheme.colors.onSurface),
                                         )
                                     }
